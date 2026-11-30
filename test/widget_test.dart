@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahyak_customer/main.dart';
+import 'package:sahyak_customer/ui/screens/customer_app_shell.dart';
 
 void main() {
   testWidgets('Customer app renders smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(const SahyakCustomerApp());
-    expect(find.text('Sahyak Customer'), findsWidgets);
+    expect(find.byType(CustomerAppShell), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
   });
 }

@@ -1,0 +1,250 @@
+import 'package:flutter/material.dart';
+import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
+
+/// Slot Selection & Checkout Modal Bottom Sheet based on Urban Company.
+/// Pure 100% Crisp Light Mode.
+class SlotBookingSheet extends StatefulWidget {
+  final int totalPrice;
+  const SlotBookingSheet({super.key, required this.totalPrice});
+
+  @override
+  State<SlotBookingSheet> createState() => _SlotBookingSheetState();
+}
+
+class _SlotBookingSheetState extends State<SlotBookingSheet> {
+  int _selectedDateIndex = 0;
+  String _selectedSlot = '10:00 AM - 12:00 PM';
+  String _paymentMethod = 'post_service'; // 'online' or 'post_service'
+
+  final List<String> _dates = ['Today, 30 Nov', 'Tomorrow, 1 Dec', 'Wed, 2 Dec', 'Thu, 3 Dec'];
+  final List<String> _morningSlots = ['08:00 AM - 10:00 AM', '10:00 AM - 12:00 PM'];
+  final List<String> _afternoonSlots = ['12:00 PM - 02:00 PM', '02:00 PM - 04:00 PM'];
+  final List<String> _eveningSlots = ['04:00 PM - 06:00 PM', '06:00 PM - 08:00 PM'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.85,
+      decoration: const BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: Column(
+        children: [
+          _buildDragHandle(),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Select Date & Time Slot', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                  const SizedBox(height: 12),
+                  _buildDateCarousel(),
+                  const SizedBox(height: 16),
+                  _buildSlotCategory('Morning', _morningSlots),
+                  const SizedBox(height: 12),
+                  _buildSlotCategory('Afternoon', _afternoonSlots),
+                  const SizedBox(height: 12),
+                  _buildSlotCategory('Evening', _eveningSlots),
+                  const SizedBox(height: 20),
+                  _buildAddressCard(),
+                  const SizedBox(height: 16),
+                  _buildPaymentMethodSection(),
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
+          ),
+          _buildBottomConfirmationBar(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDragHandle() {
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 12),
+        width: 40,
+        height: 4,
+        decoration: BoxDecoration(color: AppTheme.border, borderRadius: BorderRadius.circular(2)),
+      ),
+    );
+  }
+
+  Widget _buildDateCarousel() {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _dates.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final isSelected = _selectedDateIndex == index;
+          return GestureDetector(
+            onTap: () => setState(() => _selectedDateIndex = index),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: isSelected ? AppTheme.primaryLight : AppTheme.surfaceMuted,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.border),
+              ),
+              child: Center(
+                child: Text(
+                  _dates[index],
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: isSelected ? AppTheme.primaryDark : AppTheme.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSlotCategory(String title, List<String> slots) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.textMuted)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: slots.map((slot) {
+            final isSelected = _selectedSlot == slot;
+            return ChoiceChip(
+              label: Text(slot),
+              selected: isSelected,
+              selectedColor: AppTheme.primaryLight,
+              backgroundColor: AppTheme.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: BorderSide(color: isSelected ? AppTheme.primary : AppTheme.border),
+              ),
+              labelStyle: TextStyle(
+                color: isSelected ? AppTheme.primaryDark : AppTheme.textPrimary,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                fontSize: 12,
+              ),
+              onSelected: (_) => setState(() => _selectedSlot = slot),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAddressCard() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.home_rounded, color: AppTheme.primary, size: 24),
+          SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Service Address: Home', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
+                Text('Flat 402, Gokul Towers, Bolinj, Virar West · 401303', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+              ],
+            ),
+          ),
+          Text('Change', style: TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.bold, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentMethodSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Payment Preference', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
+        const SizedBox(height: 8),
+        _buildPaymentOption(
+          id: 'post_service',
+          title: 'Pay After Service (Zero Advance Risk)',
+          subtitle: 'Pay directly via UPI QR after inspecting completed work',
+        ),
+        const SizedBox(height: 8),
+        _buildPaymentOption(
+          id: 'online',
+          title: 'Pay Online via UPI (Save ₹50)',
+          subtitle: 'Instant confirmation · 100% refundable up to 2 hrs before slot',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPaymentOption({required String id, required String title, required String subtitle}) {
+    final isSelected = _paymentMethod == id;
+    return GestureDetector(
+      onTap: () => setState(() => _paymentMethod = id),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isSelected ? AppTheme.primaryLight : AppTheme.surface,
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+          border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.border, width: isSelected ? 1.5 : 1),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+              color: isSelected ? AppTheme.primaryDark : AppTheme.textMuted,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isSelected ? AppTheme.primaryDark : AppTheme.textPrimary)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomConfirmationBar(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(
+        color: AppTheme.surface,
+        border: Border(top: BorderSide(color: AppTheme.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.pop(context); // Close bottom sheet
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const OrderTrackingScreen()),
+            );
+          },
+          child: Text('Confirm Booking · ₹${widget.totalPrice}'),
+        ),
+      ),
+    );
+  }
+}

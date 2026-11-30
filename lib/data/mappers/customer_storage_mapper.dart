@@ -1,0 +1,106 @@
+import 'dart:convert';
+
+import 'package:sahyak_customer/domain/catalog_data_services.dart';
+import 'package:sahyak_customer/domain/models/catalog_models.dart';
+import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
+
+/// Maps Customer domain entities to SQLite rows (`cart_items`, `bookings_cache`, `saved_addresses`).
+class CustomerStorageMapper {
+  static Map<String, Object?> cartLineToDbRow(CartLineItem line) {
+    return {
+      'service_id': line.service.id,
+      'title': line.service.title,
+      'price_inr': line.service.price,
+      'quantity': line.quantity,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    };
+  }
+
+  static CartLineItem? cartLineFromDbRow(Map<String, Object?> row) {
+    final id = row['service_id'] as String?;
+    if (id == null) return null;
+    final quantity = (row['quantity'] as num?)?.toInt() ?? 1;
+    for (final svc in kAllServices) {
+      if (svc.id == id) {
+        return CartLineItem(service: svc, quantity: quantity);
+      }
+    }
+    return CartLineItem(
+      service: ServiceItemSpec(
+        id: id,
+        categoryId: 'ac_service',
+        subCategoryId: 'ac_general',
+        title: (row['title'] as String?) ?? 'Service',
+        price: (row['price_inr'] as num?)?.toInt() ?? 0,
+        imageAsset: 'assets/images/ac_service_hero.jpg',
+        description: '',
+      ),
+      quantity: quantity,
+    );
+  }
+
+  static Map<String, Object?> bookingToDbRow(ActiveBookingSpec booking) {
+    final payload = {
+      'serviceSummary': booking.serviceSummary,
+      'preferredTime': booking.preferredTime,
+      'address': booking.address,
+      'proName': booking.proName,
+      'proMeta': booking.proMeta,
+      'paymentMethod': booking.paymentMethod,
+      'itemCount': booking.itemCount,
+      'startOtp': booking.startOtp,
+    };
+    return {
+      'id': booking.bookingId,
+      'category': 'booking',
+      'status': booking.status,
+      'scheduled_at': booking.scheduledDate,
+      'total_inr': booking.totalAmount,
+      'payload_json': jsonEncode(payload),
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    };
+  }
+
+  static ActiveBookingSpec bookingFromDbRow(Map<String, Object?> row) {
+    final payload = jsonDecode(row['payload_json']! as String) as Map<String, dynamic>;
+    return ActiveBookingSpec(
+      bookingId: row['id']! as String,
+      serviceSummary: payload['serviceSummary'] as String,
+      scheduledDate: row['scheduled_at']! as String,
+      preferredTime: payload['preferredTime'] as String,
+      address: payload['address'] as String,
+      proName: payload['proName'] as String,
+      proMeta: payload['proMeta'] as String,
+      paymentMethod: payload['paymentMethod'] as String,
+      totalAmount: (row['total_inr'] as num).toInt(),
+      itemCount: (payload['itemCount'] as num).toInt(),
+      startOtp: payload['startOtp'] as String,
+      status: row['status']! as String,
+    );
+  }
+
+  static Map<String, Object?> addressToDbRow(SavedAddressSpec addr) {
+    return {
+      'id': addr.id,
+      'label': addr.tag,
+      'street': addr.street,
+      'area': addr.area,
+      'city': addr.cityPincode,
+      'pincode': addr.phone,
+      'is_default': addr.isDefault ? 1 : 0,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    };
+  }
+
+  static SavedAddressSpec addressFromDbRow(Map<String, Object?> row) {
+    return SavedAddressSpec(
+      id: row['id']! as String,
+      tag: row['label']! as String,
+      street: row['street']! as String,
+      area: row['area']! as String,
+      cityPincode: row['city']! as String,
+      phone: row['pincode']! as String,
+      isDefault: (row['is_default'] as num?)?.toInt() == 1,
+    );
+  }
+}

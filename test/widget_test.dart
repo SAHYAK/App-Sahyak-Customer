@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sahyak_customer/di/composition_root.dart';
 import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
+import 'package:sahyak_customer/domain/catalog_data_services.dart';
+import 'package:sahyak_customer/domain/customer_repository.dart';
+import 'package:sahyak_customer/domain/models/catalog_models.dart';
+import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
 import 'package:sahyak_customer/main.dart';
+import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/customer_app_shell.dart';
@@ -129,4 +135,61 @@ void main() {
     );
     expect(find.text('₹349'), findsOneWidget);
   });
+
+  test('CustomerRepository persists cart and bookings across notifier updates', () async {
+    final repo = _MemoryCustomerRepo();
+    final container = ProviderContainer(
+      overrides: [customerRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(customerSessionProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    notifier.addService(kAllServices[4]);
+    expect(repo.savedCartCount, 1);
+
+    notifier.placeBooking(
+      scheduledDate: 'Tomorrow, 01 Dec',
+      preferredTime: '10:00 AM',
+      paymentMethod: 'Pay after service',
+      sathiName: 'Ramesh Sharma',
+      sathiMeta: 'Master HVAC',
+    );
+    expect(repo.savedBookingsCount, 1);
+    expect(container.read(customerSessionProvider).cartItemCount, 0);
+  });
+}
+
+class _MemoryCustomerRepo implements CustomerRepository {
+  int savedCartCount = 0;
+  int savedBookingsCount = 0;
+  List<CartLineItem> _cart = const [];
+  final List<ActiveBookingSpec> _bookings = const [];
+  List<SavedAddressSpec> _addresses = kDefaultSavedAddresses;
+
+  @override
+  Future<List<CartLineItem>> loadCart() async => _cart;
+
+  @override
+  Future<void> saveCart(List<CartLineItem> items) async {
+    savedCartCount++;
+    _cart = items;
+  }
+
+  @override
+  Future<List<ActiveBookingSpec>> loadBookings() async => _bookings;
+
+  @override
+  Future<void> saveBooking(ActiveBookingSpec booking) async {
+    savedBookingsCount++;
+  }
+
+  @override
+  Future<List<SavedAddressSpec>> loadAddresses() async => _addresses;
+
+  @override
+  Future<void> saveAddresses(List<SavedAddressSpec> addresses) async {
+    _addresses = addresses;
+  }
 }

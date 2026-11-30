@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
+import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 
-/// Manage Saved Addresses Sub-Screen.
-/// Strictly follows UI Anti-Chaos Protocol:
-/// 1 primary action, zero subtext virus, 100% crisp light mode.
+/// Manage Saved Addresses Sub-Screen backed by CustomerSessionNotifier + SQLite.
+/// Strictly follows UI Anti-Chaos Protocol: 1 primary action, zero subtext virus.
 class ManageAddressesScreen extends StatefulWidget {
   final bool selectMode;
 
@@ -16,61 +18,28 @@ class ManageAddressesScreen extends StatefulWidget {
   State<ManageAddressesScreen> createState() => _ManageAddressesScreenState();
 }
 
-class _AddressItem {
-  final String id;
-  final String tag;
-  final String addressLine1;
-  final String addressLine2;
-  final String cityPincode;
-  final String phone;
-  final bool isDefault;
-
-  const _AddressItem({
-    required this.id,
-    required this.tag,
-    required this.addressLine1,
-    required this.addressLine2,
-    required this.cityPincode,
-    required this.phone,
-    this.isDefault = false,
-  });
-}
-
 class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
   int _selectedAddressIndex = 0;
+  List<SavedAddressSpec> _fallbackAddresses = List.of(kDefaultSavedAddresses);
 
-  final List<_AddressItem> _addresses = [
-    const _AddressItem(
-      id: 'ADDR-1',
-      tag: 'Home',
-      addressLine1: 'Flat A-402, Gokul Horizon CHS',
-      addressLine2: 'Near D-Mart, Bolinj Road',
-      cityPincode: 'Virar West, Palghar · 401303',
-      phone: '+91 98765 43210',
-      isDefault: true,
-    ),
-    const _AddressItem(
-      id: 'ADDR-2',
-      tag: 'Office / Clinic',
-      addressLine1: 'Shop No. 12, Ground Floor, Sai Plaza',
-      addressLine2: 'Station Road, Opposite Platform 1',
-      cityPincode: 'Virar West, Palghar · 401303',
-      phone: '+91 98765 43210',
-      isDefault: false,
-    ),
-    const _AddressItem(
-      id: 'ADDR-3',
-      tag: 'Parents',
-      addressLine1: 'Bunglow 4, Shanti Nagar Society',
-      addressLine2: 'Behind Reliance Petrol Pump',
-      cityPincode: 'Nandurbar City · 425412',
-      phone: '+91 91234 56789',
-      isDefault: false,
-    ),
-  ];
+  ProviderContainer? _tryContainer(BuildContext context) {
+    try {
+      return ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  List<SavedAddressSpec> _currentAddresses(BuildContext context) {
+    final container = _tryContainer(context);
+    if (container == null) return _fallbackAddresses;
+    return container.read(customerSessionProvider).savedAddresses;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final addresses = _currentAddresses(context);
+
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
@@ -78,9 +47,9 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
       ),
       body: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        itemCount: _addresses.length,
+        itemCount: addresses.length,
         itemBuilder: (context, index) {
-          final item = _addresses[index];
+          final item = addresses[index];
           final isSelected = _selectedAddressIndex == index;
           return _buildAddressCard(item, index, isSelected);
         },
@@ -89,12 +58,13 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
     );
   }
 
-  Widget _buildAddressCard(_AddressItem item, int index, bool isSelected) {
+  Widget _buildAddressCard(SavedAddressSpec item, int index, bool isSelected) {
     return GestureDetector(
       onTap: () {
         setState(() => _selectedAddressIndex = index);
+        _tryContainer(context)?.read(customerSessionProvider.notifier).selectSavedAddress(item);
         if (widget.selectMode) {
-          Navigator.pop(context, item.addressLine1);
+          Navigator.pop(context, item.fullLine);
         }
       },
       child: Container(
@@ -153,9 +123,9 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            Text(item.addressLine1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+            Text(item.street, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
             const SizedBox(height: 2),
-            Text(item.addressLine2, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+            Text(item.area, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
             const SizedBox(height: 2),
             Text(item.cityPincode, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textMuted)),
             const SizedBox(height: 6),
@@ -190,6 +160,11 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
   }
 
   void _showAddAddressSheet() {
+    final flatCtrl = TextEditingController();
+    final streetCtrl = TextEditingController();
+    final landmarkCtrl = TextEditingController();
+    final pincodeCtrl = TextEditingController();
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -220,13 +195,13 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              _buildInputField('House / Flat / Shop Number', 'e.g. Flat B-201'),
+              _buildInputField('House / Flat / Shop Number', 'e.g. Flat B-201', flatCtrl),
               const SizedBox(height: 10),
-              _buildInputField('Building Name & Street Area', 'e.g. Royal Heights, Bolinj Road'),
+              _buildInputField('Building Name & Street Area', 'e.g. Royal Heights, Bolinj Road', streetCtrl),
               const SizedBox(height: 10),
-              _buildInputField('Landmark', 'e.g. Opposite Post Office'),
+              _buildInputField('Landmark', 'e.g. Opposite Post Office', landmarkCtrl),
               const SizedBox(height: 10),
-              _buildInputField('Pincode', '401303', keyboardType: TextInputType.number),
+              _buildInputField('Pincode', '401303', pincodeCtrl, keyboardType: TextInputType.number),
               const SizedBox(height: 16),
               FilledButton(
                 style: FilledButton.styleFrom(
@@ -236,6 +211,30 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
                 ),
                 onPressed: () {
+                  final container = _tryContainer(context);
+                  if (container != null) {
+                    container.read(customerSessionProvider.notifier).addSavedAddress(
+                          street: flatCtrl.text.trim(),
+                          area: streetCtrl.text.trim(),
+                          landmark: landmarkCtrl.text.trim(),
+                          pincode: pincodeCtrl.text.trim(),
+                        );
+                  } else {
+                    setState(() {
+                      _fallbackAddresses = [
+                        SavedAddressSpec(
+                          id: 'ADDR-NEW',
+                          tag: 'Other',
+                          street: flatCtrl.text.trim().isEmpty ? 'Flat B-201' : flatCtrl.text.trim(),
+                          area: streetCtrl.text.trim(),
+                          cityPincode: 'Pin · ${pincodeCtrl.text.trim().isEmpty ? '401303' : pincodeCtrl.text.trim()}',
+                          phone: '+91 98765 43210',
+                        ),
+                        ..._fallbackAddresses,
+                      ];
+                    });
+                  }
+                  setState(() {});
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Address saved successfully!')),
@@ -250,13 +249,19 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
     );
   }
 
-  Widget _buildInputField(String label, String hint, {TextInputType keyboardType = TextInputType.text}) {
+  Widget _buildInputField(
+    String label,
+    String hint,
+    TextEditingController controller, {
+    TextInputType keyboardType = TextInputType.text,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.textSecondary)),
         const SizedBox(height: 4),
         TextField(
+          controller: controller,
           keyboardType: keyboardType,
           style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
           decoration: InputDecoration(

@@ -1,73 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/di/composition_root.dart';
 import 'package:sahyak_customer/domain/catalog_data_services.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
+import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
+import 'package:sahyak_customer/state/customer_session_state.dart';
 
-class CustomerSessionState {
-  final bool isLoggedIn;
-  final String phoneNumber;
-  final String customerName;
-  final String addressTag;
-  final String locationLabel;
-  final String fullAddress;
-  final int walletCoins;
-  final List<CartLineItem> cartItems;
-  final List<ActiveBookingSpec> upcomingBookings;
-
-  const CustomerSessionState({
-    required this.isLoggedIn,
-    required this.phoneNumber,
-    required this.customerName,
-    required this.addressTag,
-    required this.locationLabel,
-    required this.fullAddress,
-    required this.walletCoins,
-    required this.cartItems,
-    required this.upcomingBookings,
-  });
-
-  int get cartItemCount => cartItems.fold(0, (sum, e) => sum + e.quantity);
-  int get cartTotalAmount => cartItems.fold(0, (sum, e) => sum + e.lineTotal);
-
-  int quantityOf(String serviceId) {
-    for (final item in cartItems) {
-      if (item.service.id == serviceId) return item.quantity;
-    }
-    return 0;
-  }
-
-  CustomerSessionState copyWith({
-    bool? isLoggedIn,
-    String? phoneNumber,
-    String? customerName,
-    String? addressTag,
-    String? locationLabel,
-    String? fullAddress,
-    int? walletCoins,
-    List<CartLineItem>? cartItems,
-    List<ActiveBookingSpec>? upcomingBookings,
-  }) {
-    return CustomerSessionState(
-      isLoggedIn: isLoggedIn ?? this.isLoggedIn,
-      phoneNumber: phoneNumber ?? this.phoneNumber,
-      customerName: customerName ?? this.customerName,
-      addressTag: addressTag ?? this.addressTag,
-      locationLabel: locationLabel ?? this.locationLabel,
-      fullAddress: fullAddress ?? this.fullAddress,
-      walletCoins: walletCoins ?? this.walletCoins,
-      cartItems: cartItems ?? this.cartItems,
-      upcomingBookings: upcomingBookings ?? this.upcomingBookings,
-    );
-  }
-}
+export 'package:sahyak_customer/state/customer_session_state.dart';
 
 class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
   @override
   CustomerSessionState build() {
-    // Seed 3 realistic items initially matching Chayan-Karo's cart badge & bar experience.
+    Future.microtask(_hydrateFromSqlite);
     final initialCart = [
-      CartLineItem(service: kAllServices[3], quantity: 1), // Split AC Deep Jet Cleaning ₹499
-      CartLineItem(service: kAllServices[1], quantity: 1), // AC Check Up ₹99
-      CartLineItem(service: kAllServices[0], quantity: 1), // Aroma Fruit Cleanup+ Pedicure ₹749
+      CartLineItem(service: kAllServices[3], quantity: 1),
+      CartLineItem(service: kAllServices[1], quantity: 1),
+      CartLineItem(service: kAllServices[0], quantity: 1),
     ];
     return CustomerSessionState(
       isLoggedIn: true,
@@ -94,18 +41,33 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
           status: 'Arriving in 18 min',
         ),
       ],
+      savedAddresses: kDefaultSavedAddresses,
+    );
+  }
+
+  Future<void> _hydrateFromSqlite() async {
+    final repo = ref.read(customerRepositoryProvider);
+    final cart = await repo.loadCart();
+    final bookings = await repo.loadBookings();
+    final addresses = await repo.loadAddresses();
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      cartItems: cart,
+      upcomingBookings: bookings,
+      savedAddresses: addresses,
     );
   }
 
   void addService(ServiceItemSpec service) {
     final existingIdx = state.cartItems.indexWhere((e) => e.service.id == service.id);
+    final updated = [...state.cartItems];
     if (existingIdx == -1) {
-      state = state.copyWith(cartItems: [...state.cartItems, CartLineItem(service: service, quantity: 1)]);
+      updated.add(CartLineItem(service: service, quantity: 1));
     } else {
-      final updated = [...state.cartItems];
       updated[existingIdx] = updated[existingIdx].copyWith(quantity: updated[existingIdx].quantity + 1);
-      state = state.copyWith(cartItems: updated);
     }
+    state = state.copyWith(cartItems: updated);
+    ref.read(customerRepositoryProvider).saveCart(updated);
   }
 
   void decrementService(String serviceId) {
@@ -119,6 +81,7 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
       updated[existingIdx] = current.copyWith(quantity: current.quantity - 1);
     }
     state = state.copyWith(cartItems: updated);
+    ref.read(customerRepositoryProvider).saveCart(updated);
   }
 
   void updateLocation(String tag, String regionLabel, String fullAddress) {
@@ -129,13 +92,41 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
     );
   }
 
-  void login(String phone) {
-    state = state.copyWith(isLoggedIn: true, phoneNumber: phone);
+  void selectSavedAddress(SavedAddressSpec selected) {
+    final updated = state.savedAddresses
+        .map((a) => a.copyWith(isDefault: a.id == selected.id))
+        .toList();
+    state = state.copyWith(
+      addressTag: selected.tag.toUpperCase(),
+      locationLabel: selected.cityPincode,
+      fullAddress: selected.fullLine,
+      savedAddresses: updated,
+    );
+    ref.read(customerRepositoryProvider).saveAddresses(updated);
   }
 
-  void logout() {
-    state = state.copyWith(isLoggedIn: false);
+  void addSavedAddress({
+    required String street,
+    required String area,
+    required String landmark,
+    required String pincode,
+  }) {
+    final addr = SavedAddressSpec(
+      id: 'ADDR-${DateTime.now().millisecondsSinceEpoch % 100000}',
+      tag: 'Other',
+      street: street.isEmpty ? 'Flat B-201' : street,
+      area: area.isEmpty ? landmark : '$area · $landmark',
+      cityPincode: 'Pin · ${pincode.isEmpty ? '401303' : pincode}',
+      phone: state.phoneNumber,
+      isDefault: false,
+    );
+    final updated = [addr, ...state.savedAddresses];
+    state = state.copyWith(savedAddresses: updated);
+    ref.read(customerRepositoryProvider).saveAddresses(updated);
   }
+
+  void login(String phone) => state = state.copyWith(isLoggedIn: true, phoneNumber: phone);
+  void logout() => state = state.copyWith(isLoggedIn: false);
 
   void placeBooking({
     required String scheduledDate,
@@ -160,10 +151,13 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
       startOtp: '8341',
       status: 'Confirmed · Pro Assigned',
     );
+    final repo = ref.read(customerRepositoryProvider);
     state = state.copyWith(
       upcomingBookings: [booking, ...state.upcomingBookings],
       cartItems: const [],
     );
+    repo.saveBooking(booking);
+    repo.saveCart(const []);
   }
 }
 

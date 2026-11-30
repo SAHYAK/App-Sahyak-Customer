@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
-/// Live Order Tracking Screen.
+/// Live Order Tracking Screen with realistic technician photo & 4-digit start OTP card.
 /// Follows UI Anti-Chaos Protocol: 1 primary action, honest disclosure, token lines.
 class OrderTrackingScreen extends StatelessWidget {
   const OrderTrackingScreen({super.key});
@@ -135,10 +136,28 @@ class OrderTrackingScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: AppTheme.primaryLight,
-                child: const Icon(Icons.person_rounded, size: 26, color: AppTheme.primaryDark),
+              Stack(
+                children: [
+                  const AppImage(
+                    assetPath: 'assets/images/technician_profile.jpg',
+                    width: 46,
+                    height: 46,
+                    borderRadius: 23,
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: AppTheme.verifiedGreen,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -159,7 +178,6 @@ class OrderTrackingScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          // 1 Primary Action (Call Ramesh) + 1 Secondary Outlined (WhatsApp)
           Row(
             children: [
               Expanded(

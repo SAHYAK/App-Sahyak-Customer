@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/slot_booking_sheet.dart';
+import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/service_scope_card.dart';
 
-/// Service Detail & Transparent Rate Card Screen.
-/// Follows UI Anti-Chaos Protocol: token lines, 1-primary button, clean disclosure.
+/// Service Detail Screen with photographic hero and visual scope cards (Urban Company model).
+/// Follows UI Anti-Chaos Protocol: 1 primary action, token lines, honest disclosure.
 class ServiceDetailScreen extends StatefulWidget {
   const ServiceDetailScreen({super.key});
 
@@ -36,15 +38,15 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeroCard(),
+                _buildHeroImageCard(),
                 const SizedBox(height: 14),
                 _buildTonnageSelector(),
                 const SizedBox(height: 14),
                 _buildRateCard(),
                 const SizedBox(height: 14),
-                _buildAddonsCard(),
+                const ServiceScopeCard(),
                 const SizedBox(height: 14),
-                _buildInclusionsChecklist(),
+                _buildAddonsCard(),
                 const SizedBox(height: 20),
               ],
             ),
@@ -55,9 +57,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     );
   }
 
-  Widget _buildHeroCard() {
+  Widget _buildHeroImageCard() {
     return Container(
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -66,31 +67,46 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
-                child: const Row(
+          const AppImage(
+            assetPath: 'assets/images/ac_service_hero.jpg',
+            width: double.infinity,
+            height: 160,
+            borderRadius: AppTheme.cardRadius,
+            hasBorder: false,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Icon(Icons.star_rounded, color: AppTheme.verifiedGreenDark, size: 14),
-                    SizedBox(width: 3),
-                    Text('4.86 (14.2k)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.verifiedGreenDark)),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.star_rounded, color: AppTheme.verifiedGreenDark, size: 14),
+                          SizedBox(width: 3),
+                          Text('4.86 (14.2k)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.verifiedGreenDark)),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(4)),
+                      child: const Text('30-Day Warranty', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
+                    ),
                   ],
                 ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(4)),
-                child: const Text('30-Day Warranty', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
-              ),
-            ],
+                const SizedBox(height: 8),
+                const Text('Split AC Deep Jet Cleaning', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                const SizedBox(height: 4),
+                const Text('200 PSI Pressure · Indoor & Outdoor · 45 mins', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          const Text('Split AC Deep Jet Cleaning', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
-          const SizedBox(height: 4),
-          const Text('200 PSI Pressure · Indoor & Outdoor · 45 mins', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
         ],
       ),
     );
@@ -238,57 +254,6 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             subtitle: const Text('High-pressure de-clog', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
             value: _includeDrainFlush,
             onChanged: (val) => setState(() => _includeDrainFlush = val ?? false),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInclusionsChecklist() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Scope of Work', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
-          const SizedBox(height: 8),
-          _buildCheckItem(true, '200 PSI jet wash of coils and blower wheel'),
-          _buildCheckItem(true, 'Outdoor condenser unit wash with jacket'),
-          _buildCheckItem(true, 'Post-service cleanup with zero floor stains'),
-          const SizedBox(height: 4),
-          const Divider(height: 1, color: AppTheme.border),
-          const SizedBox(height: 4),
-          _buildCheckItem(false, 'Freon gas refill (Rate card: ₹1,850)'),
-          _buildCheckItem(false, 'Compressor / PCB repairs'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCheckItem(bool isIncluded, String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Icon(
-            isIncluded ? Icons.check_circle_rounded : Icons.cancel_rounded,
-            size: 15,
-            color: isIncluded ? AppTheme.verifiedGreen : AppTheme.textMuted,
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize: 11,
-                color: isIncluded ? AppTheme.textPrimary : AppTheme.textMuted,
-              ),
-            ),
           ),
         ],
       ),

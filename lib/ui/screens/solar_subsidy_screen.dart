@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
-/// PM Surya Ghar Solar Subsidy Screen.
+/// PM Surya Ghar Solar Subsidy Screen with rich photographic rooftop visuals.
 /// Follows UI Anti-Chaos Protocol: clean data cards, zero fluff, 1 primary action.
 class SolarSubsidyScreen extends StatefulWidget {
   const SolarSubsidyScreen({super.key});
@@ -34,7 +35,7 @@ class _SolarSubsidyScreenState extends State<SolarSubsidyScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSchemeBadgeCard(),
+            _buildVisualHeader(),
             const SizedBox(height: 14),
             _buildAreaSliderCard(),
             const SizedBox(height: 14),
@@ -60,25 +61,38 @@ class _SolarSubsidyScreenState extends State<SolarSubsidyScreen> {
     );
   }
 
-  Widget _buildSchemeBadgeCard() {
+  Widget _buildVisualHeader() {
     return Container(
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         border: Border.all(color: const Color(0xFFFDE68A)),
       ),
-      child: const Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.solar_power_rounded, color: AppTheme.primaryDark, size: 24),
-          SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const AppImage(
+            assetPath: 'assets/images/solar_rooftop_hero.png',
+            width: double.infinity,
+            height: 140,
+            borderRadius: AppTheme.cardRadius,
+            hasBorder: false,
+          ),
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Row(
               children: [
-                Text('Direct DBT Bank Transfer', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary)),
-                SizedBox(height: 2),
-                Text('Subsidy credited within 30 days of net-meter install', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+                Icon(Icons.solar_power_rounded, color: AppTheme.primaryDark, size: 22),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Direct DBT Bank Transfer', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary)),
+                      Text('Subsidy credited within 30 days of net-meter install', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

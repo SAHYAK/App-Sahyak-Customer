@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/service_detail_screen.dart';
+import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
-/// Hyperlocal Discovery Home Screen adhering strictly to UI Anti-Chaos Protocol.
-/// - Zero subtext virus
-/// - Token lines for evidence & specs
-/// - 1 primary action per view
-/// - 100% Crisp High-Contrast Light Mode
+/// Hyperlocal Discovery Home Screen with Urban Company-grade photographic visuals.
+/// Follows UI Anti-Chaos Protocol: token lines, zero subtext virus, 1 primary action.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -33,11 +31,13 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             _buildSearchBar(),
             const SizedBox(height: 14),
+            _buildSeasonalHeroBanner(context),
+            const SizedBox(height: 14),
             _buildSolarSubsidyCard(),
             const SizedBox(height: 18),
-            _buildSectionTitle(_isHindi ? 'सेवाएं' : 'Services'),
+            _buildSectionTitle(_isHindi ? 'लोकप्रिय सेवाएं' : 'Trending Trades'),
             const SizedBox(height: 10),
-            _buildServiceBentoGrid(context),
+            _buildServiceBentoGrid(),
             const SizedBox(height: 18),
             _buildTrustTokenStrip(),
             const SizedBox(height: 24),
@@ -96,10 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Icon(Icons.search_rounded, color: AppTheme.textMuted, size: 20),
           SizedBox(width: 8),
           Expanded(
-            child: Text(
-              'Search services or subsidy',
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 13),
-            ),
+            child: Text('Search services or subsidy', style: TextStyle(color: AppTheme.textMuted, fontSize: 13)),
           ),
           Icon(Icons.mic_none_rounded, color: AppTheme.primary, size: 20),
         ],
@@ -107,27 +104,95 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildSeasonalHeroBanner(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ServiceDetailScreen()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppTheme.surface,
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+          border: Border.all(color: AppTheme.primary.withAlpha(90), width: 1.5),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withAlpha(6), blurRadius: 6, offset: const Offset(0, 2)),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(4)),
+                    child: const Text('SUMMER HERO', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.primaryDark)),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text('Split AC Deep Jet Cleaning', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                  const SizedBox(height: 4),
+                  const Text('200 PSI Jet · Coil Jacket · 45 mins', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Text('₹499', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary)),
+                      const SizedBox(width: 6),
+                      const Text('₹699', style: TextStyle(fontSize: 12, color: AppTheme.textMuted, decoration: TextDecoration.lineThrough)),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
+                        child: const Text('28% OFF', style: TextStyle(color: AppTheme.verifiedGreenDark, fontSize: 9, fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            const AppImage(
+              assetPath: 'assets/images/ac_service_hero.jpg',
+              width: 88,
+              height: 88,
+              borderRadius: 12,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSolarSubsidyCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB), // Amber-50
+        color: const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: const Color(0xFFFDE68A)), // Amber-200
+        border: Border.all(color: const Color(0xFFFDE68A)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: AppTheme.primary, borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.solar_power_rounded, color: Colors.white, size: 18),
+              const AppImage(
+                assetPath: 'assets/images/solar_rooftop_hero.png',
+                width: 38,
+                height: 38,
+                borderRadius: 8,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               const Expanded(
-                child: Text('PM Surya Ghar Subsidy', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('PM Surya Ghar Subsidy', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
+                    Text('Govt Subsidy up to ₹78,000', style: TextStyle(fontSize: 11, color: AppTheme.primaryDark, fontWeight: FontWeight.w600)),
+                  ],
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -202,89 +267,57 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildServiceBentoGrid(BuildContext context) {
+  Widget _buildServiceBentoGrid() {
     return Column(
       children: [
-        // Top Seasonal Hero
-        GestureDetector(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const ServiceDetailScreen()),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-              border: Border.all(color: AppTheme.primary.withAlpha(90), width: 1.5),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withAlpha(6), blurRadius: 6, offset: const Offset(0, 2)),
-              ],
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(4)),
-                        child: const Text('SUMMER HERO', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.primaryDark)),
-                      ),
-                      const SizedBox(height: 6),
-                      const Text('Split AC Deep Jet Cleaning', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
-                      const SizedBox(height: 4),
-                      const Text('200 PSI Jet · Coil Jacket · 45 mins', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          const Text('₹499', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.textPrimary)),
-                          const SizedBox(width: 6),
-                          const Text('₹699', style: TextStyle(fontSize: 12, color: AppTheme.textMuted, decoration: TextDecoration.lineThrough)),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                            decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
-                            child: const Text('28% OFF', style: TextStyle(color: AppTheme.verifiedGreenDark, fontSize: 9, fontWeight: FontWeight.bold)),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(10)),
-                  child: const Icon(Icons.ac_unit_rounded, color: AppTheme.primaryDark, size: 24),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        // 2x2 Bento Grid
         Row(
           children: [
-            Expanded(child: _buildBentoCard('Rooftop Solar EPC', 'Tier-1 Mono · 5-Yr AMC', Icons.solar_power_outlined, 'From ₹1.2L')),
+            Expanded(
+              child: _buildPhotographicCard(
+                'Rooftop Solar EPC',
+                'Tier-1 Mono · 5-Yr AMC',
+                'assets/images/solar_rooftop_hero.png',
+                'From ₹1.2L',
+              ),
+            ),
             const SizedBox(width: 10),
-            Expanded(child: _buildBentoCard('Electrician & Panels', 'MCB · Wiring · Distribution', Icons.bolt_rounded, 'From ₹299')),
+            Expanded(
+              child: _buildPhotographicCard(
+                'Electrician & Panels',
+                'MCB · Wiring · Switchgear',
+                'assets/images/electrician_service.jpg',
+                'From ₹299',
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(child: _buildBentoCard('Plumbing & Pumps', 'Pressure Pumps · Drainage', Icons.water_drop_outlined, 'From ₹249')),
+            Expanded(
+              child: _buildPhotographicCard(
+                'Plumbing & Pumps',
+                'Pressure Pumps · Fittings',
+                'assets/images/plumbing_service.jpg',
+                'From ₹249',
+              ),
+            ),
             const SizedBox(width: 10),
-            Expanded(child: _buildBentoCard('Facility AMC', 'Society · Commercial Chillers', Icons.domain_rounded, 'Custom Quote')),
+            Expanded(
+              child: _buildPhotographicCard(
+                'Facility AMC',
+                'Commercial Chillers · Society',
+                'assets/images/facility_chiller.jpg',
+                'Custom Quote',
+              ),
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildBentoCard(String title, String tokenLine, IconData icon, String price) {
+  Widget _buildPhotographicCard(String title, String tokenLine, String imagePath, String price) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -295,12 +328,12 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppTheme.primary, size: 22),
+          AppImage(assetPath: imagePath, width: double.infinity, height: 72, borderRadius: 8),
           const SizedBox(height: 8),
           Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
           const SizedBox(height: 2),
           Text(tokenLine, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted), maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(price, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppTheme.primaryDark)),
         ],
       ),

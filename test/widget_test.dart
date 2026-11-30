@@ -107,11 +107,11 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Log Out (Preview Guest Mode)'));
+    await tester.tap(find.text('Log Out'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Whoops, You are logged out!'), findsOneWidget);
-    expect(find.text('Log In Now'), findsOneWidget);
+    expect(find.text('Sign In Required'), findsOneWidget);
+    expect(find.text('Log In'), findsOneWidget);
   });
 
   testWidgets('Post-service sub-screens (Warranty, Addresses, Invoice) work', (WidgetTester tester) async {

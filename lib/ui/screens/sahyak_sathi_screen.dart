@@ -26,7 +26,7 @@ class SahyakSathiScreen extends ConsumerWidget {
       body: !session.isLoggedIn
           ? LoggedOutPromptView(
               icon: Icons.groups_rounded,
-              subtitle: 'Login to view and quickly book your preferred service professionals from previous services.',
+              subtitle: 'Book verified specialists from past jobs.',
               onLoginTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const PhoneOtpGatewayScreen()),

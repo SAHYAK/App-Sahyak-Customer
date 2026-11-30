@@ -26,7 +26,7 @@ class LoggedOutPromptView extends StatelessWidget {
             Icon(icon, size: 72, color: AppTheme.primary),
             const SizedBox(height: 18),
             const Text(
-              'Whoops, You are logged out!',
+              'Sign In Required',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -47,7 +47,7 @@ class LoggedOutPromptView extends StatelessWidget {
             const SizedBox(height: 22),
             SizedBox(
               width: 176,
-              height: 46,
+              height: 48,
               child: FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: AppTheme.primary,
@@ -57,7 +57,7 @@ class LoggedOutPromptView extends StatelessWidget {
                 ),
                 onPressed: onLoginTap,
                 child: const Text(
-                  'Log In Now',
+                  'Log In',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),

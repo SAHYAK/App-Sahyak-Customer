@@ -134,9 +134,6 @@ class _SolarSubsidyScreenState extends State<SolarSubsidyScreen> {
               onChanged: (val) => setState(() => _rooftopArea = val),
             ),
           ),
-          const Center(
-            child: Text('Rule of thumb: 1 kW requires ~100 sq ft shadow-free roof', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
-          ),
         ],
       ),
     );

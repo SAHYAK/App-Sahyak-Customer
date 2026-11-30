@@ -29,7 +29,7 @@ class ProfileScreen extends ConsumerWidget {
       body: !session.isLoggedIn
           ? LoggedOutPromptView(
               icon: Icons.account_circle_outlined,
-              subtitle: 'Login to manage your profile, saved addresses, and active service bookings.',
+              subtitle: 'Manage profile, addresses, and bookings.',
               onLoginTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const PhoneOtpGatewayScreen()),
@@ -119,7 +119,7 @@ class ProfileScreen extends ConsumerWidget {
                     side: const BorderSide(color: AppTheme.errorRed),
                   ),
                   icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: const Text('Log Out (Preview Guest Mode)'),
+                  label: const Text('Log Out'),
                   onPressed: () => ref.read(customerSessionProvider.notifier).logout(),
                 ),
               ],

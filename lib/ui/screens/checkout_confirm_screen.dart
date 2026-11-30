@@ -181,11 +181,6 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          const Text(
-            'The provider will confirm availability for your suggested time.',
-            style: TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
-          ),
         ],
       ),
     );

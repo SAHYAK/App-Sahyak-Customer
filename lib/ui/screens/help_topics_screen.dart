@@ -32,7 +32,7 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
     {
       'icon': Icons.verified_user_outlined,
       'title': 'Sahyak Safety',
-      'body': 'At sahyak.in, booking a service is simple, transparent, and stress-free. We empower you to choose exactly what you need – with the right verified professional – at your convenience. Enjoy trusted services, seamless booking, and complete peace of mind, all from the comfort of your home.',
+      'body': 'Police-verified specialists, 4-digit Start OTP, and ₹10,000 service protection cover.',
     },
     {
       'icon': Icons.security_rounded,
@@ -95,7 +95,7 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
                                 context,
                                 MaterialPageRoute(builder: (_) => const SupportWarrantyScreen()),
                               ),
-                              child: const Text('Open 30-Day Warranty Form'),
+                              child: const Text('Claim Warranty'),
                             ),
                           ],
                         ],

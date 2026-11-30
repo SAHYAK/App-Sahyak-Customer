@@ -62,7 +62,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
       body: !session.isLoggedIn
           ? LoggedOutPromptView(
               icon: Icons.confirmation_number_outlined,
-              subtitle: 'Please log in to check your booking information and service history.',
+              subtitle: 'View active and past bookings.',
               onLoginTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const PhoneOtpGatewayScreen()),

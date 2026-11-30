@@ -21,8 +21,6 @@ class ReferralRewardsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _buildLaunchBanner(),
-          const SizedBox(height: 14),
           _buildInviteHeroCard(context),
           const SizedBox(height: 14),
           _buildReferralCodeCard(context),
@@ -90,29 +88,6 @@ class ReferralRewardsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLaunchBanner() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryLight.withAlpha(110),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.primary.withAlpha(120)),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.campaign_outlined, color: AppTheme.primaryDark, size: 22),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Referral rewards are launching soon! Start sharing your permanent code today.',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppTheme.primaryDark),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildInviteHeroCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
@@ -128,25 +103,25 @@ class ReferralRewardsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Invite your friends to try\nSahyak services',
+            'Invite Friends · Earn ₹150',
             style: TextStyle(fontSize: 20, height: 1.2, fontWeight: FontWeight.w800, color: Colors.white),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           const Text(
-            'Invite your friends to try Sahyak services. AC repair, cleaning, electrician, beauty and more, at their doorstep.',
+            'Both earn ₹150 Sahyak Coin on first completed service.',
             style: TextStyle(fontSize: 13, height: 1.35, color: Colors.white),
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              minimumSize: const Size(160, 42),
-              backgroundColor: Colors.white.withAlpha(220),
+              minimumSize: const Size(160, 44),
+              backgroundColor: Colors.white,
               foregroundColor: AppTheme.primaryDark,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
               elevation: 0,
             ),
             icon: const Icon(Icons.share_outlined, size: 18),
-            label: const Text('Invite friends', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+            label: const Text('Invite Friends', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
             onPressed: () => _copyMessage(context, 'Invite code $_referralCode copied!'),
           ),
         ],
@@ -180,12 +155,12 @@ class ReferralRewardsScreen extends StatelessWidget {
               ],
             ),
           ),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.surfaceMuted,
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(92, 42),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              side: const BorderSide(color: AppTheme.borderStrong),
               foregroundColor: AppTheme.textPrimary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             icon: const Icon(Icons.copy_rounded, size: 16),
             label: const Text('Copy', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),

@@ -203,8 +203,22 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Text('⚡ Genuine ISI Marked Spares', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.textSecondary)),
-          Text('🔒 4-Digit Check-in OTP', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.textSecondary)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.bolt_rounded, size: 14, color: AppTheme.primaryDark),
+              SizedBox(width: 4),
+              Text('Genuine ISI Spares', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppTheme.textSecondary)),
+            ],
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.lock_outline_rounded, size: 14, color: AppTheme.verifiedGreenDark),
+              SizedBox(width: 4),
+              Text('4-Digit Start OTP', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppTheme.textSecondary)),
+            ],
+          ),
         ],
       ),
     );

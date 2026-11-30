@@ -51,7 +51,7 @@ class FacilityAmcScreen extends StatelessWidget {
                   ),
                 );
               },
-              child: const Text('Request AMC Site Inspection (₹0)'),
+              child: const Text('Book Site Inspection'),
             ),
             const SizedBox(height: 24),
           ],
@@ -96,7 +96,7 @@ class FacilityAmcScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Text('Society & Factory Preventive Maintenance', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
                 const SizedBox(height: 2),
-                const Text('Prevent catastrophic plant shutdowns with certified technical crews.', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                const Text('Quarterly Audits · LOTO CMMS · 2-Hr SLA', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
               ],
             ),
           ),

@@ -81,11 +81,6 @@ class _PhoneOtpGatewayScreenState extends ConsumerState<PhoneOtpGatewayScreen> {
                   color: AppTheme.primary,
                 ),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Relax. We\'ve got this.',
-                style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
-              ),
               const SizedBox(height: 28),
               Container(
                 height: 52,
@@ -126,8 +121,8 @@ class _PhoneOtpGatewayScreenState extends ConsumerState<PhoneOtpGatewayScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'An OTP will be sent on given phone number for verification.\nStandard message and data rates apply.',
-                style: TextStyle(fontSize: 12, color: AppTheme.textMuted, height: 1.35),
+                'Your mobile stays private · OTP sent via SMS.',
+                style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
               ),
               if (_otpSent) ...[
                 const SizedBox(height: 18),

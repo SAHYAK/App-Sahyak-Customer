@@ -15,6 +15,7 @@ import 'package:sahyak_customer/ui/screens/customer_app_shell.dart';
 import 'package:sahyak_customer/ui/screens/help_topics_screen.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
+import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/referral_rewards_screen.dart';
 import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
@@ -158,6 +159,17 @@ void main() {
     );
     expect(repo.savedBookingsCount, 1);
     expect(container.read(customerSessionProvider).cartItemCount, 0);
+  });
+
+  testWidgets('OrderTrackingScreen displays aligned BK-90482, OTP 8341 & GST invoice breakdown', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: OrderTrackingScreen())));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Live Booking BK-90482'), findsOneWidget);
+    expect(find.text('Ramesh Sharma'), findsOneWidget);
+    expect(find.text('₹1499'), findsOneWidget);
+    expect(find.text('₹1270'), findsOneWidget);
+    expect(find.text('₹229'), findsOneWidget);
   });
 }
 

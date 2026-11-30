@@ -18,6 +18,7 @@ class AppTheme {
   
   static const Color border = Color(0xFFE2E8F0); // Slate-200 Hairline
   static const Color borderSubtle = Color(0xFFF1F5F9);
+  static const Color borderStrong = Color(0xFFCBD5E1); // Slate-300 Sunlight Border
   
   static const Color verifiedGreen = Color(0xFF10B981); // Emerald-500
   static const Color verifiedGreenDark = Color(0xFF047857); // Emerald-700
@@ -25,6 +26,7 @@ class AppTheme {
   
   static const Color warningOrange = Color(0xFFF97316);
   static const Color errorRed = Color(0xFFEF4444);
+  static const Color errorBg = Color(0xFFFEF2F2);
 
   static const double cardRadius = 14.0;
   static const double buttonRadius = 12.0;
@@ -96,4 +98,11 @@ class AppTheme {
       ),
     );
   }
+}
+
+/// Tactile spring & transition timings matched across Customer and Crew apps.
+class AppMotion {
+  static const int fastMs = 160;
+  static const int sheetMs = 240;
+  static const Curve easeOut = Curves.easeOutCubic;
 }

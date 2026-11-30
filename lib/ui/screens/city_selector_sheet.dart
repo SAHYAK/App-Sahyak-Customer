@@ -56,6 +56,18 @@ class CitySelectorSheet extends StatelessWidget {
       'state': 'Maharashtra',
       'status': 'Partner Hub Active',
     },
+    {
+      'name': 'Lucknow Gomti Nagar',
+      'pincode': '226016',
+      'state': 'Uttar Pradesh',
+      'status': 'Partner Hub Active',
+    },
+    {
+      'name': 'Ahmedabad Shivalik',
+      'pincode': '380015',
+      'state': 'Gujarat',
+      'status': 'Partner Hub Active',
+    },
   ];
 
   @override

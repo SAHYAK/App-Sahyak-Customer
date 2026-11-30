@@ -1,31 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/domain/models/catalog_models.dart';
+import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
-/// Live Order Tracking Screen with realistic technician photo & 4-digit start OTP card.
-/// Follows UI Anti-Chaos Protocol: 1 primary action, honest disclosure, token lines.
-class OrderTrackingScreen extends StatelessWidget {
-  const OrderTrackingScreen({super.key});
+/// Live Order Tracking Screen synced with Booking ID, 4-digit Start OTP (`8341`), and GST breakdown.
+class OrderTrackingScreen extends ConsumerWidget {
+  final ActiveBookingSpec? booking;
+
+  const OrderTrackingScreen({super.key, this.booking});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(customerSessionProvider);
+    final active = booking ?? (session.upcomingBookings.isNotEmpty ? session.upcomingBookings.first : null);
+    final otp = active?.startOtp ?? '8341';
+    final proName = active?.proName ?? 'Ramesh Sharma';
+    final proMeta = active?.proMeta ?? 'Master HVAC · 420+ jobs · 4.9★';
+    final total = active?.totalAmount ?? 1499;
+    final baseAmount = (total * 100 / 118).round();
+    final gstAmount = total - baseAmount;
+
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(title: const Text('Live Booking')),
+      appBar: AppBar(title: Text('Live Booking ${active?.bookingId ?? ''}'.trim())),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildEtaCard(),
+            _buildEtaCard(active?.status ?? 'Arriving in 18 minutes', active?.address ?? session.fullAddress),
             const SizedBox(height: 14),
-            _buildStartOtpCard(),
+            _buildStartOtpCard(otp),
             const SizedBox(height: 14),
-            _buildTechnicianCard(),
+            _buildTechnicianCard(context, proName, proMeta),
             const SizedBox(height: 14),
-            _buildPhaseTimeline(),
+            _buildPhaseTimeline(proName.split(' ').first, otp),
             const SizedBox(height: 14),
-            _buildInvoiceSummary(),
+            _buildInvoiceSummary(active?.serviceSummary ?? 'Split AC Deep Jet Cleaning (2 Units)', baseAmount, gstAmount, total),
             const SizedBox(height: 24),
           ],
         ),
@@ -33,7 +46,7 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEtaCard() {
+  Widget _buildEtaCard(String status, String address) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -49,13 +62,13 @@ class OrderTrackingScreen extends StatelessWidget {
             child: const Icon(Icons.directions_bike_rounded, color: AppTheme.primaryDark, size: 24),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Arriving in 18 minutes', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.textPrimary)),
-                SizedBox(height: 2),
-                Text('1.4 km away · Bolinj Road', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                Text(status, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.textPrimary)),
+                const SizedBox(height: 2),
+                Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted)),
               ],
             ),
           ),
@@ -64,11 +77,11 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStartOtpCard() {
+  Widget _buildStartOtpCard(String otp) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF3C7), // Amber-100
+        color: AppTheme.primaryLight,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         border: Border.all(color: AppTheme.primary, width: 1.5),
       ),
@@ -81,19 +94,14 @@ class OrderTrackingScreen extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 'CUSTOMER START OTP',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                  letterSpacing: 1.1,
-                  color: AppTheme.primaryDark.withAlpha(230),
-                ),
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 1.1, color: AppTheme.primaryDark.withAlpha(230)),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: ['8', '3', '4', '1'].map((digit) {
+            children: otp.split('').map((digit) {
               return Container(
                 margin: const EdgeInsets.symmetric(horizontal: 5),
                 width: 44,
@@ -104,10 +112,7 @@ class OrderTrackingScreen extends StatelessWidget {
                   border: Border.all(color: AppTheme.primaryDark, width: 1.5),
                 ),
                 child: Center(
-                  child: Text(
-                    digit,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppTheme.textPrimary),
-                  ),
+                  child: Text(digit, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppTheme.textPrimary)),
                 ),
               );
             }).toList(),
@@ -123,7 +128,8 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTechnicianCard() {
+  Widget _buildTechnicianCard(BuildContext context, String proName, String proMeta) {
+    final firstName = proName.split(' ').first;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -138,12 +144,7 @@ class OrderTrackingScreen extends StatelessWidget {
             children: [
               Stack(
                 children: [
-                  const AppImage(
-                    assetPath: 'assets/images/technician_profile.jpg',
-                    width: 46,
-                    height: 46,
-                    borderRadius: 23,
-                  ),
+                  const AppImage(assetPath: 'assets/images/technician_profile.jpg', width: 46, height: 46, borderRadius: 23),
                   Positioned(
                     right: 0,
                     bottom: 0,
@@ -160,13 +161,13 @@ class OrderTrackingScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Ramesh Sharma', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
-                    SizedBox(height: 2),
-                    Text('Master HVAC · 420 jobs · 4.9★', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                    Text(proName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
+                    const SizedBox(height: 2),
+                    Text(proMeta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                   ],
                 ),
               ),
@@ -183,16 +184,24 @@ class OrderTrackingScreen extends StatelessWidget {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-                  onPressed: () {},
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Calling $proName via masked Sahyak number...')),
+                    );
+                  },
                   icon: const Icon(Icons.phone_rounded, size: 16),
-                  label: const Text('Call Ramesh', style: TextStyle(fontSize: 13)),
+                  label: Text('Call $firstName', style: const TextStyle(fontSize: 13)),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-                  onPressed: () {},
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Opening WhatsApp updates for $proName.')),
+                    );
+                  },
                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
                   label: const Text('WhatsApp', style: TextStyle(fontSize: 13)),
                 ),
@@ -204,7 +213,7 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPhaseTimeline() {
+  Widget _buildPhaseTimeline(String firstName, String otp) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -218,9 +227,9 @@ class OrderTrackingScreen extends StatelessWidget {
           const Text('Progress', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
           const SizedBox(height: 10),
           _buildStepRow(true, 'Booking Confirmed', '09:15 AM'),
-          _buildStepRow(true, 'Technician Assigned', 'Ramesh accepted'),
+          _buildStepRow(true, 'Technician Assigned', '$firstName accepted'),
           _buildStepRow(true, 'On The Way', 'ETA 18 min', isCurrent: true),
-          _buildStepRow(false, 'Customer OTP Verification', 'Code: 8341'),
+          _buildStepRow(false, 'Customer OTP Verification', 'Code: $otp'),
           _buildStepRow(false, 'Service Execution', 'Pre/Post test'),
           _buildStepRow(false, 'Completion & Warranty', '30-day coverage'),
         ],
@@ -229,7 +238,7 @@ class OrderTrackingScreen extends StatelessWidget {
   }
 
   Widget _buildStepRow(bool isCompleted, String title, String tokenLine, {bool isCurrent = false}) {
-    Color color = isCompleted ? AppTheme.verifiedGreen : (isCurrent ? AppTheme.primary : AppTheme.border);
+    final color = isCompleted ? AppTheme.verifiedGreen : (isCurrent ? AppTheme.primary : AppTheme.border);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -256,7 +265,7 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInvoiceSummary() {
+  Widget _buildInvoiceSummary(String summary, int baseAmount, int gstAmount, int total) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -264,32 +273,31 @@ class OrderTrackingScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         border: Border.all(color: AppTheme.border),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Invoice', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
-          SizedBox(height: 8),
+          const Text('Invoice Breakdown', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+          const SizedBox(height: 8),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Split AC Jet Cleaning (1x)', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-              Text('₹499', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.textPrimary)),
+              Expanded(child: Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary))),
+              Text('₹$baseAmount', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.textPrimary)),
             ],
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Taxes & Insurance Cover', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-              Text('₹49', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.textPrimary)),
+              const Text('18% GST (CGST 9% + SGST 9%)', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              Text('₹$gstAmount', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.textPrimary)),
             ],
           ),
-          Divider(height: 14, color: AppTheme.border),
+          const Divider(height: 14, color: AppTheme.border),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Total (Pay After Job)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary)),
-              Text('₹548', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: AppTheme.primaryDark)),
+              const Text('Total (Pay After Job · HQ UPI)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary)),
+              Text('₹$total', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: AppTheme.primaryDark)),
             ],
           ),
         ],

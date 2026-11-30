@@ -86,7 +86,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
       itemBuilder: (context, idx) {
         final b = session.upcomingBookings[idx];
         return GestureDetector(
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OrderTrackingScreen())),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OrderTrackingScreen(booking: b))),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 
 /// Slot Selection & Checkout Modal Bottom Sheet based on Urban Company.
@@ -16,6 +17,7 @@ class _SlotBookingSheetState extends State<SlotBookingSheet> {
   int _selectedDateIndex = 0;
   String _selectedSlot = '10:00 AM - 12:00 PM';
   String _paymentMethod = 'post_service'; // 'online' or 'post_service'
+  String _selectedAddress = 'Flat 402, Gokul Horizon, Bolinj, Virar West · 401303';
 
   final List<String> _dates = ['Today, 30 Nov', 'Tomorrow, 1 Dec', 'Wed, 2 Dec', 'Thu, 3 Dec'];
   final List<String> _morningSlots = ['08:00 AM - 10:00 AM', '10:00 AM - 12:00 PM'];
@@ -143,28 +145,39 @@ class _SlotBookingSheetState extends State<SlotBookingSheet> {
   }
 
   Widget _buildAddressCard() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.home_rounded, color: AppTheme.primary, size: 24),
-          SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Service Address: Home', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
-                Text('Flat 402, Gokul Towers, Bolinj, Virar West · 401303', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-              ],
+    return GestureDetector(
+      onTap: () async {
+        final newAddress = await Navigator.push<String>(
+          context,
+          MaterialPageRoute(builder: (_) => const ManageAddressesScreen(selectMode: true)),
+        );
+        if (newAddress != null) {
+          setState(() => _selectedAddress = newAddress);
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceMuted,
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+          border: Border.all(color: AppTheme.border),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.home_rounded, color: AppTheme.primary, size: 24),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Service Address', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
+                  Text(_selectedAddress, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+                ],
+              ),
             ),
-          ),
-          Text('Change', style: TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.bold, fontSize: 12)),
-        ],
+            const Text('Change', style: TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.bold, fontSize: 12)),
+          ],
+        ),
       ),
     );
   }

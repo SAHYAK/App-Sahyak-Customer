@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/screens/city_selector_sheet.dart';
+import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
+import 'package:sahyak_customer/ui/screens/facility_amc_screen.dart';
+import 'package:sahyak_customer/ui/screens/plumbing_service_screen.dart';
+import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/service_detail_screen.dart';
+import 'package:sahyak_customer/ui/screens/solar_epc_detail_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/trade_card.dart';
+import 'package:sahyak_customer/ui/widgets/trust_token_strip.dart';
 
 /// Hyperlocal Discovery Home Screen with Urban Company-grade photographic visuals.
 /// Follows UI Anti-Chaos Protocol: token lines, zero subtext virus, 1 primary action.
@@ -15,6 +23,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   double _monthlyElectricBill = 3500;
   bool _isHindi = false;
+  String _selectedCity = 'Virar West';
+  String _selectedPincode = '401303';
 
   int get _estimatedSubsidy => 78000;
   double get _estimatedSolarKw => (_monthlyElectricBill / 1200).clamp(2.0, 5.0);
@@ -23,23 +33,23 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: _buildPristineAppBar(),
+      appBar: _buildPristineAppBar(context),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSearchBar(),
+            _buildSearchBar(context),
             const SizedBox(height: 14),
             _buildSeasonalHeroBanner(context),
             const SizedBox(height: 14),
-            _buildSolarSubsidyCard(),
+            _buildSolarSubsidyCard(context),
             const SizedBox(height: 18),
             _buildSectionTitle(_isHindi ? 'लोकप्रिय सेवाएं' : 'Trending Trades'),
             const SizedBox(height: 10),
-            _buildServiceBentoGrid(),
+            _buildServiceBentoGrid(context),
             const SizedBox(height: 18),
-            _buildTrustTokenStrip(),
+            const TrustTokenStrip(),
             const SizedBox(height: 24),
           ],
         ),
@@ -47,19 +57,31 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  PreferredSizeWidget _buildPristineAppBar() {
+  PreferredSizeWidget _buildPristineAppBar(BuildContext context) {
     return AppBar(
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.location_on_rounded, color: AppTheme.primary, size: 18),
-          const SizedBox(width: 6),
-          Text(
-            _isHindi ? 'विरार पश्चिम (401303)' : 'Virar West (401303)',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-          const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-        ],
+      title: GestureDetector(
+        onTap: () => CitySelectorSheet.show(
+          context,
+          currentCity: _selectedCity,
+          onCitySelected: (city, pincode) {
+            setState(() {
+              _selectedCity = city;
+              _selectedPincode = pincode;
+            });
+          },
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.location_on_rounded, color: AppTheme.primary, size: 18),
+            const SizedBox(width: 6),
+            Text(
+              '$_selectedCity ($_selectedPincode)',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+            const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+          ],
+        ),
       ),
       actions: [
         GestureDetector(
@@ -82,24 +104,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSearchBar() {
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: AppTheme.border),
+  Widget _buildSearchBar(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SearchServicesScreen()),
       ),
-      child: const Row(
-        children: [
-          Icon(Icons.search_rounded, color: AppTheme.textMuted, size: 20),
-          SizedBox(width: 8),
-          Expanded(
-            child: Text('Search services or subsidy', style: TextStyle(color: AppTheme.textMuted, fontSize: 13)),
-          ),
-          Icon(Icons.mic_none_rounded, color: AppTheme.primary, size: 20),
-        ],
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: AppTheme.surface,
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+          border: Border.all(color: AppTheme.border),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.search_rounded, color: AppTheme.textMuted, size: 20),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text('Search services or subsidy', style: TextStyle(color: AppTheme.textMuted, fontSize: 13)),
+            ),
+            Icon(Icons.mic_none_rounded, color: AppTheme.primary, size: 20),
+          ],
+        ),
       ),
     );
   }
@@ -165,87 +193,93 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSolarSubsidyCard() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+  Widget _buildSolarSubsidyCard(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SolarEpcDetailScreen()),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const AppImage(
-                assetPath: 'assets/images/solar_rooftop_hero.png',
-                width: 38,
-                height: 38,
-                borderRadius: 8,
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('PM Surya Ghar Subsidy', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
-                    Text('Govt Subsidy up to ₹78,000', style: TextStyle(fontSize: 11, color: AppTheme.primaryDark, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppTheme.verifiedGreenBg,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppTheme.verifiedGreen),
-                ),
-                child: const Text('Govt Verified', style: TextStyle(color: AppTheme.verifiedGreenDark, fontSize: 10, fontWeight: FontWeight.bold)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Monthly Electric Bill', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
-              Text('₹${_monthlyElectricBill.toInt()}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.primaryDark)),
-            ],
-          ),
-          SliderTheme(
-            data: SliderThemeData(
-              activeTrackColor: AppTheme.primary,
-              thumbColor: AppTheme.primary,
-              inactiveTrackColor: const Color(0xFFFDE68A),
-              trackHeight: 3,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-            ),
-            child: Slider(
-              value: _monthlyElectricBill,
-              min: 1500,
-              max: 10000,
-              divisions: 17,
-              onChanged: (val) => setState(() => _monthlyElectricBill = val),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppTheme.border),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFBEB),
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+          border: Border.all(color: const Color(0xFFFDE68A)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                _buildMetricCol('Subsidy', '₹$_estimatedSubsidy', AppTheme.verifiedGreenDark),
-                _buildMetricCol('System Size', '${_estimatedSolarKw.toStringAsFixed(1)} kW', AppTheme.textPrimary),
-                _buildMetricCol('Estimated Save', '₹${(_monthlyElectricBill * 0.85).toInt()}/mo', AppTheme.primaryDark),
+                const AppImage(
+                  assetPath: 'assets/images/solar_rooftop_hero.png',
+                  width: 38,
+                  height: 38,
+                  borderRadius: 8,
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('PM Surya Ghar Subsidy', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
+                      Text('Govt Subsidy up to ₹78,000', style: TextStyle(fontSize: 11, color: AppTheme.primaryDark, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppTheme.verifiedGreenBg,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: AppTheme.verifiedGreen),
+                  ),
+                  child: const Text('Govt Verified', style: TextStyle(color: AppTheme.verifiedGreenDark, fontSize: 10, fontWeight: FontWeight.bold)),
+                ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Monthly Electric Bill', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
+                Text('₹${_monthlyElectricBill.toInt()}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.primaryDark)),
+              ],
+            ),
+            SliderTheme(
+              data: const SliderThemeData(
+                activeTrackColor: AppTheme.primary,
+                thumbColor: AppTheme.primary,
+                inactiveTrackColor: Color(0xFFFDE68A),
+                trackHeight: 3,
+                thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
+              ),
+              child: Slider(
+                value: _monthlyElectricBill,
+                min: 1500,
+                max: 10000,
+                divisions: 17,
+                onChanged: (val) => setState(() => _monthlyElectricBill = val),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              decoration: BoxDecoration(
+                color: AppTheme.surface,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppTheme.border),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildMetricCol('Subsidy', '₹$_estimatedSubsidy', AppTheme.verifiedGreenDark),
+                  _buildMetricCol('System Size', '${_estimatedSolarKw.toStringAsFixed(1)} kW', AppTheme.textPrimary),
+                  _buildMetricCol('Estimated Save', '₹${(_monthlyElectricBill * 0.85).toInt()}/mo', AppTheme.primaryDark),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -267,26 +301,34 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildServiceBentoGrid() {
+  Widget _buildServiceBentoGrid(BuildContext context) {
     return Column(
       children: [
         Row(
           children: [
             Expanded(
-              child: _buildPhotographicCard(
-                'Rooftop Solar EPC',
-                'Tier-1 Mono · 5-Yr AMC',
-                'assets/images/solar_rooftop_hero.png',
-                'From ₹1.2L',
+              child: TradeCard(
+                title: 'Rooftop Solar EPC',
+                tokenLine: 'Tier-1 Mono · 5-Yr AMC',
+                imagePath: 'assets/images/solar_rooftop_hero.png',
+                price: 'From ₹1.2L',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SolarEpcDetailScreen()),
+                ),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _buildPhotographicCard(
-                'Electrician & Panels',
-                'MCB · Wiring · Switchgear',
-                'assets/images/electrician_service.jpg',
-                'From ₹299',
+              child: TradeCard(
+                title: 'Electrician & Panels',
+                tokenLine: 'MCB · Wiring · Switchgear',
+                imagePath: 'assets/images/electrician_service.jpg',
+                price: 'From ₹299',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ElectricianServiceScreen()),
+                ),
               ),
             ),
           ],
@@ -295,84 +337,32 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           children: [
             Expanded(
-              child: _buildPhotographicCard(
-                'Plumbing & Pumps',
-                'Pressure Pumps · Fittings',
-                'assets/images/plumbing_service.jpg',
-                'From ₹249',
+              child: TradeCard(
+                title: 'Plumbing & Pumps',
+                tokenLine: 'Pressure Pumps · Fittings',
+                imagePath: 'assets/images/plumbing_service.jpg',
+                price: 'From ₹249',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PlumbingServiceScreen()),
+                ),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _buildPhotographicCard(
-                'Facility AMC',
-                'Commercial Chillers · Society',
-                'assets/images/facility_chiller.jpg',
-                'Custom Quote',
+              child: TradeCard(
+                title: 'Facility AMC',
+                tokenLine: 'Commercial Chillers · Society',
+                imagePath: 'assets/images/facility_chiller.jpg',
+                price: 'Custom Quote',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const FacilityAmcScreen()),
+                ),
               ),
             ),
           ],
         ),
-      ],
-    );
-  }
-
-  Widget _buildPhotographicCard(String title, String tokenLine, String imagePath, String price) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppImage(assetPath: imagePath, width: double.infinity, height: 72, borderRadius: 8),
-          const SizedBox(height: 8),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
-          const SizedBox(height: 2),
-          Text(tokenLine, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted), maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 6),
-          Text(price, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppTheme.primaryDark)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTrustTokenStrip() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _TrustToken(icon: Icons.verified_user_rounded, label: 'Police Verified'),
-          _TrustToken(icon: Icons.replay_rounded, label: '30-Day Guarantee'),
-          _TrustToken(icon: Icons.pin_rounded, label: 'Customer OTP'),
-        ],
-      ),
-    );
-  }
-}
-
-class _TrustToken extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _TrustToken({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: AppTheme.verifiedGreen, size: 16),
-        const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
       ],
     );
   }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
+import 'package:sahyak_customer/ui/screens/rating_review_sheet.dart';
 
 /// Bookings History & Active Jobs Screen.
 /// Follows UI Anti-Chaos Protocol: State + direct action, clean token lines, 1 primary action.
@@ -49,7 +51,7 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
         controller: _tabController,
         children: [
           _buildActiveTab(context),
-          _buildCompletedTab(),
+          _buildCompletedTab(context),
         ],
       ),
     );
@@ -111,30 +113,49 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
     );
   }
 
-  Widget _buildCompletedTab() {
+  Widget _buildCompletedTab(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _buildCompletedCard(
+          context,
           title: 'Main MCB Breaker Replacement',
           tokenLine: '12 Nov 2026 · Sanjay Verma · ₹349',
           warrantyToken: 'Warranty Active (18 days)',
+          invoiceNumber: 'INV-2026-9041',
+          date: '12 Nov 2026',
+          baseAmount: 299,
+          taxes: 50,
+          technicianName: 'Sanjay Verma',
+          isExpired: false,
         ),
         const SizedBox(height: 12),
         _buildCompletedCard(
+          context,
           title: 'RO Water Purifier Filter Swap',
           tokenLine: '28 Oct 2026 · Amit Kadam · ₹650',
           warrantyToken: 'Warranty Expired',
+          invoiceNumber: 'INV-2026-7812',
+          date: '28 Oct 2026',
+          baseAmount: 580,
+          taxes: 70,
+          technicianName: 'Amit Kadam',
           isExpired: true,
         ),
       ],
     );
   }
 
-  Widget _buildCompletedCard({
+  Widget _buildCompletedCard(
+    BuildContext context, {
     required String title,
     required String tokenLine,
     required String warrantyToken,
+    required String invoiceNumber,
+    required String date,
+    required int baseAmount,
+    required int taxes,
+    required String technicianName,
     bool isExpired = false,
   }) {
     return Container(
@@ -150,7 +171,9 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+              Expanded(
+                child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
@@ -170,6 +193,50 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
           ),
           const SizedBox(height: 4),
           Text(tokenLine, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+          const Divider(height: 18, color: AppTheme.border),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  foregroundColor: AppTheme.primaryDark,
+                  padding: EdgeInsets.zero,
+                ),
+                icon: const Icon(Icons.receipt_long_rounded, size: 16),
+                label: const Text('View Invoice', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => InvoiceDetailScreen(
+                      bookingTitle: title,
+                      invoiceNumber: invoiceNumber,
+                      date: date,
+                      baseAmount: baseAmount,
+                      taxes: taxes,
+                      technicianName: technicianName,
+                      isWarrantyActive: !isExpired,
+                    ),
+                  ),
+                ),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  foregroundColor: AppTheme.textSecondary,
+                  side: const BorderSide(color: AppTheme.border),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                ),
+                icon: const Icon(Icons.star_outline_rounded, size: 14),
+                label: const Text('Rate Service', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                onPressed: () => RatingReviewSheet.show(
+                  context,
+                  technicianName: technicianName,
+                  serviceTitle: title,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

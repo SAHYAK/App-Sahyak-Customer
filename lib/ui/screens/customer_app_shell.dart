@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/bookings_screen.dart';
 import 'package:sahyak_customer/ui/screens/home_screen.dart';
+import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
+import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/solar_subsidy_screen.dart';
+import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 
 /// Navigation Shell for Sahyak Customer App.
 /// Pure 100% Crisp Light Mode with Material 3 bottom navigation.
@@ -104,24 +107,96 @@ class _AccountTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          _buildItem(Icons.history_rounded, 'Service History & Invoices'),
-          _buildItem(Icons.location_on_outlined, 'Saved Addresses'),
-          _buildItem(Icons.support_agent_rounded, 'Customer Support & Warranty'),
-          _buildItem(Icons.translate_rounded, 'App Language'),
+          _buildItem(
+            context,
+            Icons.receipt_rounded,
+            'Recent Invoices & GST Bills',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const InvoiceDetailScreen(
+                  bookingTitle: 'Split AC Deep Jet Cleaning (1x)',
+                  invoiceNumber: 'INV-2026-89021',
+                  date: '28 Nov 2026',
+                  baseAmount: 499,
+                  taxes: 49,
+                  technicianName: 'Ramesh Sharma',
+                  isWarrantyActive: true,
+                ),
+              ),
+            ),
+          ),
+          _buildItem(
+            context,
+            Icons.location_on_outlined,
+            'Saved Addresses',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ManageAddressesScreen()),
+            ),
+          ),
+          _buildItem(
+            context,
+            Icons.verified_user_outlined,
+            'Customer Support & 30-Day Warranty',
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SupportWarrantyScreen()),
+            ),
+          ),
+          _buildItem(
+            context,
+            Icons.translate_rounded,
+            'App Language (English / हिंदी)',
+            () => _showLanguageSheet(context),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildItem(IconData icon, String title) {
+  Widget _buildItem(BuildContext context, IconData icon, String title, VoidCallback onTap) {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: Icon(icon, color: AppTheme.primary, size: 20),
         title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         trailing: const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted, size: 18),
-        onTap: () {},
+        onTap: onTap,
       ),
+    );
+  }
+
+  void _showLanguageSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Select Language', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Icon(Icons.check_circle_rounded, color: AppTheme.primary),
+                title: const Text('English', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                onTap: () => Navigator.pop(ctx),
+              ),
+              ListTile(
+                leading: const Icon(Icons.radio_button_unchecked, color: AppTheme.textMuted),
+                title: const Text('हिंदी (Hindi)', style: TextStyle(fontSize: 14)),
+                onTap: () => Navigator.pop(ctx),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:sahyak_customer/theme/app_theme.dart';
+
+/// City & Pincode Selector Sheet.
+/// Follows UI Anti-Chaos Protocol: clean choices, zero fluff, direct action.
+class CitySelectorSheet extends StatelessWidget {
+  final String currentCity;
+  final void Function(String city, String pincode) onCitySelected;
+
+  const CitySelectorSheet({
+    super.key,
+    required this.currentCity,
+    required this.onCitySelected,
+  });
+
+  static Future<void> show(
+    BuildContext context, {
+    required String currentCity,
+    required void Function(String city, String pincode) onCitySelected,
+  }) {
+    return showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => CitySelectorSheet(
+        currentCity: currentCity,
+        onCitySelected: onCitySelected,
+      ),
+    );
+  }
+
+  static const List<Map<String, String>> cities = [
+    {
+      'name': 'Virar West, Mumbai',
+      'pincode': '401303',
+      'state': 'Maharashtra',
+      'status': 'Partner Hub Active',
+    },
+    {
+      'name': 'Agra Central',
+      'pincode': '282001',
+      'state': 'Uttar Pradesh',
+      'status': 'Partner Hub Active',
+    },
+    {
+      'name': 'Vapi Industrial Belt',
+      'pincode': '396195',
+      'state': 'Gujarat',
+      'status': 'Partner Hub Active',
+    },
+    {
+      'name': 'Nandurbar City',
+      'pincode': '425412',
+      'state': 'Maharashtra',
+      'status': 'Partner Hub Active',
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(color: AppTheme.border, borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+            const Text('Select Your City', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary)),
+            const SizedBox(height: 12),
+            ...cities.map((c) {
+              final isSelected = currentCity.contains(c['pincode']!);
+              return GestureDetector(
+                onTap: () {
+                  onCitySelected(c['name']!, c['pincode']!);
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isSelected ? AppTheme.primaryLight : AppTheme.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                    border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.location_city_rounded, color: isSelected ? AppTheme.primaryDark : AppTheme.textMuted, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(c['name']!, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: isSelected ? AppTheme.primaryDark : AppTheme.textPrimary)),
+                            Text('${c['pincode']} · ${c['state']} · ${c['status']}', style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+                          ],
+                        ),
+                      ),
+                      if (isSelected) const Icon(Icons.check_circle_rounded, color: AppTheme.primaryDark, size: 18),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+}

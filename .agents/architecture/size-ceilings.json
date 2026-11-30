@@ -1,0 +1,8 @@
+{
+  "uiLimit": 400,
+  "otherLimit": 200,
+  "uiPattern": "\\.(tsx|jsx|vue|svelte|css|scss|dart)$",
+  "sourcePattern": "\\.(ts|tsx|js|jsx|mjs|mts|vue|svelte|css|scss|py|dart|go|rs|kt|swift)$",
+  "skip": ["(^|/)(dist|build|out|generated|vendor)/", "\\.(test|spec)\\.", "(^|/)test/", "(^|/)scripts/"],
+  "ceilings": {}
+}

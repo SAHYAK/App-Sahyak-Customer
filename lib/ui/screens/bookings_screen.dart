@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
+import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/rating_review_sheet.dart';
+import 'package:sahyak_customer/ui/widgets/logged_out_prompt_view.dart';
 
-/// Bookings History & Active Jobs Screen.
-/// Follows UI Anti-Chaos Protocol: State + direct action, clean token lines, 1 primary action.
-class BookingsScreen extends StatefulWidget {
+/// Bookings Screen matching Chayan-Karo `Light_03_bookings_tab_guest.png` (`Upcoming` | `Previous`)
+/// plus live tracking OTP & Completed Invoices when signed in.
+class BookingsScreen extends ConsumerStatefulWidget {
   const BookingsScreen({super.key});
 
   @override
-  State<BookingsScreen> createState() => _BookingsScreenState();
+  ConsumerState<BookingsScreen> createState() => _BookingsScreenState();
 }
 
-class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProviderStateMixin {
+class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -30,51 +34,65 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final session = ref.watch(customerSessionProvider);
+
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('My Bookings'),
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: AppTheme.primaryDark,
-          unselectedLabelColor: AppTheme.textMuted,
-          indicatorColor: AppTheme.primary,
-          indicatorWeight: 3,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-          tabs: const [
-            Tab(text: 'Active (1)'),
-            Tab(text: 'Completed (2)'),
-          ],
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(54),
+        child: Container(
+          color: AppTheme.primaryLight.withAlpha(110),
+          child: SafeArea(
+            bottom: false,
+            child: TabBar(
+              controller: _tabController,
+              labelColor: AppTheme.primary,
+              unselectedLabelColor: AppTheme.textMuted,
+              indicatorColor: AppTheme.primary,
+              indicatorWeight: 3,
+              labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              tabs: const [
+                Tab(text: 'Upcoming'),
+                Tab(text: 'Previous'),
+              ],
+            ),
+          ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildActiveTab(context),
-          _buildCompletedTab(context),
-        ],
-      ),
+      body: !session.isLoggedIn
+          ? LoggedOutPromptView(
+              icon: Icons.confirmation_number_outlined,
+              subtitle: 'Please log in to check your booking information and service history.',
+              onLoginTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PhoneOtpGatewayScreen()),
+              ),
+            )
+          : TabBarView(
+              controller: _tabController,
+              children: [
+                _buildUpcomingList(context, session),
+                _buildPreviousList(context),
+              ],
+            ),
     );
   }
 
-  Widget _buildActiveTab(BuildContext context) {
-    return ListView(
+  Widget _buildUpcomingList(BuildContext context, CustomerSessionState session) {
+    return ListView.separated(
       padding: const EdgeInsets.all(16),
-      children: [
-        GestureDetector(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const OrderTrackingScreen()),
-          ),
+      itemCount: session.upcomingBookings.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, idx) {
+        final b = session.upcomingBookings[idx];
+        return GestureDetector(
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const OrderTrackingScreen())),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-              border: Border.all(color: AppTheme.primary.withAlpha(100), width: 1.5),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withAlpha(6), blurRadius: 6, offset: const Offset(0, 2)),
-              ],
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppTheme.primary.withAlpha(110), width: 1.5),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,39 +103,37 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(4)),
-                      child: const Text('ARRIVING IN 18 MIN', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
+                      child: Text(b.status.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
                     ),
-                    const Text('OTP: 8341', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: AppTheme.primaryDark)),
+                    Text('OTP: ${b.startOtp}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: AppTheme.primaryDark)),
                   ],
                 ),
                 const SizedBox(height: 10),
-                const Text('Split AC Deep Jet Cleaning (1x)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.textPrimary)),
+                Text(b.serviceSummary, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.textPrimary)),
                 const SizedBox(height: 4),
-                const Text('Ramesh Sharma · Master HVAC · ₹548', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                const SizedBox(height: 12),
+                Text('${b.proName} · ${b.scheduledDate} · ₹${b.totalAmount}', style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(Icons.location_on_rounded, size: 14, color: AppTheme.textMuted),
+                    const Icon(Icons.schedule_rounded, size: 14, color: AppTheme.textMuted),
                     const SizedBox(width: 4),
-                    const Expanded(
-                      child: Text('Virar West · Bolinj Road', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-                    ),
+                    Expanded(child: Text(b.preferredTime, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted))),
                     const Text('Track Live →', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.primaryDark)),
                   ],
                 ),
               ],
             ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 
-  Widget _buildCompletedTab(BuildContext context) {
+  Widget _buildPreviousList(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildCompletedCard(
+        _buildPreviousCard(
           context,
           title: 'Main MCB Breaker Replacement',
           tokenLine: '12 Nov 2026 · Sanjay Verma · ₹349',
@@ -130,7 +146,7 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
           isExpired: false,
         ),
         const SizedBox(height: 12),
-        _buildCompletedCard(
+        _buildPreviousCard(
           context,
           title: 'RO Water Purifier Filter Swap',
           tokenLine: '28 Oct 2026 · Amit Kadam · ₹650',
@@ -146,7 +162,7 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
     );
   }
 
-  Widget _buildCompletedCard(
+  Widget _buildPreviousCard(
     BuildContext context, {
     required String title,
     required String tokenLine,
@@ -162,7 +178,7 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppTheme.border),
       ),
       child: Column(
@@ -171,9 +187,7 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
-              ),
+              Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: AppTheme.textPrimary))),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
@@ -182,27 +196,19 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
                 ),
                 child: Text(
                   warrantyToken,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: isExpired ? AppTheme.textMuted : AppTheme.verifiedGreenDark,
-                  ),
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: isExpired ? AppTheme.textMuted : AppTheme.verifiedGreenDark),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(tokenLine, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+          Text(tokenLine, style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted)),
           const Divider(height: 18, color: AppTheme.border),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               TextButton.icon(
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  foregroundColor: AppTheme.primaryDark,
-                  padding: EdgeInsets.zero,
-                ),
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppTheme.primaryDark, padding: EdgeInsets.zero),
                 icon: const Icon(Icons.receipt_long_rounded, size: 16),
                 label: const Text('View Invoice', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                 onPressed: () => Navigator.push(
@@ -229,11 +235,7 @@ class _BookingsScreenState extends State<BookingsScreen> with SingleTickerProvid
                 ),
                 icon: const Icon(Icons.star_outline_rounded, size: 14),
                 label: const Text('Rate Service', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                onPressed: () => RatingReviewSheet.show(
-                  context,
-                  technicianName: technicianName,
-                  serviceTitle: title,
-                ),
+                onPressed: () => RatingReviewSheet.show(context, technicianName: technicianName, serviceTitle: title),
               ),
             ],
           ),

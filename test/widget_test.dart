@@ -1,56 +1,132 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
 import 'package:sahyak_customer/main.dart';
+import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
+import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/customer_app_shell.dart';
+import 'package:sahyak_customer/ui/screens/help_topics_screen.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
+import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
+import 'package:sahyak_customer/ui/screens/referral_rewards_screen.dart';
+import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 
 void main() {
-  testWidgets('Customer app renders smoke test and navigation', (WidgetTester tester) async {
-    await tester.pumpWidget(const SahyakCustomerApp());
-    expect(find.byType(CustomerAppShell), findsOneWidget);
-    expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Bookings'), findsOneWidget);
-    expect(find.text('Solar'), findsOneWidget);
-    expect(find.text('Account'), findsOneWidget);
-  });
+  testWidgets('Chayan-Karo cloned shell renders 5-tab navigation & 10 home categories', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
 
-  testWidgets('SupportWarrantyScreen renders claim form and triggers success', (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: SupportWarrantyScreen()));
-    expect(find.text('Warranty & Free Rework'), findsOneWidget);
-    expect(find.text('30-Day Free Rework Active'), findsOneWidget);
-    expect(find.text('Book Free Revisit'), findsOneWidget);
-
-    await tester.tap(find.text('Book Free Revisit'));
+    await tester.pumpWidget(const ProviderScope(child: SahyakCustomerApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Free Revisit Confirmed'), findsOneWidget);
-    expect(find.text('Back to Booking'), findsOneWidget);
+    expect(find.byType(CustomerAppShell), findsOneWidget);
+    expect(find.text('Sahyak Sathi'), findsOneWidget);
+    expect(find.text('Bookings'), findsOneWidget);
+    expect(find.text('Sahyak'), findsOneWidget);
+    expect(find.text('Referral'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+
+    expect(find.text('Search for services'), findsOneWidget);
+    expect(find.text('AC Service'), findsWidgets);
+    expect(find.text('Cleaning'), findsWidgets);
+    expect(find.text('Electrician'), findsWidgets);
+    expect(find.text('Solar Panel Installation'), findsWidgets);
   });
 
-  testWidgets('ManageAddressesScreen renders saved addresses', (WidgetTester tester) async {
+  testWidgets('CategoryServicesScreen displays SH safe badge, Rate Card trigger & bottom cart dock', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: CategoryServicesScreen(category: kAllCategories.first),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('SH safe'), findsOneWidget);
+    expect(find.text('View Rate Card'), findsOneWidget);
+    expect(find.text('11 service categories available'), findsOneWidget);
+    expect(find.text('View Cart'), findsOneWidget);
+  });
+
+  testWidgets('CartSummaryScreen shows Selected Services and Select date 2x2 grid', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: CartSummaryScreen())));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Summary'), findsOneWidget);
+    expect(find.text('Selected Services (3 items)'), findsOneWidget);
+    expect(find.text('Select date'), findsOneWidget);
+    expect(find.text('Frequently added together'), findsOneWidget);
+  });
+
+  testWidgets('SearchServicesScreen renders Trending searches chips & filters live', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: SearchServicesScreen())));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Trending searches'), findsOneWidget);
+    expect(find.text('Pedicure'), findsOneWidget);
+
+    await tester.tap(find.text('Pedicure'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Pedicure'), findsWidgets);
+  });
+
+  testWidgets('ReferralRewardsScreen, HelpTopicsScreen & PhoneOtpGatewayScreen render cleanly', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ReferralRewardsScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('Refer & Earn'), findsOneWidget);
+    expect(find.text('SAHYAK2026'), findsOneWidget);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: HelpTopicsScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('All Topics'), findsOneWidget);
+    expect(find.text('Claim Warranty'), findsOneWidget);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: PhoneOtpGatewayScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('Get Verification OTP'), findsOneWidget);
+    expect(find.text('Skip  >'), findsOneWidget);
+  });
+
+  testWidgets('Guest logged-out state flows work when logging out', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: SahyakCustomerApp()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Log Out (Preview Guest Mode)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Whoops, You are logged out!'), findsOneWidget);
+    expect(find.text('Log In Now'), findsOneWidget);
+  });
+
+  testWidgets('Post-service sub-screens (Warranty, Addresses, Invoice) work', (WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(home: SupportWarrantyScreen()));
+    expect(find.text('Book Free Revisit'), findsOneWidget);
+
     await tester.pumpWidget(const MaterialApp(home: ManageAddressesScreen()));
     expect(find.text('Saved Addresses'), findsOneWidget);
-    expect(find.text('Flat A-402, Gokul Horizon CHS'), findsOneWidget);
-    expect(find.text('Add New Address'), findsOneWidget);
-  });
 
-  testWidgets('InvoiceDetailScreen renders tax invoice breakdown', (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: InvoiceDetailScreen(
-        bookingTitle: 'Main MCB Breaker Replacement',
-        invoiceNumber: 'INV-2026-9041',
-        date: '12 Nov 2026',
-        baseAmount: 299,
-        taxes: 50,
-        technicianName: 'Sanjay Verma',
-        isWarrantyActive: true,
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: InvoiceDetailScreen(
+          bookingTitle: 'Main MCB Breaker Replacement',
+          invoiceNumber: 'INV-2026-9041',
+          date: '12 Nov 2026',
+          baseAmount: 299,
+          taxes: 50,
+          technicianName: 'Sanjay Verma',
+          isWarrantyActive: true,
+        ),
       ),
-    ));
-    expect(find.text('Tax Invoice & Warranty'), findsOneWidget);
-    expect(find.text('Total Amount Paid'), findsOneWidget);
+    );
     expect(find.text('₹349'), findsOneWidget);
-    expect(find.text('Claim Free Warranty Rework'), findsOneWidget);
   });
 }

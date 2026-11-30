@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
+import 'package:sahyak_customer/domain/catalog_data_services.dart';
+import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
-import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
-import 'package:sahyak_customer/ui/screens/plumbing_service_screen.dart';
-import 'package:sahyak_customer/ui/screens/service_detail_screen.dart';
-import 'package:sahyak_customer/ui/screens/solar_epc_detail_screen.dart';
+import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
-/// Instant Service Search Screen.
-/// Follows UI Anti-Chaos Protocol: clean results, scannable tokens, direct actions.
+/// Instant Search Screen cloned directly from Chayan-Karo `Light_01_search_services_overlay.png`
+/// and `Light_02_ac_service_rate_card.png` (Trending searches chips + square photo result cards).
 class SearchServicesScreen extends StatefulWidget {
   const SearchServicesScreen({super.key});
 
@@ -19,209 +19,208 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
 
-  final List<Map<String, dynamic>> _allServices = [
-    {
-      'title': 'Split AC Deep Jet Cleaning',
-      'tokenLine': '200 PSI Pressure · Indoor & Outdoor',
-      'price': '₹499',
-      'image': 'assets/images/ac_service_hero.jpg',
-      'rating': '4.86',
-      'screen': const ServiceDetailScreen(),
-    },
-    {
-      'title': 'Rooftop Solar EPC',
-      'tokenLine': 'Tier-1 Mono PERC · PM Surya Ghar',
-      'price': 'From ₹1.2L',
-      'image': 'assets/images/solar_rooftop_hero.png',
-      'rating': '4.95',
-      'screen': const SolarEpcDetailScreen(),
-    },
-    {
-      'title': 'MCB Replacement & Distribution',
-      'tokenLine': 'Short circuit repair · Genuine MCB',
-      'price': '₹299',
-      'image': 'assets/images/electrician_service.jpg',
-      'rating': '4.88',
-      'screen': const ElectricianServiceScreen(),
-    },
-    {
-      'title': 'Pressure Pump Installation & Service',
-      'tokenLine': 'Impeller & pressure switch calibration',
-      'price': '₹599',
-      'image': 'assets/images/plumbing_service.jpg',
-      'rating': '4.82',
-      'screen': const PlumbingServiceScreen(),
-    },
-    {
-      'title': 'Appliance Diagnostics & Repair',
-      'tokenLine': 'Refrigerator, Washing Machine, Microwave',
-      'price': '₹199',
-      'image': 'assets/images/appliance_repair.jpg',
-      'rating': '4.78',
-      'screen': const ServiceDetailScreen(),
-    },
-  ];
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
-  final List<String> _trendingTags = ['AC Jet Wash', 'Solar Subsidy', 'MCB Trip', 'Pressure Pump', 'Tap Leak'];
-
-  List<Map<String, dynamic>> get _filteredServices {
-    if (_query.trim().isEmpty) return _allServices;
-    return _allServices.where((s) {
-      final title = (s['title'] as String).toLowerCase();
-      final token = (s['tokenLine'] as String).toLowerCase();
-      return title.contains(_query.toLowerCase()) || token.contains(_query.toLowerCase());
-    }).toList();
+  List<ServiceItemSpec> get _results {
+    if (_query.trim().isEmpty) return const [];
+    final q = _query.trim().toLowerCase();
+    return kAllServices
+        .where(
+          (s) =>
+              s.title.toLowerCase().contains(q) ||
+              s.description.toLowerCase().contains(q) ||
+              s.categoryId.toLowerCase().contains(q),
+        )
+        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: Container(
-            height: 42,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceMuted,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppTheme.border),
+      backgroundColor: AppTheme.surface,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildSearchHeader(context),
+            Expanded(
+              child: _query.trim().isEmpty ? _buildTrendingView() : _buildResultsList(),
             ),
-            child: Row(
-              children: [
-                const Icon(Icons.search_rounded, color: AppTheme.textMuted, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    autofocus: true,
-                    style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
-                    decoration: const InputDecoration(
-                      hintText: 'Search "AC wash", "Solar", "MCB"...',
-                      hintStyle: TextStyle(fontSize: 12, color: AppTheme.textMuted),
-                      border: InputBorder.none,
-                      isDense: true,
-                    ),
-                    onChanged: (val) => setState(() => _query = val),
-                  ),
-                ),
-                if (_query.isNotEmpty)
-                  GestureDetector(
-                    onTap: () {
-                      _controller.clear();
-                      setState(() => _query = '');
-                    },
-                    child: const Icon(Icons.close_rounded, size: 16, color: AppTheme.textMuted),
-                  ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (_query.isEmpty) ...[
-            const Text('Trending Searches', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.textMuted)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _trendingTags.map((tag) {
-                return GestureDetector(
-                  onTap: () {
-                    _controller.text = tag;
-                    setState(() => _query = tag);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppTheme.surface,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppTheme.border),
-                    ),
-                    child: Text(tag, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
-                  ),
-                );
-              }).toList(),
+    );
+  }
+
+  Widget _buildSearchHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: AppTheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppTheme.primary),
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.chevron_left_rounded, size: 26, color: AppTheme.textPrimary),
+              onPressed: () => Navigator.pop(context),
             ),
-            const SizedBox(height: 18),
-          ],
-          Text(
-            _query.isEmpty ? 'All Services (${_filteredServices.length})' : 'Results for "$_query" (${_filteredServices.length})',
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary),
-          ),
-          const SizedBox(height: 10),
-          ..._filteredServices.map((svc) {
-            return GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => svc['screen'] as Widget),
-                );
-              },
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppTheme.surface,
-                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                  border: Border.all(color: AppTheme.border),
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                autofocus: true,
+                onChanged: (val) => setState(() => _query = val),
+                decoration: const InputDecoration(
+                  hintText: 'Look For Services',
+                  hintStyle: TextStyle(fontSize: 15, color: AppTheme.textSecondary),
+                  border: InputBorder.none,
+                  isDense: true,
                 ),
-                child: Row(
-                  children: [
-                    AppImage(
-                      assetPath: svc['image'] as String,
-                      width: 58,
-                      height: 58,
-                      borderRadius: 8,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  svc['title'] as String,
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
-                                child: Text('★ ${svc['rating']}', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.verifiedGreenDark)),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            svc['tokenLine'] as String,
-                            style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            svc['price'] as String,
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.primaryDark),
-                          ),
-                        ],
+              ),
+            ),
+            if (_query.isNotEmpty)
+              IconButton(
+                icon: const Icon(Icons.close_rounded, size: 20, color: AppTheme.textMuted),
+                onPressed: () {
+                  _controller.clear();
+                  setState(() => _query = '');
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTrendingView() {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Trending searches',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: kTrendingSearchTags.map((tag) {
+              return GestureDetector(
+                onTap: () {
+                  _controller.text = tag;
+                  setState(() => _query = tag);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppTheme.textMuted.withAlpha(110)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.trending_up_rounded, size: 17, color: AppTheme.textPrimary),
+                      const SizedBox(width: 8),
+                      Text(
+                        tag,
+                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: AppTheme.textPrimary),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultsList() {
+    final items = _results;
+    if (items.isEmpty) {
+      return const Center(
+        child: Text('No matching services found', style: TextStyle(fontSize: 14, color: AppTheme.textMuted)),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.all(16),
+      itemCount: items.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, idx) {
+        final item = items[idx];
+        return GestureDetector(
+          onTap: () {
+            final cat = kAllCategories.firstWhere(
+              (c) => c.id == item.categoryId,
+              orElse: () => kAllCategories.first,
+            );
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => SubCategoryPricingScreen(
+                  category: cat,
+                  subCategory: cat.subCategories.first,
                 ),
               ),
             );
-          }),
-        ],
-      ),
+          },
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppTheme.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppTheme.border),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withAlpha(6), blurRadius: 6, offset: const Offset(0, 2)),
+              ],
+            ),
+            child: Row(
+              children: [
+                AppImage(assetPath: item.imageAsset, width: 82, height: 82, borderRadius: 10),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        item.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        item.price == 0 ? '₹0 Free Survey' : '₹${item.price}',
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.primary),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

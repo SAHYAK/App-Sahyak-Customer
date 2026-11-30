@@ -205,37 +205,45 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
           Text(tokenLine, style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted)),
           const Divider(height: 18, color: AppTheme.border),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TextButton.icon(
-                style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppTheme.primaryDark, padding: EdgeInsets.zero),
-                icon: const Icon(Icons.receipt_long_rounded, size: 16),
-                label: const Text('View Invoice', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => InvoiceDetailScreen(
-                      bookingTitle: title,
-                      invoiceNumber: invoiceNumber,
-                      date: date,
-                      baseAmount: baseAmount,
-                      taxes: taxes,
-                      technicianName: technicianName,
-                      isWarrantyActive: !isExpired,
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppTheme.primaryDark, padding: EdgeInsets.zero),
+                    icon: const Icon(Icons.receipt_long_rounded, size: 16),
+                    label: const Text('View Invoice', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => InvoiceDetailScreen(
+                          bookingTitle: title,
+                          invoiceNumber: invoiceNumber,
+                          date: date,
+                          baseAmount: baseAmount,
+                          taxes: taxes,
+                          technicianName: technicianName,
+                          isWarrantyActive: !isExpired,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  foregroundColor: AppTheme.textSecondary,
-                  side: const BorderSide(color: AppTheme.border),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              const SizedBox(width: 8),
+              Flexible(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    visualDensity: VisualDensity.compact,
+                    foregroundColor: AppTheme.textSecondary,
+                    side: const BorderSide(color: AppTheme.border),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  ),
+                  icon: const Icon(Icons.star_outline_rounded, size: 14),
+                  label: const Text('Rate Service', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                  onPressed: () => RatingReviewSheet.show(context, technicianName: technicianName, serviceTitle: title),
                 ),
-                icon: const Icon(Icons.star_outline_rounded, size: 14),
-                label: const Text('Rate Service', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                onPressed: () => RatingReviewSheet.show(context, technicianName: technicianName, serviceTitle: title),
               ),
             ],
           ),

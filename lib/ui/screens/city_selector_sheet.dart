@@ -20,6 +20,7 @@ class CitySelectorSheet extends StatelessWidget {
   }) {
     return showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppTheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -93,7 +94,14 @@ class CitySelectorSheet extends StatelessWidget {
             ),
             const Text('Select Your City', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary)),
             const SizedBox(height: 12),
-            ...cities.map((c) {
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.62,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: cities.map((c) {
               final isSelected = currentCity.contains(c['pincode']!);
               return GestureDetector(
                 onTap: () {
@@ -126,7 +134,10 @@ class CitySelectorSheet extends StatelessWidget {
                   ),
                 ),
               );
-            }),
+            }).toList(),
+                ),
+              ),
+            ),
           ],
         ),
       ),

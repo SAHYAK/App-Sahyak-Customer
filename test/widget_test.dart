@@ -9,8 +9,10 @@ import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
 import 'package:sahyak_customer/main.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
+import 'package:sahyak_customer/ui/screens/bookings_screen.dart';
 import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
+import 'package:sahyak_customer/ui/screens/city_selector_sheet.dart';
 import 'package:sahyak_customer/ui/screens/customer_app_shell.dart';
 import 'package:sahyak_customer/ui/screens/help_topics_screen.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
@@ -170,6 +172,34 @@ void main() {
     expect(find.text('₹1499'), findsOneWidget);
     expect(find.text('₹1270'), findsOneWidget);
     expect(find.text('₹229'), findsOneWidget);
+  });
+
+  testWidgets('Bookings Previous tab and CitySelectorSheet render without overflow or layout crash',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: BookingsScreen())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Previous'));
+    await tester.pumpAndSettle();
+    expect(find.text('Main MCB Breaker Replacement'), findsOneWidget);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: CitySelectorSheet(
+              currentCity: 'Virar West, Mumbai - 401303',
+              onCitySelected: (_, _) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ahmedabad Shivalik'), findsOneWidget);
   });
 }
 

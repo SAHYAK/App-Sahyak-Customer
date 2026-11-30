@@ -1,0 +1,216 @@
+import 'package:flutter/material.dart';
+import 'package:sahyak_customer/theme/app_theme.dart';
+
+/// PM Surya Ghar Solar Subsidy Screen.
+/// Follows UI Anti-Chaos Protocol: clean data cards, zero fluff, 1 primary action.
+class SolarSubsidyScreen extends StatefulWidget {
+  const SolarSubsidyScreen({super.key});
+
+  @override
+  State<SolarSubsidyScreen> createState() => _SolarSubsidyScreenState();
+}
+
+class _SolarSubsidyScreenState extends State<SolarSubsidyScreen> {
+  double _rooftopArea = 350; // sq ft
+
+  double get _solarCapacityKw => (_rooftopArea / 100).clamp(1.0, 10.0);
+  int get _govtSubsidy {
+    if (_solarCapacityKw < 2.0) return 30000;
+    if (_solarCapacityKw < 3.0) return 60000;
+    return 78000; // max subsidy
+  }
+
+  int get _grossCost => (_solarCapacityKw * 60000).toInt();
+  int get _netCost => _grossCost - _govtSubsidy;
+  int get _annualSavings => (_solarCapacityKw * 1440 * 8.5).toInt();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      appBar: AppBar(title: const Text('PM Surya Ghar Subsidy')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildSchemeBadgeCard(),
+            const SizedBox(height: 14),
+            _buildAreaSliderCard(),
+            const SizedBox(height: 14),
+            _buildMetricsGrid(),
+            const SizedBox(height: 14),
+            _buildCostBreakdownCard(),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Site survey request registered. Engineer will call within 4 hours.'),
+                    backgroundColor: AppTheme.verifiedGreenDark,
+                  ),
+                );
+              },
+              child: const Text('Request Site Survey'),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSchemeBadgeCard() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: const Color(0xFFFDE68A)),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.solar_power_rounded, color: AppTheme.primaryDark, size: 24),
+          SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Direct DBT Bank Transfer', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary)),
+                SizedBox(height: 2),
+                Text('Subsidy credited within 30 days of net-meter install', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAreaSliderCard() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Shadow-Free Rooftop Area', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+              Text('${_rooftopArea.toInt()} sq ft', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.primaryDark)),
+            ],
+          ),
+          SliderTheme(
+            data: SliderThemeData(
+              activeTrackColor: AppTheme.primary,
+              thumbColor: AppTheme.primary,
+              inactiveTrackColor: const Color(0xFFFDE68A),
+              trackHeight: 3,
+            ),
+            child: Slider(
+              value: _rooftopArea,
+              min: 150,
+              max: 800,
+              divisions: 13,
+              onChanged: (val) => setState(() => _rooftopArea = val),
+            ),
+          ),
+          const Center(
+            child: Text('Rule of thumb: 1 kW requires ~100 sq ft shadow-free roof', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetricsGrid() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildMetricTile('System Size', '${_solarCapacityKw.toStringAsFixed(1)} kW', Icons.flash_on_rounded, AppTheme.textPrimary),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _buildMetricTile('Govt Subsidy', '₹$_govtSubsidy', Icons.account_balance_rounded, AppTheme.verifiedGreenDark),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMetricTile(String label, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(height: 6),
+          Text(label, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+          const SizedBox(height: 2),
+          Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: color)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCostBreakdownCard() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Investment & Returns', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+          const SizedBox(height: 10),
+          _buildRow('Gross Turnkey EPC Cost', '₹$_grossCost'),
+          _buildRow('PM Surya Ghar Subsidy (DBT)', '- ₹$_govtSubsidy', isHighlight: true),
+          const Divider(height: 12, color: AppTheme.border),
+          _buildRow('Your Net Investment', '₹$_netCost', isBold: true),
+          const SizedBox(height: 4),
+          _buildRow('Estimated Annual Bill Savings', '₹$_annualSavings / yr'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRow(String label, String value, {bool isHighlight = false, bool isBold = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
+              color: isHighlight ? AppTheme.verifiedGreenDark : AppTheme.textSecondary,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+              color: isHighlight ? AppTheme.verifiedGreenDark : (isBold ? AppTheme.primaryDark : AppTheme.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

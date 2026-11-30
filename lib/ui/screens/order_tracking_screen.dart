@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 
-/// Live Order Tracking & Customer Start OTP Screen.
-/// Pure 100% Crisp Light Mode.
-/// Incorporates Sahyak's central anti-bypass architecture (4-digit start OTP).
+/// Live Order Tracking Screen.
+/// Follows UI Anti-Chaos Protocol: 1 primary action, honest disclosure, token lines.
 class OrderTrackingScreen extends StatelessWidget {
   const OrderTrackingScreen({super.key});
 
@@ -11,29 +10,21 @@ class OrderTrackingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('Live Booking Status'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.help_outline_rounded),
-            onPressed: () {},
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Live Booking')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildEtaHeaderCard(),
-            const SizedBox(height: 16),
-            _buildCustomerStartOtpCard(),
-            const SizedBox(height: 16),
-            _buildTechnicianProfileCard(),
-            const SizedBox(height: 16),
-            _buildServicePhaseTimeline(),
-            const SizedBox(height: 16),
-            _buildBillSummaryCard(),
+            _buildEtaCard(),
+            const SizedBox(height: 14),
+            _buildStartOtpCard(),
+            const SizedBox(height: 14),
+            _buildTechnicianCard(),
+            const SizedBox(height: 14),
+            _buildPhaseTimeline(),
+            const SizedBox(height: 14),
+            _buildInvoiceSummary(),
             const SizedBox(height: 24),
           ],
         ),
@@ -41,9 +32,9 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEtaHeaderCard() {
+  Widget _buildEtaCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -52,21 +43,18 @@ class OrderTrackingScreen extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryLight,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.directions_bike_rounded, color: AppTheme.primaryDark, size: 28),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(10)),
+            child: const Icon(Icons.directions_bike_rounded, color: AppTheme.primaryDark, size: 24),
           ),
           const SizedBox(width: 12),
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Arriving in 18 minutes', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary)),
+                Text('Arriving in 18 minutes', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.textPrimary)),
                 SizedBox(height: 2),
-                Text('Technician is 1.4 km away on Bolinj Road', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                Text('1.4 km away · Bolinj Road', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
               ],
             ),
           ),
@@ -75,60 +63,57 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerStartOtpCard() {
+  Widget _buildStartOtpCard() {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFFEF3C7), // Amber-100
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: AppTheme.primary, width: 2),
+        border: Border.all(color: AppTheme.primary, width: 1.5),
       ),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.lock_rounded, color: AppTheme.primaryDark, size: 20),
-              const SizedBox(width: 8),
+              const Icon(Icons.lock_rounded, color: AppTheme.primaryDark, size: 16),
+              const SizedBox(width: 6),
               Text(
-                'YOUR 4-DIGIT START OTP',
+                'CUSTOMER START OTP',
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                  letterSpacing: 1.2,
-                  color: AppTheme.primaryDark.withAlpha(240),
+                  fontSize: 12,
+                  letterSpacing: 1.1,
+                  color: AppTheme.primaryDark.withAlpha(230),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: ['8', '3', '4', '1'].map((digit) {
               return Container(
-                margin: const EdgeInsets.symmetric(horizontal: 6),
-                width: 48,
-                height: 56,
+                margin: const EdgeInsets.symmetric(horizontal: 5),
+                width: 44,
+                height: 50,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AppTheme.primaryDark, width: 1.5),
-                  boxShadow: [
-                    BoxShadow(color: Colors.black.withAlpha(10), blurRadius: 4, offset: const Offset(0, 2)),
-                  ],
                 ),
                 child: Center(
                   child: Text(
                     digit,
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppTheme.textPrimary),
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppTheme.textPrimary),
                   ),
                 ),
               );
             }).toList(),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           const Text(
-            '⚠️ Share this OTP verbally ONLY when the technician arrives at your door. Never share over phone calls or WhatsApp.',
+            'Share verbally at your door to start work.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.primaryDark),
           ),
@@ -137,9 +122,9 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTechnicianProfileCard() {
+  Widget _buildTechnicianCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -151,66 +136,47 @@ class OrderTrackingScreen extends StatelessWidget {
           Row(
             children: [
               CircleAvatar(
-                radius: 26,
+                radius: 22,
                 backgroundColor: AppTheme.primaryLight,
-                child: const Icon(Icons.person_rounded, size: 32, color: AppTheme.primaryDark),
+                child: const Icon(Icons.person_rounded, size: 26, color: AppTheme.primaryDark),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Ramesh Sharma', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.textPrimary)),
+                    Text('Ramesh Sharma', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
                     SizedBox(height: 2),
-                    Text('Master HVAC Technician · 420 jobs', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                    Text('Master HVAC · 420 jobs · 4.9★', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(6)),
-                child: const Row(
-                  children: [
-                    Icon(Icons.star_rounded, color: AppTheme.verifiedGreenDark, size: 14),
-                    SizedBox(width: 4),
-                    Text('4.92', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.verifiedGreenDark)),
-                  ],
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
+                child: const Text('Police Verified', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.verifiedGreenDark)),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceMuted,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.verified_user_rounded, color: AppTheme.verifiedGreen, size: 16),
-                SizedBox(width: 6),
-                Text('Police & Aadhaar KYC Verified · Tool Kit Inspected', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
+          // 1 Primary Action (Call Ramesh) + 1 Secondary Outlined (WhatsApp)
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
                   onPressed: () {},
-                  icon: const Icon(Icons.phone_rounded, size: 18),
-                  label: const Text('Call Ramesh'),
+                  icon: const Icon(Icons.phone_rounded, size: 16),
+                  label: const Text('Call Ramesh', style: TextStyle(fontSize: 13)),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF25D366)), // WhatsApp Green
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
                   onPressed: () {},
-                  icon: const Icon(Icons.chat_bubble_rounded, size: 18),
-                  label: const Text('WhatsApp'),
+                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
+                  label: const Text('WhatsApp', style: TextStyle(fontSize: 13)),
                 ),
               ),
             ],
@@ -220,9 +186,9 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildServicePhaseTimeline() {
+  Widget _buildPhaseTimeline() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -231,64 +197,50 @@ class OrderTrackingScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Live Job Progress', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
-          const SizedBox(height: 12),
-          _buildStepRow(true, 'Booking Confirmed', 'Today at 09:15 AM'),
-          _buildStepRow(true, 'Technician Assigned', 'Ramesh Sharma accepted your slot'),
-          _buildStepRow(true, 'On The Way', 'ETA: 18 minutes remaining', isCurrent: true),
-          _buildStepRow(false, 'Customer OTP Verification', 'Requires 4-digit code: 8341'),
-          _buildStepRow(false, 'Job Execution & Testing', 'Pre/Post photos & cooling verification'),
-          _buildStepRow(false, 'Payment & 30-Day Warranty', 'Digital invoice sent to WhatsApp'),
+          const Text('Progress', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+          const SizedBox(height: 10),
+          _buildStepRow(true, 'Booking Confirmed', '09:15 AM'),
+          _buildStepRow(true, 'Technician Assigned', 'Ramesh accepted'),
+          _buildStepRow(true, 'On The Way', 'ETA 18 min', isCurrent: true),
+          _buildStepRow(false, 'Customer OTP Verification', 'Code: 8341'),
+          _buildStepRow(false, 'Service Execution', 'Pre/Post test'),
+          _buildStepRow(false, 'Completion & Warranty', '30-day coverage'),
         ],
       ),
     );
   }
 
-  Widget _buildStepRow(bool isCompleted, String title, String subtitle, {bool isCurrent = false}) {
-    Color iconColor;
-    if (isCompleted) {
-      iconColor = AppTheme.verifiedGreen;
-    } else if (isCurrent) {
-      iconColor = AppTheme.primary;
-    } else {
-      iconColor = AppTheme.border;
-    }
-
+  Widget _buildStepRow(bool isCompleted, String title, String tokenLine, {bool isCurrent = false}) {
+    Color color = isCompleted ? AppTheme.verifiedGreen : (isCurrent ? AppTheme.primary : AppTheme.border);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             isCompleted ? Icons.check_circle_rounded : (isCurrent ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-            size: 18,
-            color: iconColor,
+            size: 16,
+            color: color,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600,
-                    fontSize: 13,
-                    color: isCompleted || isCurrent ? AppTheme.textPrimary : AppTheme.textMuted,
-                  ),
-                ),
-                Text(subtitle, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-              ],
+            child: Text(
+              title,
+              style: TextStyle(
+                fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+                fontSize: 12,
+                color: isCompleted || isCurrent ? AppTheme.textPrimary : AppTheme.textMuted,
+              ),
             ),
           ),
+          Text(tokenLine, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
         ],
       ),
     );
   }
 
-  Widget _buildBillSummaryCard() {
+  Widget _buildInvoiceSummary() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -297,29 +249,29 @@ class OrderTrackingScreen extends StatelessWidget {
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Digital Bill Summary', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
-          SizedBox(height: 10),
+          Text('Invoice', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+          SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Split AC Jet Cleaning (1x)', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
-              Text('₹499', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
+              Text('Split AC Jet Cleaning (1x)', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              Text('₹499', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.textPrimary)),
             ],
           ),
           SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Taxes & Insurance Protection', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
-              Text('₹49', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
+              Text('Taxes & Insurance Cover', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              Text('₹49', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.textPrimary)),
             ],
           ),
-          Divider(height: 16, color: AppTheme.border),
+          Divider(height: 14, color: AppTheme.border),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Total Payable (Post-Service)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
-              Text('₹548', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppTheme.primaryDark)),
+              Text('Total (Pay After Job)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary)),
+              Text('₹548', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: AppTheme.primaryDark)),
             ],
           ),
         ],

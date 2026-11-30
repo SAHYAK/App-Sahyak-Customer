@@ -1,4 +1,4 @@
-/// Storage-agnostic CRUD. No Flutter, no Hive, no HTTP.
+/// Storage-agnostic CRUD. No Flutter, no SQLite, no HTTP.
 ///
 /// Implementations live in `data/`. Bind them in `di/composition_root.dart`.
 abstract interface class EntityStore<T> {

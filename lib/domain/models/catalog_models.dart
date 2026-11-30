@@ -1,5 +1,5 @@
 // Domain models for Sahyak Customer App (Chayan-Karo exact structural clone).
-// Pure Dart: zero Flutter or Hive dependencies.
+// Pure Dart: zero Flutter or storage dependencies.
 
 class SubCategorySpec {
   final String id;

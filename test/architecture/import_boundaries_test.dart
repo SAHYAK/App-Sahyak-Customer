@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Same-package layer guard.
 ///
-/// `lib/domain/**` — no Flutter, no Hive.
-/// `lib/ui/**` — no Hive, no `data/models/` storage types.
+/// `lib/domain/**` — no Flutter, no local storage (`sqflite` / `hive`).
+/// `lib/ui/**` — no local storage (`sqflite` / `hive`), no `data/models/` storage types.
 void main() {
-  final hiveImport = RegExp(
-    r'''^\s*(?:import|export)\s+['"]package:hive(_flutter)?['"]''',
+  final storageImport = RegExp(
+    r'''^\s*(?:import|export)\s+['"]package:(?:sqflite|hive(?:_flutter)?)(?:/|['"])''',
     multiLine: true,
   );
   final flutterImport = RegExp(
@@ -19,25 +19,25 @@ void main() {
     r"package:sahyak_customer/data/models/",
   );
 
-  test('domain has no Flutter or Hive imports', () {
+  test('domain has no Flutter or storage imports', () {
     final root = _libRoot();
     final violations = <String>[];
     for (final file in _dartFiles(Directory('${root.path}/domain'))) {
       final rel = _rel(root, file);
       final src = file.readAsStringSync();
-      if (hiveImport.hasMatch(src)) violations.add('$rel imports Hive');
+      if (storageImport.hasMatch(src)) violations.add('$rel imports storage');
       if (flutterImport.hasMatch(src)) violations.add('$rel imports Flutter');
     }
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
 
-  test('ui has no Hive imports', () {
+  test('ui has no storage imports', () {
     final root = _libRoot();
     final ui = Directory('${root.path}/ui');
     if (!ui.existsSync()) return;
     final violations = <String>[];
     for (final file in _dartFiles(ui)) {
-      if (hiveImport.hasMatch(file.readAsStringSync())) {
+      if (storageImport.hasMatch(file.readAsStringSync())) {
         violations.add(_rel(root, file));
       }
     }

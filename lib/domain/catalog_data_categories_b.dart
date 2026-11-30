@@ -2,7 +2,7 @@ import 'package:sahyak_customer/domain/catalog_data_categories.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 
 /// Categories 6-10 cloned accurately from Chayan-Karo catalog benchmarks.
-/// Pure Dart: zero Flutter/Hive imports.
+/// Pure Dart: zero Flutter/storage imports.
 const List<ServiceCategorySpec> kPrimaryCategoriesB = [
   ServiceCategorySpec(
     id: 'appliance_repair',

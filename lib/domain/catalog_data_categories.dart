@@ -1,7 +1,7 @@
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 
 /// Categories 1-5 cloned accurately from Chayan-Karo catalog benchmarks.
-/// Pure Dart: zero Flutter/Hive imports.
+/// Pure Dart: zero Flutter/storage imports.
 const List<ServiceCategorySpec> kPrimaryCategoriesA = [
   ServiceCategorySpec(
     id: 'ac_service',

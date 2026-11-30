@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Example (first persistence packet):
 /// ```dart
 /// final itemRepoProvider = Provider<ItemRepository>((ref) {
-///   return HiveItemRepository();
+///   return SqliteItemRepository();
 /// });
 /// ```
 ///
 /// UI and state import **this file's providers** (or a thin `state/` re-export),
-/// never construct Hive boxes / HTTP clients in widgets.
+/// never construct SQLite databases / HTTP clients in widgets.
 const compositionRootReady = true;
 
 // Keep a Riverpod import live so `flutter analyze` stays clean before the

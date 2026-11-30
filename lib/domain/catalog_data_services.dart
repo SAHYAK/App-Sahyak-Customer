@@ -1,7 +1,7 @@
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 
 /// Full service item & pricing SKU catalog matching Chayan-Karo's exact pricing layout and text volume.
-/// Pure Dart: zero Flutter/Hive imports.
+/// Pure Dart: zero Flutter/storage imports.
 const List<String> kTrendingSearchTags = [
   'Deep Tissue Massage',
   'Manicure',

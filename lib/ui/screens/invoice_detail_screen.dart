@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 
@@ -45,6 +46,40 @@ class InvoiceDetailScreen extends StatelessWidget {
             _buildTechnicianSignoff(),
             const SizedBox(height: 20),
           ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          decoration: const BoxDecoration(
+            color: AppTheme.surface,
+            border: Border(top: BorderSide(color: AppTheme.border)),
+          ),
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppTheme.primary,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            icon: const Icon(Icons.receipt_long_rounded, size: 18),
+            label: const Text('Copy GST Invoice'),
+            onPressed: () async {
+              final text = [
+                'SAHYAK TRADES OS — TAX INVOICE',
+                'Invoice: $invoiceNumber · Date: $date · GSTIN: 27AABCS1234F1Z8',
+                'Service: $bookingTitle',
+                'Base: ₹$baseAmount · 18% GST: ₹$taxes · Paid via UPI: ₹$_total',
+                'Technician: $technicianName (${isWarrantyActive ? '30-Day Warranty Active' : 'Warranty Expired'})',
+              ].join('\n');
+              await Clipboard.setData(ClipboardData(text: text));
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('GST Invoice $invoiceNumber copied cleanly.'),
+                  backgroundColor: AppTheme.verifiedGreenDark,
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

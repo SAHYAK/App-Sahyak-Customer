@@ -22,9 +22,9 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryLight.withAlpha(110),
+        backgroundColor: AppTheme.surface,
         centerTitle: true,
-        title: const Text('Profile'),
+        title: Text('Profile', style: AppTheme.display(size: 18, weight: FontWeight.w800)),
       ),
       body: !session.isLoggedIn
           ? LoggedOutPromptView(
@@ -40,17 +40,28 @@ class ProfileScreen extends ConsumerWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppTheme.border),
-                  ),
+                  decoration: AppTheme.cardDecoration(borderColor: AppTheme.borderStrong),
                   child: Row(
                     children: [
-                      const CircleAvatar(
-                        backgroundColor: AppTheme.primaryLight,
-                        radius: 26,
-                        child: Icon(Icons.person_rounded, color: AppTheme.primaryDark, size: 28),
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: AppTheme.primarySoft,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppTheme.primary, width: 1.5),
+                        ),
+                        child: Center(
+                          child: Text(
+                            session.customerName
+                                .split(' ')
+                                .where((w) => w.isNotEmpty)
+                                .take(2)
+                                .map((w) => w[0].toUpperCase())
+                                .join(),
+                            style: AppTheme.display(size: 18, weight: FontWeight.w800, color: AppTheme.primaryDark),
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -59,12 +70,12 @@ class ProfileScreen extends ConsumerWidget {
                           children: [
                             Text(
                               session.customerName,
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary),
+                              style: AppTheme.display(size: 16.5, weight: FontWeight.w800),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               '${session.phoneNumber} · ${session.locationLabel}',
-                              style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                              style: AppTheme.body(size: 12, color: AppTheme.textMuted),
                             ),
                           ],
                         ),

@@ -46,9 +46,9 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
     return Scaffold(
       backgroundColor: AppTheme.surface,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryLight.withAlpha(110),
+        backgroundColor: AppTheme.surface,
         centerTitle: true,
-        title: const Text('Help'),
+        title: Text('Help', style: AppTheme.display(size: 18, weight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(18),

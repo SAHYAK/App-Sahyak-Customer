@@ -118,6 +118,25 @@ class SqliteCustomerRepository implements CustomerRepository {
   }
 
   @override
+  Future<void> replaceBooking(String oldBookingId, ActiveBookingSpec updated) async {
+    try {
+      final db = await getLocalDb();
+      await db.transaction((txn) async {
+        await txn.delete('bookings_cache', where: 'id = ?', whereArgs: [oldBookingId]);
+        await txn.insert(
+          'bookings_cache',
+          CustomerStorageMapper.bookingToDbRow(updated),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      });
+    } on MissingPluginException {
+      // Ignored in headless VM widget tests.
+    } catch (_) {
+      // Keep UI state smooth.
+    }
+  }
+
+  @override
   Future<List<SavedAddressSpec>> loadAddresses() async {
     try {
       final db = await getLocalDb();

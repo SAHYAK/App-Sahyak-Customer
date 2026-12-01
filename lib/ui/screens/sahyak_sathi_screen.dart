@@ -19,9 +19,8 @@ class SahyakSathiScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryLight.withAlpha(110),
-        title: const Text('Sahyak Sathi'),
-        elevation: 0,
+        backgroundColor: AppTheme.surface,
+        title: Text('Sahyak Sathi', style: AppTheme.display(size: 18, weight: FontWeight.w800)),
       ),
       body: !session.isLoggedIn
           ? LoggedOutPromptView(
@@ -40,14 +39,10 @@ class SahyakSathiScreen extends ConsumerWidget {
                 final pro = kDefaultPreferredSathis[index];
                 return Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppTheme.border),
-                  ),
+                  decoration: AppTheme.cardDecoration(borderColor: AppTheme.border),
                   child: Row(
                     children: [
-                      AppImage(assetPath: pro.photoAsset, width: 54, height: 54, borderRadius: 27),
+                      _buildProAvatar(pro, index),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -55,24 +50,29 @@ class SahyakSathiScreen extends ConsumerWidget {
                           children: [
                             Row(
                               children: [
-                                Text(
-                                  pro.name,
-                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary),
+                                Flexible(
+                                  child: Text(
+                                    pro.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTheme.display(size: 14.5, weight: FontWeight.w800),
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 const Icon(Icons.verified_user_rounded, size: 14, color: AppTheme.verifiedGreen),
                               ],
                             ),
                             const SizedBox(height: 2),
-                            Text(pro.specialty, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                            Text(pro.specialty, style: AppTheme.body(size: 12, color: AppTheme.textSecondary)),
                             const SizedBox(height: 4),
                             Text(
                               '(${pro.jobsCompleted}+ work) · ★ ${pro.rating} rating',
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textMuted),
+                              style: AppTheme.mono(size: 11, weight: FontWeight.w600, color: AppTheme.textMuted),
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(84, 38),
@@ -85,13 +85,51 @@ class SahyakSathiScreen extends ConsumerWidget {
                           context,
                           MaterialPageRoute(builder: (_) => const ServiceDetailScreen()),
                         ),
-                        child: const Text('Book Again', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                        child: Text('Book Again', style: AppTheme.display(size: 12, weight: FontWeight.w700, color: AppTheme.primaryDark)),
                       ),
                     ],
                   ),
                 );
               },
             ),
+    );
+  }
+
+  Widget _buildProAvatar(dynamic pro, int index) {
+    if (index == 0) {
+      return Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: AppTheme.verifiedGreen, width: 1.5),
+        ),
+        child: AppImage(assetPath: pro.photoAsset as String, width: 50, height: 50, borderRadius: 25),
+      );
+    }
+    final parts = (pro.name as String).split(' ');
+    final initials = parts.length >= 2 ? '${parts[0][0]}${parts[1][0]}' : parts[0][0];
+    final isElectrician = index == 2;
+    return Container(
+      width: 54,
+      height: 54,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isElectrician ? AppTheme.primarySoft : AppTheme.verifiedGreenBg,
+        border: Border.all(
+          color: isElectrician ? AppTheme.primaryLight : AppTheme.verifiedGreen.withAlpha(110),
+          width: 1.5,
+        ),
+      ),
+      child: Center(
+        child: Text(
+          initials,
+          style: AppTheme.display(
+            size: 16.5,
+            weight: FontWeight.w800,
+            color: isElectrician ? AppTheme.primaryDark : AppTheme.verifiedGreenDark,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -27,8 +27,8 @@ class CategoryServicesScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppTheme.surface,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryLight.withAlpha(110),
-        title: Text(category.title),
+        backgroundColor: AppTheme.surface,
+        title: Text(category.title, style: AppTheme.display(size: 17.5, weight: FontWeight.w800)),
         actions: [
           IconButton(
             icon: const Icon(Icons.search_rounded),

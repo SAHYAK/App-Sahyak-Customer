@@ -54,8 +54,8 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryLight.withAlpha(110),
-        title: Text(widget.subCategory.title),
+        backgroundColor: AppTheme.surface,
+        title: Text(widget.subCategory.title, style: AppTheme.display(size: 17.5, weight: FontWeight.w800)),
         actions: [
           Stack(
             alignment: Alignment.center,

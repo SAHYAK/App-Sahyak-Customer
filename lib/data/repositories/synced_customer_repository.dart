@@ -22,8 +22,11 @@ class SyncedCustomerRepository implements CustomerRepository {
   @override
   Future<void> saveBooking(ActiveBookingSpec booking) async {
     await _local.saveBooking(booking);
-    await _remote.pushBooking(booking);
   }
+
+  @override
+  Future<void> replaceBooking(String oldBookingId, ActiveBookingSpec updated) =>
+      _local.replaceBooking(oldBookingId, updated);
 
   @override
   Future<List<SavedAddressSpec>> loadAddresses() => _local.loadAddresses();
@@ -35,6 +38,8 @@ class SyncedCustomerRepository implements CustomerRepository {
   Future<Map<String, int>> loadRatings() => _local.loadRatings();
 
   @override
-  Future<void> saveRating(String invoiceNumber, int stars) =>
-      _local.saveRating(invoiceNumber, stars);
+  Future<void> saveRating(String invoiceNumber, int stars) async {
+    await _local.saveRating(invoiceNumber, stars);
+    await _remote.pushRating(invoiceNumber, stars);
+  }
 }

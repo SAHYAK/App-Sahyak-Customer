@@ -19,12 +19,20 @@ class CartSummaryScreen extends ConsumerStatefulWidget {
 class _CartSummaryScreenState extends ConsumerState<CartSummaryScreen> {
   int _selectedDateIdx = 0;
 
-  final List<Map<String, String>> _dateOptions = const [
-    {'day': 'Today', 'num': '30', 'full': 'Today, 30 Nov'},
-    {'day': 'Tomorrow', 'num': '01', 'full': 'Tomorrow, 01 Dec'},
-    {'day': 'Tue', 'num': '02', 'full': 'Tue, 02 Dec'},
-    {'day': 'Wed', 'num': '03', 'full': 'Wed, 03 Dec'},
-  ];
+  late final List<Map<String, String>> _dateOptions = _buildDynamicDates();
+
+  static List<Map<String, String>> _buildDynamicDates() {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final now = DateTime.now();
+    return List.generate(4, (i) {
+      final d = now.add(Duration(days: i));
+      final dayLabel = i == 0 ? 'Today' : (i == 1 ? 'Tomorrow' : weekdays[d.weekday - 1]);
+      final dayNum = d.day.toString().padLeft(2, '0');
+      final mon = months[d.month - 1];
+      return {'day': dayLabel, 'num': dayNum, 'full': '$dayLabel, $dayNum $mon'};
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,9 +41,9 @@ class _CartSummaryScreenState extends ConsumerState<CartSummaryScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryLight.withAlpha(110),
+        backgroundColor: AppTheme.surface,
         centerTitle: true,
-        title: const Text('Summary'),
+        title: Text('Summary', style: AppTheme.display(size: 18, weight: FontWeight.w800)),
       ),
       body: session.cartItems.isEmpty
           ? Center(
@@ -58,13 +66,13 @@ class _CartSummaryScreenState extends ConsumerState<CartSummaryScreen> {
               children: [
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                     children: [
                       _buildSelectedServicesCard(session),
                       const SizedBox(height: 18),
-                      const Text(
+                      Text(
                         'Frequently added together',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                        style: AppTheme.display(size: 16, weight: FontWeight.w800),
                       ),
                       const SizedBox(height: 10),
                       _buildFrequentlyAddedRow(session),
@@ -101,8 +109,13 @@ class _CartSummaryScreenState extends ConsumerState<CartSummaryScreen> {
 
   Widget _buildCartLineRow(CartLineItem line) {
     final notifier = ref.read(customerSessionProvider.notifier);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+    final compactBullet = line.service.bullets.isNotEmpty
+        ? line.service.bullets.first
+        : '${line.service.durationLabel} · Verified Visit';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(10),
+      decoration: AppTheme.cardDecoration(radius: 12, elevated: false),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -117,34 +130,37 @@ class _CartSummaryScreenState extends ConsumerState<CartSummaryScreen> {
                     Expanded(
                       child: Text(
                         line.service.title,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.display(size: 14, weight: FontWeight.w700),
                       ),
                     ),
+                    const SizedBox(width: 6),
                     Text(
                       '₹${line.lineTotal}',
-                      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppTheme.primaryDark),
+                      style: AppTheme.mono(size: 14, weight: FontWeight.w700, color: AppTheme.primaryDark),
                     ),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '★ ${line.service.rating} | ${line.service.durationLabel}',
-                  style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+                  '★ ${line.service.rating} · ${line.service.durationLabel}',
+                  style: AppTheme.mono(size: 11, weight: FontWeight.w600, color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '• ${line.service.description}',
-                  maxLines: 2,
+                  '• $compactBullet',
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
+                  style: AppTheme.body(size: 11.5, color: AppTheme.textMuted),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     _qtyBtn(Icons.remove, () => notifier.decrementService(line.service.id)),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text('${line.quantity}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                      child: Text('${line.quantity}', style: AppTheme.mono(size: 13, weight: FontWeight.w700)),
                     ),
                     _qtyBtn(Icons.add, () => notifier.addService(line.service)),
                   ],

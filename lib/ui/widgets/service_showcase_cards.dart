@@ -84,13 +84,13 @@ class MostUsedServiceCard extends StatelessWidget {
     return GestureDetector(
       onTap: onCardTap,
       child: SizedBox(
-        width: 136,
+        width: 150,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppImage(
               assetPath: service.imageAsset,
-              width: 136,
+              width: 150,
               height: 122,
               borderRadius: 12,
             ),
@@ -99,12 +99,7 @@ class MostUsedServiceCard extends StatelessWidget {
               service.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12.5,
-                height: 1.2,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
-              ),
+              style: AppTheme.display(size: 12.5, weight: FontWeight.w700, height: 1.2),
             ),
             const Spacer(),
             Row(
@@ -168,11 +163,7 @@ class MostUsedServiceCard extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               service.price == 0 ? 'FREE' : '₹${service.price}',
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.primaryDark,
-              ),
+              style: AppTheme.mono(size: 13.5, weight: FontWeight.w700, color: AppTheme.primaryDark),
             ),
           ],
         ),

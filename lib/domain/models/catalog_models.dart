@@ -149,9 +149,13 @@ class ActiveBookingSpec {
     required this.status,
   });
 
-  ActiveBookingSpec copyWith({String? status}) {
+  ActiveBookingSpec copyWith({
+    String? bookingId,
+    String? startOtp,
+    String? status,
+  }) {
     return ActiveBookingSpec(
-      bookingId: bookingId,
+      bookingId: bookingId ?? this.bookingId,
       serviceSummary: serviceSummary,
       scheduledDate: scheduledDate,
       preferredTime: preferredTime,
@@ -161,7 +165,7 @@ class ActiveBookingSpec {
       paymentMethod: paymentMethod,
       totalAmount: totalAmount,
       itemCount: itemCount,
-      startOtp: startOtp,
+      startOtp: startOtp ?? this.startOtp,
       status: status ?? this.status,
     );
   }

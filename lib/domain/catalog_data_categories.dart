@@ -98,7 +98,7 @@ const List<ServiceCategorySpec> kPrimaryCategoriesA = [
   ),
   ServiceCategorySpec(
     id: 'female_salon',
-    title: 'Female Salon & spa',
+    title: 'Female Salon & Spa',
     iconKey: 'salon',
     bannerAsset: 'assets/images/salon_spa_service.jpg',
     bannerTitle: 'Female Salon Services',

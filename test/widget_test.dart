@@ -320,6 +320,9 @@ class _MemoryCustomerRepo implements CustomerRepository {
   }
 
   @override
+  Future<void> replaceBooking(String oldBookingId, ActiveBookingSpec updated) async {}
+
+  @override
   Future<List<SavedAddressSpec>> loadAddresses() async => _addresses;
 
   @override

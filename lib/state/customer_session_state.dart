@@ -13,6 +13,7 @@ class CustomerSessionState {
   final List<ActiveBookingSpec> upcomingBookings;
   final List<SavedAddressSpec> savedAddresses;
   final Map<String, int> invoiceRatings;
+  final bool coreOnline;
 
   const CustomerSessionState({
     required this.isLoggedIn,
@@ -26,6 +27,7 @@ class CustomerSessionState {
     required this.upcomingBookings,
     this.savedAddresses = kDefaultSavedAddresses,
     this.invoiceRatings = const {},
+    this.coreOnline = false,
   });
 
   int get cartItemCount => cartItems.fold(0, (sum, e) => sum + e.quantity);
@@ -50,6 +52,7 @@ class CustomerSessionState {
     List<ActiveBookingSpec>? upcomingBookings,
     List<SavedAddressSpec>? savedAddresses,
     Map<String, int>? invoiceRatings,
+    bool? coreOnline,
   }) {
     return CustomerSessionState(
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,
@@ -63,6 +66,7 @@ class CustomerSessionState {
       upcomingBookings: upcomingBookings ?? this.upcomingBookings,
       savedAddresses: savedAddresses ?? this.savedAddresses,
       invoiceRatings: invoiceRatings ?? this.invoiceRatings,
+      coreOnline: coreOnline ?? this.coreOnline,
     );
   }
 }

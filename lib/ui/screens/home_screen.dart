@@ -61,8 +61,12 @@ class HomeScreen extends ConsumerWidget {
   Widget _buildTintedTopHeader(BuildContext context, WidgetRef ref, CustomerSessionState session) {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-      decoration: BoxDecoration(
-        color: AppTheme.primaryLight.withAlpha(115),
+      decoration: const BoxDecoration(
+        color: AppTheme.surface,
+        border: Border(bottom: BorderSide(color: AppTheme.border)),
+        boxShadow: [
+          BoxShadow(color: Color(0x060F172A), blurRadius: 8, offset: Offset(0, 2)),
+        ],
       ),
       child: SafeArea(
         bottom: false,

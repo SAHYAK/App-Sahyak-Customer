@@ -13,6 +13,8 @@ abstract interface class CustomerRepository {
 
   Future<void> saveBooking(ActiveBookingSpec booking);
 
+  Future<void> replaceBooking(String oldBookingId, ActiveBookingSpec updated);
+
   Future<List<SavedAddressSpec>> loadAddresses();
 
   Future<void> saveAddresses(List<SavedAddressSpec> addresses);

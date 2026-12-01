@@ -59,6 +59,7 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
       savedAddresses: addresses,
       invoiceRatings: ratings,
     );
+    await refreshFromCore();
   }
 
   void addService(ServiceItemSpec service) {
@@ -161,6 +162,7 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
     );
     repo.saveBooking(booking);
     repo.saveCart(const []);
+    _syncBookingToCore(booking);
   }
 
   ActiveBookingSpec placeTradeBooking({
@@ -190,7 +192,31 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
     );
     state = state.copyWith(upcomingBookings: [booking, ...state.upcomingBookings]);
     ref.read(customerRepositoryProvider).saveBooking(booking);
+    _syncBookingToCore(booking);
     return booking;
+  }
+
+  Future<void> _syncBookingToCore(ActiveBookingSpec localBooking) async {
+    const client = CoreApiSyncClient();
+    final created = await client.pushBooking(
+      localBooking,
+      customerName: state.customerName,
+    );
+    if (!ref.mounted || created == null) return;
+    final updated = localBooking.copyWith(
+      bookingId: created.bookingId,
+      startOtp: created.startOtp,
+      status: created.status == 'COMPLETED'
+          ? 'Completed'
+          : (created.status == 'IN_PROGRESS' ? 'In Progress' : 'Dispatched · Core Synced'),
+    );
+    state = state.copyWith(
+      coreOnline: true,
+      upcomingBookings: state.upcomingBookings
+          .map((b) => b.bookingId == localBooking.bookingId ? updated : b)
+          .toList(),
+    );
+    await ref.read(customerRepositoryProvider).replaceBooking(localBooking.bookingId, updated);
   }
 
   void rateInvoice(String invoiceNumber, int stars) {
@@ -200,18 +226,51 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
   }
 
   Future<void> refreshFromCore() async {
-    final rows = await const CoreApiSyncClient().fetchCoreBookings();
-    if (!ref.mounted || rows.isEmpty) return;
+    const client = CoreApiSyncClient();
+    final online = await client.checkHealth();
+    final rows = await client.fetchCoreBookings();
+    if (!ref.mounted) return;
+    if (!online && rows.isEmpty) {
+      state = state.copyWith(coreOnline: false);
+      return;
+    }
     final byId = {for (final r in rows) (r['id'] as String? ?? ''): r};
-    final updated = state.upcomingBookings.map((b) {
+    final updatedExisting = state.upcomingBookings.map((b) {
       final match = byId[b.bookingId];
       if (match == null) return b;
       final st = match['status'] as String? ?? '';
+      final otp = match['startOtp'] as String?;
       return b.copyWith(
+        startOtp: (otp != null && otp.isNotEmpty) ? otp : b.startOtp,
         status: st == 'COMPLETED' ? 'Completed' : (st == 'IN_PROGRESS' ? 'In Progress' : b.status),
       );
     }).toList();
-    state = state.copyWith(upcomingBookings: updated);
+    final existingIds = updatedExisting.map((b) => b.bookingId).toSet();
+    final importedWeb = rows
+        .where((r) => !existingIds.contains(r['id'] as String? ?? '') && r['sourceChannel'] == 'WEB_STOREFRONT')
+        .map(
+          (r) => ActiveBookingSpec(
+            bookingId: r['id'] as String? ?? 'BK-CORE',
+            serviceSummary: r['serviceTitle'] as String? ?? 'Storefront Service',
+            scheduledDate: 'Today',
+            preferredTime: r['slotLabel'] as String? ?? 'Priority Slot',
+            address: r['address'] as String? ?? state.fullAddress,
+            proName: 'Ramesh Sharma',
+            proMeta: 'Synced via Storefront · Core (:4000)',
+            paymentMethod: 'Pay after service (HQ UPI QR)',
+            totalAmount: (r['amountInr'] as num?)?.toInt() ?? 699,
+            itemCount: 1,
+            startOtp: r['startOtp'] as String? ?? '8341',
+            status: (r['status'] as String?) == 'COMPLETED'
+                ? 'Completed'
+                : ((r['status'] as String?) == 'IN_PROGRESS' ? 'In Progress' : 'Dispatched · Web Sync'),
+          ),
+        )
+        .toList();
+    state = state.copyWith(
+      coreOnline: online,
+      upcomingBookings: [...importedWeb, ...updatedExisting],
+    );
   }
 }
 

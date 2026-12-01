@@ -41,16 +41,19 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(54),
         child: Container(
-          color: AppTheme.primaryLight.withAlpha(110),
+          decoration: const BoxDecoration(
+            color: AppTheme.surface,
+            border: Border(bottom: BorderSide(color: AppTheme.border)),
+          ),
           child: SafeArea(
             bottom: false,
             child: TabBar(
               controller: _tabController,
-              labelColor: AppTheme.primary,
+              labelColor: AppTheme.primaryDark,
               unselectedLabelColor: AppTheme.textMuted,
               indicatorColor: AppTheme.primary,
               indicatorWeight: 3,
-              labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              labelStyle: AppTheme.display(size: 15.5, weight: FontWeight.w800),
               tabs: const [
                 Tab(text: 'Upcoming'),
                 Tab(text: 'Previous'),
@@ -79,25 +82,89 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
   }
 
   Widget _buildUpcomingList(BuildContext context, CustomerSessionState session) {
+    final active = session.upcomingBookings
+        .where((b) => !b.status.toLowerCase().contains('completed'))
+        .toList();
     return RefreshIndicator(
       color: AppTheme.primary,
       onRefresh: () => ref.read(customerSessionProvider.notifier).refreshFromCore(),
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
-      itemCount: session.upcomingBookings.length,
+      itemCount: active.isEmpty ? 2 : active.length + 1,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, idx) {
-        final b = session.upcomingBookings[idx];
+        if (idx == 0) {
+          return Row(
+            children: [
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: session.coreOnline ? AppTheme.verifiedGreenBg : AppTheme.surfaceMuted,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: session.coreOnline ? AppTheme.verifiedGreen.withAlpha(80) : AppTheme.border,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        session.coreOnline ? Icons.cloud_done_rounded : Icons.storage_rounded,
+                        size: 13,
+                        color: session.coreOnline ? AppTheme.verifiedGreenDark : AppTheme.textMuted,
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          session.coreOnline ? 'Core Live' : 'Local SQLite',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: session.coreOnline ? AppTheme.verifiedGreenDark : AppTheme.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${active.length} active',
+                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textMuted),
+              ),
+            ],
+          );
+        }
+        if (active.isEmpty) {
+          return Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppTheme.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppTheme.border),
+            ),
+            child: const Column(
+              children: [
+                Icon(Icons.check_circle_outline_rounded, size: 32, color: AppTheme.verifiedGreen),
+                SizedBox(height: 8),
+                Text('All bookings completed', style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                SizedBox(height: 4),
+                Text('Check Previous tab for invoices or pull down to refresh.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+              ],
+            ),
+          );
+        }
+        final b = active[idx - 1];
         return GestureDetector(
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OrderTrackingScreen(booking: b))),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppTheme.primary.withAlpha(110), width: 1.5),
-            ),
+            decoration: AppTheme.cardDecoration(borderColor: AppTheme.primary.withAlpha(120), borderWidth: 1.4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -106,16 +173,16 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(4)),
-                      child: Text(b.status.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
+                      decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(6)),
+                      child: Text(b.status.toUpperCase(), style: AppTheme.mono(size: 10, weight: FontWeight.w700, color: AppTheme.primaryDark)),
                     ),
-                    Text('OTP: ${b.startOtp}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: AppTheme.primaryDark)),
+                    Text('OTP: ${b.startOtp}', style: AppTheme.mono(size: 13, weight: FontWeight.w700, color: AppTheme.primaryDark)),
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(b.serviceSummary, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.textPrimary)),
+                Text(b.serviceSummary, style: AppTheme.display(size: 15.5, weight: FontWeight.w800)),
                 const SizedBox(height: 4),
-                Text('${b.proName} · ${b.scheduledDate} · ₹${b.totalAmount}', style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                Text('${b.proName} · ${b.scheduledDate} · ₹${b.totalAmount}', style: AppTheme.body(size: 12.5, color: AppTheme.textSecondary)),
                 const SizedBox(height: 10),
                 Row(
                   children: [
@@ -135,9 +202,32 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
   }
 
   Widget _buildPreviousList(BuildContext context, CustomerSessionState session) {
+    final completed = session.upcomingBookings
+        .where((b) => b.status.toLowerCase().contains('completed'))
+        .toList();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        ...completed.expand((b) {
+          final base = (b.totalAmount * 0.85).round();
+          final tax = b.totalAmount - base;
+          return [
+            _buildPreviousCard(
+              context,
+              savedRating: session.invoiceRatings[b.bookingId],
+              title: b.serviceSummary,
+              tokenLine: '${b.scheduledDate} · ${b.proName} · ₹${b.totalAmount}',
+              warrantyToken: 'Warranty Active (30 days)',
+              invoiceNumber: b.bookingId,
+              date: b.scheduledDate,
+              baseAmount: base,
+              taxes: tax,
+              technicianName: b.proName,
+              isExpired: false,
+            ),
+            const SizedBox(height: 12),
+          ];
+        }),
         _buildPreviousCard(
           context,
           savedRating: session.invoiceRatings['INV-2026-9041'],

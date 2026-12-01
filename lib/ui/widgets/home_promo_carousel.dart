@@ -34,7 +34,7 @@ class _HomePromoCarouselState extends State<HomePromoCarousel> {
             onPageChanged: (idx) => setState(() => _activePage = idx),
             children: [
               _buildPromoCard(
-                headline: 'Soft Feet, Fresh Feel – Professional Pedicure at Home .',
+                headline: 'Soft Feet, Fresh Feel – Professional Pedicure at Home.',
                 ctaLabel: 'PEDICURE >',
                 imageAsset: 'assets/images/pedicure_promo_banner.jpg',
                 targetCategoryId: 'female_salon',

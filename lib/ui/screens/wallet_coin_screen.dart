@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 
 /// Sahyak Coin & Wallet Screen launched from Home header Wallet+ icon.
 class WalletCoinScreen extends ConsumerWidget {
@@ -14,8 +15,8 @@ class WalletCoinScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryLight.withAlpha(110),
-        title: const Text('Sahyak Wallet'),
+        backgroundColor: AppTheme.surface,
+        title: Text('Sahyak Wallet', style: AppTheme.display(size: 18, weight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -59,6 +60,18 @@ class WalletCoinScreen extends ConsumerWidget {
           const SizedBox(height: 10),
           _txRow('Referral Reward Credit', '24 Nov 2026', '+₹150', true),
           _txRow('Welcome Joining Bonus', '10 Nov 2026', '+₹100', true),
+          const SizedBox(height: 14),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppTheme.primary,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SearchServicesScreen()),
+            ),
+            child: const Text('Redeem on Service ->'),
+          ),
         ],
       ),
     );

@@ -43,8 +43,8 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryLight.withAlpha(110),
-        title: const Text('Checkout'),
+        backgroundColor: AppTheme.surface,
+        title: Text('Checkout', style: AppTheme.display(size: 18, weight: FontWeight.w800)),
       ),
       body: Column(
         children: [

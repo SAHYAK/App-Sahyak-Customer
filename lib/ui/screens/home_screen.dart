@@ -76,6 +76,7 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 Expanded(
                   child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: () => CitySelectorSheet.show(
                       context,
                       currentCity: session.locationLabel,

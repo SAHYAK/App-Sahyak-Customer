@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 
@@ -129,27 +130,38 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
           const Text('Safety Needs?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
           const Text('Call our safety helpline for urgent help', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
           const SizedBox(height: 8),
-          _phonePill('+91 1800-209-4242'),
+          _phonePill(context, '+91 1800-209-4242', 'Safety Helpline'),
           const SizedBox(height: 14),
           const Text('Issue Related To Booking Partner?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
           const Text('Tell us via dispatch support desk', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
           const SizedBox(height: 8),
-          _phonePill('+91 98204-86460'),
+          _phonePill(context, '+91 98204-86460', 'Dispatch Support Desk'),
         ],
       ),
     );
   }
 
-  Widget _phonePill(String num) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppTheme.verifiedGreen,
+  Widget _phonePill(BuildContext context, String num, String label) {
+    return Material(
+      color: AppTheme.verifiedGreen,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
         borderRadius: BorderRadius.circular(24),
-      ),
-      child: Text(
-        num,
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+        onTap: () => DeviceIntentBridge.dialPhoneWithFeedback(context, num, label),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.call_rounded, size: 15, color: Colors.white),
+              const SizedBox(width: 7),
+              Text(
+                num,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

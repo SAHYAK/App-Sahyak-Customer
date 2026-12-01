@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahyak_customer/di/composition_root.dart';
@@ -292,6 +293,36 @@ void main() {
     notifier.rateInvoice('INV-2026-9041', 5);
     expect(container.read(customerSessionProvider).invoiceRatings['INV-2026-9041'], 5);
     expect(await repo.loadRatings(), {'INV-2026-9041': 5});
+  });
+
+  testWidgets('Native device bridge invokes dialPhone, openUrl, and shareText intents', (WidgetTester tester) async {
+    const channel = MethodChannel('in.sahyak/device_bridge');
+    final recorded = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      recorded.add(call);
+      return true;
+    });
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: HelpTopicsScreen())));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('+91 1800-209-4242'), 200);
+    await tester.tap(find.text('+91 1800-209-4242'));
+    await tester.pump();
+    expect(recorded.any((c) => c.method == 'dialPhone' && c.arguments['phone'] == '+91 1800-209-4242'), isTrue);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: OrderTrackingScreen())));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('WhatsApp'));
+    await tester.pump();
+    expect(recorded.any((c) => c.method == 'openUrl' && (c.arguments['url'] as String).startsWith('https://wa.me/')), isTrue);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ReferralRewardsScreen())));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Share Link'));
+    await tester.tap(find.text('Share Link'));
+    await tester.pumpAndSettle();
+    expect(recorded.any((c) => c.method == 'shareText'), isTrue);
   });
 }
 

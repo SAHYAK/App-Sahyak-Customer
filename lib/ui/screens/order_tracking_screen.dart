@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
+import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
@@ -18,6 +19,8 @@ class OrderTrackingScreen extends ConsumerWidget {
     final otp = active?.startOtp ?? '8341';
     final proName = active?.proName ?? 'Ramesh Sharma';
     final proMeta = active?.proMeta ?? 'Master HVAC · 420+ jobs · 4.9★';
+    final bookingId = active?.bookingId ?? 'BK-8842';
+    final summary = active?.serviceSummary ?? 'Split AC Deep Jet Cleaning (2 Units)';
     final total = active?.totalAmount ?? 1499;
     final baseAmount = (total * 100 / 118).round();
     final gstAmount = total - baseAmount;
@@ -43,11 +46,11 @@ class OrderTrackingScreen extends ConsumerWidget {
             const SizedBox(height: 14),
             _buildStartOtpCard(otp),
             const SizedBox(height: 14),
-            _buildTechnicianCard(context, proName, proMeta),
+            _buildTechnicianCard(context, proName, proMeta, bookingId, otp, summary),
             const SizedBox(height: 14),
             _buildPhaseTimeline(proName.split(' ').first, otp),
             const SizedBox(height: 14),
-            _buildInvoiceSummary(active?.serviceSummary ?? 'Split AC Deep Jet Cleaning (2 Units)', baseAmount, gstAmount, total),
+            _buildInvoiceSummary(summary, baseAmount, gstAmount, total),
             const SizedBox(height: 24),
           ],
         ),
@@ -137,7 +140,14 @@ class OrderTrackingScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildTechnicianCard(BuildContext context, String proName, String proMeta) {
+  Widget _buildTechnicianCard(
+    BuildContext context,
+    String proName,
+    String proMeta,
+    String bookingId,
+    String otp,
+    String summary,
+  ) {
     final firstName = proName.split(' ').first;
     return Container(
       padding: const EdgeInsets.all(14),
@@ -193,11 +203,11 @@ class OrderTrackingScreen extends ConsumerWidget {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Calling $proName via masked Sahyak number...')),
-                    );
-                  },
+                  onPressed: () => DeviceIntentBridge.dialPhoneWithFeedback(
+                    context,
+                    '+91 98204 86460',
+                    proName,
+                  ),
                   icon: const Icon(Icons.phone_rounded, size: 16),
                   label: Text('Call $firstName', style: const TextStyle(fontSize: 13)),
                 ),
@@ -206,11 +216,12 @@ class OrderTrackingScreen extends ConsumerWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Opening WhatsApp updates for $proName.')),
-                    );
-                  },
+                  onPressed: () => DeviceIntentBridge.openWhatsAppWithFeedback(
+                    context,
+                    phoneDigits: '919820486460',
+                    message: 'Hi $proName, checking status on Sahyak Booking $bookingId ($summary). Start OTP: $otp.',
+                    fallbackNotice: 'WhatsApp unavailable. Copied message for $proName.',
+                  ),
                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
                   label: const Text('WhatsApp', style: TextStyle(fontSize: 13)),
                 ),

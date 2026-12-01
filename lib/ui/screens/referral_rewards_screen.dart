@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 
 /// Refer & Earn Tab cloned from Chayan-Karo `Light_04_referral_rewards_tab.png`.
@@ -8,6 +9,10 @@ class ReferralRewardsScreen extends StatelessWidget {
   const ReferralRewardsScreen({super.key});
 
   static const String _referralCode = 'SAHYAK2026';
+  static const String _storeUrl =
+      'https://play.google.com/store/apps/details?id=in.sahyak.sahyak_customer&referrer=$_referralCode';
+  static const String _inviteMessage =
+      'Book police-verified AC wash, electricians & PM Surya Ghar solar surveys on Sahyak! Use code $_referralCode for ₹150 Sahyak Coin: $_storeUrl';
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +48,11 @@ class ReferralRewardsScreen extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.chat_rounded, size: 18),
                   label: const Text('WhatsApp', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-                  onPressed: () => _copyMessage(context, 'Invite link ready for WhatsApp!'),
+                  onPressed: () => DeviceIntentBridge.openWhatsAppWithFeedback(
+                    context,
+                    message: _inviteMessage,
+                    fallbackNotice: 'Invite message copied for WhatsApp!',
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -58,7 +67,12 @@ class ReferralRewardsScreen extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.share_rounded, size: 18),
                   label: const Text('Share Link', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-                  onPressed: () => _copyMessage(context, 'Referral link copied!'),
+                  onPressed: () => DeviceIntentBridge.shareWithFallback(
+                    context,
+                    subject: 'Sahyak ₹150 Referral Invite',
+                    text: _inviteMessage,
+                    fallbackNotice: 'Referral link copied!',
+                  ),
                 ),
               ),
             ],
@@ -68,7 +82,7 @@ class ReferralRewardsScreen extends StatelessWidget {
             child: TextButton.icon(
               icon: const Icon(Icons.link_rounded, size: 18, color: AppTheme.textSecondary),
               label: const Text('Copy Play Store Link', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
-              onPressed: () => _copyMessage(context, 'Play Store link copied!'),
+              onPressed: () => _copyMessage(context, _storeUrl, 'Play Store link copied!'),
             ),
           ),
           const SizedBox(height: 14),
@@ -122,7 +136,12 @@ class ReferralRewardsScreen extends StatelessWidget {
             ),
             icon: const Icon(Icons.share_outlined, size: 18),
             label: const Text('Invite Friends', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-            onPressed: () => _copyMessage(context, 'Invite code $_referralCode copied!'),
+            onPressed: () => DeviceIntentBridge.shareWithFallback(
+              context,
+              subject: 'Sahyak ₹150 Referral Invite',
+              text: _inviteMessage,
+              fallbackNotice: 'Invite code $_referralCode copied!',
+            ),
           ),
         ],
       ),
@@ -164,10 +183,7 @@ class ReferralRewardsScreen extends StatelessWidget {
             ),
             icon: const Icon(Icons.copy_rounded, size: 16),
             label: const Text('Copy', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-            onPressed: () {
-              Clipboard.setData(const ClipboardData(text: _referralCode));
-              _copyMessage(context, 'Copied code $_referralCode!');
-            },
+            onPressed: () => _copyMessage(context, _referralCode, 'Copied code $_referralCode!'),
           ),
         ],
       ),
@@ -198,7 +214,9 @@ class ReferralRewardsScreen extends StatelessWidget {
     );
   }
 
-  void _copyMessage(BuildContext context, String msg) {
+  Future<void> _copyMessage(BuildContext context, String text, String msg) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 }

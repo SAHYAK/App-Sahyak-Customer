@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 
 /// 30-Day Free Rework Claim & Customer Support Sub-Screen.
@@ -257,7 +258,11 @@ class _SupportWarrantyScreenState extends State<SupportWarrantyScreen> {
             ),
             icon: const Icon(Icons.call, size: 14),
             label: const Text('Call Hub', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-            onPressed: () {},
+            onPressed: () => DeviceIntentBridge.dialPhoneWithFeedback(
+              context,
+              '+91 0250-2501234',
+              'Virar Hub Dispatch',
+            ),
           ),
         ],
       ),

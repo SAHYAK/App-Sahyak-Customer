@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 
@@ -27,11 +28,35 @@ class InvoiceDetailScreen extends StatelessWidget {
 
   int get _total => baseAmount + taxes;
 
+  String _formattedInvoiceText() {
+    return [
+      'SAHYAK TRADES OS — TAX INVOICE',
+      'Invoice: $invoiceNumber · Date: $date · GSTIN: 27AABCS1234F1Z8',
+      'Service: $bookingTitle',
+      'Base: ₹$baseAmount · 18% GST: ₹$taxes · Paid via UPI: ₹$_total',
+      'Technician: $technicianName (${isWarrantyActive ? '30-Day Warranty Active' : 'Warranty Expired'})',
+    ].join('\n');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(title: const Text('Tax Invoice & Warranty')),
+      appBar: AppBar(
+        title: const Text('Tax Invoice & Warranty'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_rounded),
+            tooltip: 'Share GST Invoice',
+            onPressed: () => DeviceIntentBridge.shareWithFallback(
+              context,
+              subject: 'Sahyak GST Invoice $invoiceNumber',
+              text: _formattedInvoiceText(),
+              fallbackNotice: 'GST Invoice $invoiceNumber copied cleanly.',
+            ),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
@@ -63,14 +88,7 @@ class InvoiceDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.receipt_long_rounded, size: 18),
             label: const Text('Copy GST Invoice'),
             onPressed: () async {
-              final text = [
-                'SAHYAK TRADES OS — TAX INVOICE',
-                'Invoice: $invoiceNumber · Date: $date · GSTIN: 27AABCS1234F1Z8',
-                'Service: $bookingTitle',
-                'Base: ₹$baseAmount · 18% GST: ₹$taxes · Paid via UPI: ₹$_total',
-                'Technician: $technicianName (${isWarrantyActive ? '30-Day Warranty Active' : 'Warranty Expired'})',
-              ].join('\n');
-              await Clipboard.setData(ClipboardData(text: text));
+              await Clipboard.setData(ClipboardData(text: _formattedInvoiceText()));
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(

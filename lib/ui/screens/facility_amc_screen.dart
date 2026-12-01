@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
 /// Facility AMC & Commercial HVAC Screen for Societies & Enterprises.
 /// Follows UI Anti-Chaos Protocol: clean data cards, zero fluff, 1 primary action.
-class FacilityAmcScreen extends StatelessWidget {
+class FacilityAmcScreen extends ConsumerWidget {
   const FacilityAmcScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(title: const Text('Facility & Society AMC')),
@@ -44,9 +46,14 @@ class FacilityAmcScreen extends StatelessWidget {
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {
+                ref.read(customerSessionProvider.notifier).placeTradeBooking(
+                      summary: 'Facility & Society Commercial AMC Inspection',
+                      estimatedInr: 0,
+                      proLabel: 'Commercial CMMS Lead',
+                    );
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('AMC Quotation Request sent. Commercial Engineer will visit tomorrow for site inspection.'),
+                    content: Text('AMC inspection saved to Bookings. Commercial Engineer will visit tomorrow.'),
                     backgroundColor: AppTheme.verifiedGreenDark,
                   ),
                 );

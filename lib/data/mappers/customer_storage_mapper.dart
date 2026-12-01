@@ -7,12 +7,14 @@ import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
 /// Maps Customer domain entities to SQLite rows (`cart_items`, `bookings_cache`, `saved_addresses`).
 class CustomerStorageMapper {
   static Map<String, Object?> cartLineToDbRow(CartLineItem line) {
+    final now = DateTime.now();
     return {
       'service_id': line.service.id,
       'title': line.service.title,
       'price_inr': line.service.price,
       'quantity': line.quantity,
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
+      'updated_at_iso': now.toUtc().toIso8601String(),
+      'updated_at': now.millisecondsSinceEpoch,
     };
   }
 
@@ -50,14 +52,19 @@ class CustomerStorageMapper {
       'itemCount': booking.itemCount,
       'startOtp': booking.startOtp,
     };
+    final now = DateTime.now();
     return {
       'id': booking.bookingId,
+      'supabase_id': 'sb_${booking.bookingId.toLowerCase()}',
+      'territory_code': booking.address.contains('396') ? '396195-Vapi' : '401303-Virar',
       'category': 'booking',
       'status': booking.status,
       'scheduled_at': booking.scheduledDate,
       'total_inr': booking.totalAmount,
       'payload_json': jsonEncode(payload),
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
+      'sync_status': 'SYNCED',
+      'updated_at_iso': now.toUtc().toIso8601String(),
+      'updated_at': now.millisecondsSinceEpoch,
     };
   }
 
@@ -80,15 +87,19 @@ class CustomerStorageMapper {
   }
 
   static Map<String, Object?> addressToDbRow(SavedAddressSpec addr) {
+    final now = DateTime.now();
     return {
       'id': addr.id,
+      'supabase_id': 'sb_${addr.id.toLowerCase()}',
       'label': addr.tag,
       'street': addr.street,
       'area': addr.area,
       'city': addr.cityPincode,
       'pincode': addr.phone,
       'is_default': addr.isDefault ? 1 : 0,
-      'updated_at': DateTime.now().millisecondsSinceEpoch,
+      'sync_status': 'SYNCED',
+      'updated_at_iso': now.toUtc().toIso8601String(),
+      'updated_at': now.millisecondsSinceEpoch,
     };
   }
 

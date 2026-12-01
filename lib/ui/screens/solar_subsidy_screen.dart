@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
 /// PM Surya Ghar Solar Subsidy Screen with rich photographic rooftop visuals.
 /// Follows UI Anti-Chaos Protocol: clean data cards, zero fluff, 1 primary action.
-class SolarSubsidyScreen extends StatefulWidget {
+class SolarSubsidyScreen extends ConsumerStatefulWidget {
   const SolarSubsidyScreen({super.key});
 
   @override
-  State<SolarSubsidyScreen> createState() => _SolarSubsidyScreenState();
+  ConsumerState<SolarSubsidyScreen> createState() => _SolarSubsidyScreenState();
 }
 
-class _SolarSubsidyScreenState extends State<SolarSubsidyScreen> {
+class _SolarSubsidyScreenState extends ConsumerState<SolarSubsidyScreen> {
   double _rooftopArea = 350; // sq ft
 
   double get _solarCapacityKw => (_rooftopArea / 100).clamp(1.0, 10.0);
@@ -45,9 +47,14 @@ class _SolarSubsidyScreenState extends State<SolarSubsidyScreen> {
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {
+                ref.read(customerSessionProvider.notifier).placeTradeBooking(
+                      summary: 'PM Surya Ghar ${_solarCapacityKw.toStringAsFixed(1)} kW Rooftop Survey (₹$_govtSubsidy Subsidy)',
+                      estimatedInr: 0,
+                      proLabel: 'Solar EPC Surveyor',
+                    );
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Site survey request registered. Engineer will call within 4 hours.'),
+                    content: Text('Site survey saved to Bookings. Engineer will call within 4 hours.'),
                     backgroundColor: AppTheme.verifiedGreenDark,
                   ),
                 );

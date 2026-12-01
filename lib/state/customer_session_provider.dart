@@ -159,6 +159,29 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
     repo.saveBooking(booking);
     repo.saveCart(const []);
   }
+
+  void placeTradeBooking({
+    required String summary,
+    required int estimatedInr,
+    required String proLabel,
+  }) {
+    final booking = ActiveBookingSpec(
+      bookingId: 'BK-${DateTime.now().millisecondsSinceEpoch % 100000}',
+      serviceSummary: summary,
+      scheduledDate: 'Tomorrow · 10:00 AM',
+      preferredTime: '10:00 AM - 12:00 PM',
+      address: state.fullAddress,
+      proName: proLabel,
+      proMeta: 'Sahyak Certified · Police Verified',
+      paymentMethod: estimatedInr == 0 ? '₹0 Free Site Inspection' : 'Pay after service (HQ UPI QR)',
+      totalAmount: estimatedInr,
+      itemCount: 1,
+      startOtp: '8341',
+      status: 'Confirmed · Survey Assigned',
+    );
+    state = state.copyWith(upcomingBookings: [booking, ...state.upcomingBookings]);
+    ref.read(customerRepositoryProvider).saveBooking(booking);
+  }
 }
 
 final customerSessionProvider = NotifierProvider<CustomerSessionNotifier, CustomerSessionState>(

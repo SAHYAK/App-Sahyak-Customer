@@ -240,10 +240,55 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: SolarEpcDetailScreen())));
     await tester.pumpAndSettle();
     expect(find.byType(SolarEpcDetailScreen), findsOneWidget);
+  });
 
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: FacilityAmcScreen())));
+  testWidgets('FacilityAmcScreen Book Site Inspection persists trade booking', (WidgetTester tester) async {
+    final tradeRepo = _MemoryCustomerRepo();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [customerRepositoryProvider.overrideWithValue(tradeRepo)],
+        child: const MaterialApp(home: FacilityAmcScreen()),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Facility & Society AMC'), findsOneWidget);
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Book Site Inspection'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(
+      find.text('AMC inspection saved to Bookings. Commercial Engineer will visit tomorrow.'),
+      findsOneWidget,
+    );
+    expect(tradeRepo.savedBookingsCount, 1);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  test('CustomerSessionNotifier placeTradeBooking saves survey booking immediately', () async {
+    final repo = _MemoryCustomerRepo();
+    final container = ProviderContainer(
+      overrides: [customerRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(customerSessionProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+    notifier.placeTradeBooking(
+      summary: '5 kW On-Grid Rooftop Solar Survey',
+      estimatedInr: 499,
+      proLabel: 'Solar EPC Surveyor',
+    );
+    expect(repo.savedBookingsCount, 1);
+    expect(
+      container.read(customerSessionProvider).upcomingBookings.first.serviceSummary,
+      '5 kW On-Grid Rooftop Solar Survey',
+    );
+    expect(
+      container.read(customerSessionProvider).upcomingBookings.first.status,
+      'Confirmed · Survey Assigned',
+    );
   });
 }
 

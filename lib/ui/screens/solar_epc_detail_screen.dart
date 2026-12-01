@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
 /// Rooftop Solar EPC Service Detail & Milestone Screen.
 /// Follows UI Anti-Chaos Protocol: clean data cards, zero fluff, 1 primary action.
-class SolarEpcDetailScreen extends StatefulWidget {
+class SolarEpcDetailScreen extends ConsumerStatefulWidget {
   const SolarEpcDetailScreen({super.key});
 
   @override
-  State<SolarEpcDetailScreen> createState() => _SolarEpcDetailScreenState();
+  ConsumerState<SolarEpcDetailScreen> createState() => _SolarEpcDetailScreenState();
 }
 
-class _SolarEpcDetailScreenState extends State<SolarEpcDetailScreen> {
+class _SolarEpcDetailScreenState extends ConsumerState<SolarEpcDetailScreen> {
   String _selectedCapacity = '3 kW On-Grid';
 
   final List<String> _capacities = ['2 kW (Small Home)', '3 kW (Standard)', '5 kW (Bungalow)', '10 kW (Society)'];
@@ -297,9 +299,14 @@ class _SolarEpcDetailScreenState extends State<SolarEpcDetailScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),
                 onPressed: () {
+                  ref.read(customerSessionProvider.notifier).placeTradeBooking(
+                        summary: 'Rooftop Solar EPC · $_selectedCapacity',
+                        estimatedInr: 0,
+                        proLabel: 'Solar EPC Surveyor',
+                      );
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Free Rooftop Survey booked. Certified Solar Engineer will call in 2 hours.'),
+                      content: Text('Free Rooftop Survey saved to Bookings. Engineer will call in 2 hours.'),
                       backgroundColor: AppTheme.verifiedGreenDark,
                     ),
                   );

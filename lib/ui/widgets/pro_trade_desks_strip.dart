@@ -64,7 +64,7 @@ class ProTradeDesksStrip extends StatelessWidget {
               return GestureDetector(
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => d.builder())),
                 child: Container(
-                  width: 136,
+                  width: 148,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: AppTheme.surface,

@@ -82,14 +82,17 @@ class _SolarEpcDetailScreenState extends State<SolarEpcDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
                       child: const Text('PM Surya Ghar Eligible', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.verifiedGreenDark)),
                     ),
-                    const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(4)),
@@ -277,17 +280,22 @@ class _SolarEpcDetailScreenState extends State<SolarEpcDetailScreen> {
           top: false,
           child: Row(
             children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('₹$_netPrice', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppTheme.textPrimary)),
-                  const Text('Net cost after subsidy', style: TextStyle(fontSize: 10, color: AppTheme.verifiedGreenDark, fontWeight: FontWeight.bold)),
-                ],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('₹$_netPrice', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppTheme.textPrimary)),
+                    const Text('Net cost after subsidy', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: AppTheme.verifiedGreenDark, fontWeight: FontWeight.bold)),
+                  ],
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 10),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(minimumSize: const Size(180, 46)),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(150, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                ),
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -296,7 +304,7 @@ class _SolarEpcDetailScreenState extends State<SolarEpcDetailScreen> {
                     ),
                   );
                 },
-                child: const Text('Book Free Survey (₹0)'),
+                child: const Text('Book Free Survey'),
               ),
             ],
           ),

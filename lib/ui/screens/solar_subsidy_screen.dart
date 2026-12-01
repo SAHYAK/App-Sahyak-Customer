@@ -113,9 +113,11 @@ class _SolarSubsidyScreenState extends State<SolarSubsidyScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Shadow-Free Rooftop Area', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+              const Expanded(
+                child: Text('Shadow-Free Rooftop Area', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+              ),
+              const SizedBox(width: 8),
               Text('${_rooftopArea.toInt()} sq ft', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.primaryDark)),
             ],
           ),
@@ -202,16 +204,18 @@ class _SolarSubsidyScreenState extends State<SolarSubsidyScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
-              color: isHighlight ? AppTheme.verifiedGreenDark : AppTheme.textSecondary,
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
+                color: isHighlight ? AppTheme.verifiedGreenDark : AppTheme.textSecondary,
+              ),
             ),
           ),
+          const SizedBox(width: 8),
           Text(
             value,
             style: TextStyle(

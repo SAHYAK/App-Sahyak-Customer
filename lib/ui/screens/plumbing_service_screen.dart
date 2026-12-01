@@ -109,14 +109,17 @@ class _PlumbingServiceScreenState extends State<PlumbingServiceScreen> {
           ),
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Row(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
                   child: const Text('Master Plumbers', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.verifiedGreenDark)),
                 ),
-                const Spacer(),
                 const Text('30-Day Guarantee', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryDark)),
               ],
             ),
@@ -200,8 +203,10 @@ class _PlumbingServiceScreenState extends State<PlumbingServiceScreen> {
         color: AppTheme.surfaceMuted,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
       ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+      child: const Wrap(
+        spacing: 12,
+        runSpacing: 6,
+        alignment: WrapAlignment.spaceAround,
         children: [
           Row(
             mainAxisSize: MainAxisSize.min,

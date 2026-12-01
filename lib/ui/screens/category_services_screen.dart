@@ -8,6 +8,7 @@ import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 import 'package:sahyak_customer/ui/widgets/persistent_cart_dock.dart';
+import 'package:sahyak_customer/ui/widgets/trade_desk_shortcut.dart';
 
 /// Category Service Detail Screen cloned directly from Chayan-Karo `05_Interactive-Modals-Sheets`
 /// (`Light_01_ac_service_rate_card`, `Light_02_cleaning`, `Light_03_electrician`, etc.).
@@ -110,6 +111,8 @@ class CategoryServicesScreen extends ConsumerWidget {
               const SizedBox(height: 14),
               _buildViewRateCardTile(context),
             ],
+            const SizedBox(height: 10),
+            TradeDeskShortcut(categoryId: category.id),
             const SizedBox(height: 20),
             const Text(
               'Categories',

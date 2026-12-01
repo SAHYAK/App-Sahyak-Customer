@@ -14,7 +14,12 @@ import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/city_selector_sheet.dart';
 import 'package:sahyak_customer/ui/screens/customer_app_shell.dart';
+import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
+import 'package:sahyak_customer/ui/screens/facility_amc_screen.dart';
 import 'package:sahyak_customer/ui/screens/help_topics_screen.dart';
+import 'package:sahyak_customer/ui/screens/plumbing_service_screen.dart';
+import 'package:sahyak_customer/ui/screens/solar_epc_detail_screen.dart';
+import 'package:sahyak_customer/ui/screens/solar_subsidy_screen.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
@@ -200,6 +205,45 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Ahmedabad Shivalik'), findsOneWidget);
+  });
+
+  testWidgets('Trade desks strip routes cleanly to Solar & Electrician screens', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    await tester.pumpWidget(const ProviderScope(child: SahyakCustomerApp()));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('PM Surya Subsidy'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('PM Surya Subsidy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PM Surya Subsidy'), findsOneWidget);
+    await tester.tap(find.text('PM Surya Subsidy'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SolarSubsidyScreen), findsOneWidget);
+    expect(find.text('PM Surya Ghar Subsidy'), findsOneWidget);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ElectricianServiceScreen())));
+    await tester.pumpAndSettle();
+    expect(find.byType(ElectricianServiceScreen), findsOneWidget);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: PlumbingServiceScreen())));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlumbingServiceScreen), findsOneWidget);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: SolarEpcDetailScreen())));
+    await tester.pumpAndSettle();
+    expect(find.byType(SolarEpcDetailScreen), findsOneWidget);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: FacilityAmcScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('Facility & Society AMC'), findsOneWidget);
   });
 }
 

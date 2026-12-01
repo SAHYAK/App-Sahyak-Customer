@@ -13,6 +13,7 @@ import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/screens/wallet_coin_screen.dart';
 import 'package:sahyak_customer/ui/widgets/category_grid_tile.dart';
 import 'package:sahyak_customer/ui/widgets/home_promo_carousel.dart';
+import 'package:sahyak_customer/ui/widgets/pro_trade_desks_strip.dart';
 import 'package:sahyak_customer/ui/widgets/service_showcase_cards.dart';
 
 /// Discovery Home Feed cloned directly from Chayan-Karo (`Light_01..03`):
@@ -44,6 +45,8 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 _buildMostUsedCarousel(context, ref, session),
+                const SizedBox(height: 18),
+                const ProTradeDesksStrip(),
                 const SizedBox(height: 20),
                 ...kAllCategories.take(6).map((cat) => _buildCategoryShowcaseSection(context, cat)),
                 const SizedBox(height: 16),
@@ -193,7 +196,7 @@ class HomeScreen extends ConsumerWidget {
         crossAxisCount: 4,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: 0.78,
+        childAspectRatio: 0.72,
       ),
       itemCount: kAllCategories.length,
       itemBuilder: (context, index) {
@@ -247,9 +250,16 @@ class HomeScreen extends ConsumerWidget {
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(cat.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+              Expanded(
+                child: Text(
+                  cat.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                ),
+              ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CategoryServicesScreen(category: cat))),
                 child: const Text('View all', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primaryDark)),

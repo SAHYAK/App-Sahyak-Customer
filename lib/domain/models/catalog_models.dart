@@ -148,4 +148,21 @@ class ActiveBookingSpec {
     required this.startOtp,
     required this.status,
   });
+
+  ActiveBookingSpec copyWith({String? status}) {
+    return ActiveBookingSpec(
+      bookingId: bookingId,
+      serviceSummary: serviceSummary,
+      scheduledDate: scheduledDate,
+      preferredTime: preferredTime,
+      address: address,
+      proName: proName,
+      proMeta: proMeta,
+      paymentMethod: paymentMethod,
+      totalAmount: totalAmount,
+      itemCount: itemCount,
+      startOtp: startOtp,
+      status: status ?? this.status,
+    );
+  }
 }

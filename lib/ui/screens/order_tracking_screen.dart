@@ -24,7 +24,16 @@ class OrderTrackingScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(title: Text('Live Booking ${active?.bookingId ?? ''}'.trim())),
+      appBar: AppBar(
+        title: Text('Live Booking ${active?.bookingId ?? ''}'.trim()),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.sync_rounded),
+            tooltip: 'Sync live status',
+            onPressed: () => ref.read(customerSessionProvider.notifier).refreshFromCore(),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(

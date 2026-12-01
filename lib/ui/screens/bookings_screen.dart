@@ -79,8 +79,12 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
   }
 
   Widget _buildUpcomingList(BuildContext context, CustomerSessionState session) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
+    return RefreshIndicator(
+      color: AppTheme.primary,
+      onRefresh: () => ref.read(customerSessionProvider.notifier).refreshFromCore(),
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
       itemCount: session.upcomingBookings.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, idx) {
@@ -126,6 +130,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
           ),
         );
       },
+    ),
     );
   }
 

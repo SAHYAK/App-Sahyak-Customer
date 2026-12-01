@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/data/remote/core_api_sync_client.dart';
 import 'package:sahyak_customer/di/composition_root.dart';
 import 'package:sahyak_customer/domain/catalog_data_services.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
@@ -196,6 +197,21 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
     final next = {...state.invoiceRatings, invoiceNumber: stars};
     state = state.copyWith(invoiceRatings: next);
     ref.read(customerRepositoryProvider).saveRating(invoiceNumber, stars);
+  }
+
+  Future<void> refreshFromCore() async {
+    final rows = await const CoreApiSyncClient().fetchCoreBookings();
+    if (!ref.mounted || rows.isEmpty) return;
+    final byId = {for (final r in rows) (r['id'] as String? ?? ''): r};
+    final updated = state.upcomingBookings.map((b) {
+      final match = byId[b.bookingId];
+      if (match == null) return b;
+      final st = match['status'] as String? ?? '';
+      return b.copyWith(
+        status: st == 'COMPLETED' ? 'Completed' : (st == 'IN_PROGRESS' ? 'In Progress' : b.status),
+      );
+    }).toList();
+    state = state.copyWith(upcomingBookings: updated);
   }
 }
 

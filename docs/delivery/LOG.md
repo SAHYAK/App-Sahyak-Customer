@@ -10,3 +10,5 @@ Append-only. One line per completed chunk:
 `2026-12-01 · App-Sahyak-Customer/Work-Agents/Tasks/001-020/005-sqlite-v2-parity-and-trade-bookings/1-sqlite-v2-and-cta-bookings · PASS · Upgraded SQLite to v2 Supabase parity schema & wired interactive trade/solar CTA bookings (16/16 tests, RZCW21KSQPN verified)`
 
 `2026-12-01 · App-Sahyak-Customer/Work-Agents/Tasks/001-020/006-appimage-cachewidth-and-ratings/1-trade-slot-and-ratings · PASS · Added AppImage cacheWidth decode optimization, SlotBookingSheet trade persistence (all 5 trade desks) & SQLite v3 service_ratings persistence (16/16 tests)`
+
+`2026-12-01 · App-Sahyak-Customer/Work-Agents/Tasks/001-020/006-appimage-cachewidth-and-ratings/1-trade-slot-and-ratings · PASS · Added CoreApiSyncClient.fetchCoreBookings & RefreshIndicator pull-to-sync on BookingsScreen and OrderTrackingScreen (16/16 tests)`

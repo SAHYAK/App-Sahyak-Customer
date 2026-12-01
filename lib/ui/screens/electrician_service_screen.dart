@@ -259,11 +259,20 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(minimumSize: const Size(150, 46)),
                 onPressed: () {
+                  final summary = _cart.entries
+                      .where((e) => e.value > 0)
+                      .map((e) => '${e.value}x ${e.key}')
+                      .join(', ');
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
                     backgroundColor: Colors.transparent,
-                    builder: (_) => SlotBookingSheet(totalPrice: _totalCartPrice),
+                    builder: (_) => SlotBookingSheet(
+                      totalPrice: _totalCartPrice,
+                      serviceSummary: summary.isEmpty ? 'Electrician Service' : summary,
+                      proName: 'Sanjay Verma · LT Electricals',
+                      itemCount: _totalItems,
+                    ),
                   );
                 },
                 child: const Row(

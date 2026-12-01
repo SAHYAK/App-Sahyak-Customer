@@ -1,19 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/domain/models/catalog_models.dart';
+import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 
 /// Slot Selection & Checkout Modal Bottom Sheet based on Urban Company.
 /// Pure 100% Crisp Light Mode.
-class SlotBookingSheet extends StatefulWidget {
+class SlotBookingSheet extends ConsumerStatefulWidget {
   final int totalPrice;
-  const SlotBookingSheet({super.key, required this.totalPrice});
+  final String? serviceSummary;
+  final String proName;
+  final int itemCount;
+
+  const SlotBookingSheet({
+    super.key,
+    required this.totalPrice,
+    this.serviceSummary,
+    this.proName = 'Sanjay Verma',
+    this.itemCount = 1,
+  });
 
   @override
-  State<SlotBookingSheet> createState() => _SlotBookingSheetState();
+  ConsumerState<SlotBookingSheet> createState() => _SlotBookingSheetState();
 }
 
-class _SlotBookingSheetState extends State<SlotBookingSheet> {
+class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
   int _selectedDateIndex = 0;
   String _selectedSlot = '10:00 AM - 12:00 PM';
   String _paymentMethod = 'post_service'; // 'online' or 'post_service'
@@ -249,10 +262,25 @@ class _SlotBookingSheetState extends State<SlotBookingSheet> {
         top: false,
         child: ElevatedButton(
           onPressed: () {
+            final paymentLabel = _paymentMethod == 'online'
+                ? 'Pay Online via UPI'
+                : 'Pay after service (HQ UPI QR)';
+            ActiveBookingSpec? created;
+            if (widget.serviceSummary != null) {
+              created = ref.read(customerSessionProvider.notifier).placeTradeBooking(
+                    summary: widget.serviceSummary!,
+                    estimatedInr: widget.totalPrice,
+                    proLabel: widget.proName,
+                    scheduledDate: _dates[_selectedDateIndex],
+                    preferredTime: _selectedSlot,
+                    paymentMethod: paymentLabel,
+                    itemCount: widget.itemCount,
+                  );
+            }
             Navigator.pop(context); // Close bottom sheet
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const OrderTrackingScreen()),
+              MaterialPageRoute(builder: (_) => OrderTrackingScreen(booking: created)),
             );
           },
           child: Text('Confirm Booking · ₹${widget.totalPrice}'),

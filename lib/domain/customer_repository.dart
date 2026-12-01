@@ -16,4 +16,8 @@ abstract interface class CustomerRepository {
   Future<List<SavedAddressSpec>> loadAddresses();
 
   Future<void> saveAddresses(List<SavedAddressSpec> addresses);
+
+  Future<Map<String, int>> loadRatings();
+
+  Future<void> saveRating(String invoiceNumber, int stars);
 }

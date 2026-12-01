@@ -6,17 +6,20 @@ import 'package:sahyak_customer/theme/app_theme.dart';
 class RatingReviewSheet extends StatefulWidget {
   final String technicianName;
   final String serviceTitle;
+  final ValueChanged<int>? onSubmitted;
 
   const RatingReviewSheet({
     super.key,
     this.technicianName = 'Ramesh Sharma',
     this.serviceTitle = 'Split AC Deep Jet Cleaning',
+    this.onSubmitted,
   });
 
   static Future<void> show(
     BuildContext context, {
     String technicianName = 'Ramesh Sharma',
     String serviceTitle = 'Split AC Deep Jet Cleaning',
+    ValueChanged<int>? onSubmitted,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -28,6 +31,7 @@ class RatingReviewSheet extends StatefulWidget {
       builder: (_) => RatingReviewSheet(
         technicianName: technicianName,
         serviceTitle: serviceTitle,
+        onSubmitted: onSubmitted,
       ),
     );
   }
@@ -152,6 +156,7 @@ class _RatingReviewSheetState extends State<RatingReviewSheet> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
             ),
             onPressed: () {
+              widget.onSubmitted?.call(_rating);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Thank you! Your feedback helps keep Sahyak standards high.')),

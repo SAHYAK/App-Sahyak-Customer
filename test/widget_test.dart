@@ -289,6 +289,9 @@ void main() {
       container.read(customerSessionProvider).upcomingBookings.first.status,
       'Confirmed · Survey Assigned',
     );
+    notifier.rateInvoice('INV-2026-9041', 5);
+    expect(container.read(customerSessionProvider).invoiceRatings['INV-2026-9041'], 5);
+    expect(await repo.loadRatings(), {'INV-2026-9041': 5});
   });
 }
 
@@ -322,5 +325,15 @@ class _MemoryCustomerRepo implements CustomerRepository {
   @override
   Future<void> saveAddresses(List<SavedAddressSpec> addresses) async {
     _addresses = addresses;
+  }
+
+  final Map<String, int> _ratings = {};
+
+  @override
+  Future<Map<String, int>> loadRatings() async => Map<String, int>.from(_ratings);
+
+  @override
+  Future<void> saveRating(String invoiceNumber, int stars) async {
+    _ratings[invoiceNumber] = stars;
   }
 }

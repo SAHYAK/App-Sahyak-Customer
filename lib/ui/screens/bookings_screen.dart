@@ -72,7 +72,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
               controller: _tabController,
               children: [
                 _buildUpcomingList(context, session),
-                _buildPreviousList(context),
+                _buildPreviousList(context, session),
               ],
             ),
     );
@@ -129,12 +129,13 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
     );
   }
 
-  Widget _buildPreviousList(BuildContext context) {
+  Widget _buildPreviousList(BuildContext context, CustomerSessionState session) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _buildPreviousCard(
           context,
+          savedRating: session.invoiceRatings['INV-2026-9041'],
           title: 'Main MCB Breaker Replacement',
           tokenLine: '12 Nov 2026 · Sanjay Verma · ₹349',
           warrantyToken: 'Warranty Active (18 days)',
@@ -148,6 +149,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
         const SizedBox(height: 12),
         _buildPreviousCard(
           context,
+          savedRating: session.invoiceRatings['INV-2026-7812'],
           title: 'RO Water Purifier Filter Swap',
           tokenLine: '28 Oct 2026 · Amit Kadam · ₹650',
           warrantyToken: 'Warranty Expired',
@@ -164,6 +166,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
 
   Widget _buildPreviousCard(
     BuildContext context, {
+    int? savedRating,
     required String title,
     required String tokenLine,
     required String warrantyToken,
@@ -240,9 +243,24 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                     side: const BorderSide(color: AppTheme.border),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   ),
-                  icon: const Icon(Icons.star_outline_rounded, size: 14),
-                  label: const Text('Rate Service', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                  onPressed: () => RatingReviewSheet.show(context, technicianName: technicianName, serviceTitle: title),
+                  icon: Icon(
+                    savedRating != null ? Icons.star_rounded : Icons.star_outline_rounded,
+                    size: 14,
+                    color: savedRating != null ? const Color(0xFFF59E0B) : AppTheme.textSecondary,
+                  ),
+                  label: Text(
+                    savedRating != null ? 'Rated $savedRating★' : 'Rate Service',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
+                  onPressed: () => RatingReviewSheet.show(
+                    context,
+                    technicianName: technicianName,
+                    serviceTitle: title,
+                    onSubmitted: (stars) =>
+                        ref.read(customerSessionProvider.notifier).rateInvoice(invoiceNumber, stars),
+                  ),
                 ),
               ),
             ],

@@ -36,6 +36,7 @@ class AppImage extends StatelessWidget {
         child: Image.asset(
           assetPath,
           fit: fit,
+          cacheWidth: (width != null && width!.isFinite) ? (width! * 3).round() : 480,
           errorBuilder: (context, error, stackTrace) {
             return Container(
               color: AppTheme.primaryLight,

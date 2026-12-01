@@ -160,4 +160,33 @@ class SqliteCustomerRepository implements CustomerRepository {
       // Keep UI state smooth.
     }
   }
+
+  @override
+  Future<Map<String, int>> loadRatings() async {
+    try {
+      final db = await getLocalDb();
+      final rows = await db.query('service_ratings');
+      return {
+        for (final row in rows)
+          if (row['invoice_number'] != null && row['stars'] != null)
+            row['invoice_number']! as String: row['stars']! as int,
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  @override
+  Future<void> saveRating(String invoiceNumber, int stars) async {
+    try {
+      final db = await getLocalDb();
+      await db.insert(
+        'service_ratings',
+        {'invoice_number': invoiceNumber, 'stars': stars, 'updated_at_iso': DateTime.now().toUtc().toIso8601String()},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    } catch (_) {
+      // Headless VM tests ignore SQLite channel errors.
+    }
+  }
 }

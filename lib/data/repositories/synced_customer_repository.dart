@@ -30,4 +30,11 @@ class SyncedCustomerRepository implements CustomerRepository {
 
   @override
   Future<void> saveAddresses(List<SavedAddressSpec> addresses) => _local.saveAddresses(addresses);
+
+  @override
+  Future<Map<String, int>> loadRatings() => _local.loadRatings();
+
+  @override
+  Future<void> saveRating(String invoiceNumber, int stars) =>
+      _local.saveRating(invoiceNumber, stars);
 }

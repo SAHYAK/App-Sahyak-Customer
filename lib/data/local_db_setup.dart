@@ -18,10 +18,10 @@ Future<Database> _openCustomerDatabase() async {
   final dbPath = p.join(dbDir, 'sahyak_customer.db');
   return openDatabase(
     dbPath,
-    version: 2,
+    version: 3,
     onCreate: (db, version) async => _createSchemaV2(db),
     onUpgrade: (db, oldVersion, newVersion) async {
-      if (oldVersion < 2) {
+      if (oldVersion < 3) {
         await _migrateV1ToV2(db);
       }
     },
@@ -79,6 +79,13 @@ Future<void> _createSchemaV2(Database db) async {
       territory_code TEXT NOT NULL,
       sync_status TEXT NOT NULL DEFAULT 'PENDING',
       created_at_iso TEXT NOT NULL
+    )
+  ''');
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS service_ratings (
+      invoice_number TEXT PRIMARY KEY,
+      stars INTEGER NOT NULL,
+      updated_at_iso TEXT NOT NULL
     )
   ''');
 }

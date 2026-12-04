@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sahyak_customer/domain/catalog_data_services.dart';
-import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
-/// Final Checkout & Preferred Time Screen cloned verbatim from Chayan-Karo `store_screen_05.png`:
-/// Address + Scheduled + Chayan/Sahyak Sathi editable rows, Preferred Time selector, Payment radio options & Confirm Booking.
+/// Final Checkout & Preferred Time Screen:
+/// Address + Scheduled + Task-Based Dispatch summary, Preferred Time selector, Payment options & Confirm Booking.
 class CheckoutConfirmScreen extends ConsumerStatefulWidget {
   final String scheduledDateLabel;
 
@@ -25,7 +23,6 @@ class CheckoutConfirmScreen extends ConsumerStatefulWidget {
 class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
   String _preferredTime = '7:13 PM';
   String _paymentMode = 'after'; // 'after' or 'online'
-  int _selectedSathiIdx = 1; // Rajesh Kumar (156+ work) default matching store_screen_05
 
   final List<String> _timeSlots = const [
     '10:00 AM',
@@ -38,7 +35,6 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(customerSessionProvider);
-    final selectedSathi = kDefaultPreferredSathis[_selectedSathiIdx];
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -52,7 +48,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                _buildLogisticsCard(context, session, selectedSathi),
+                _buildLogisticsCard(context, session),
                 const SizedBox(height: 14),
                 _buildPreferredTimeCard(context),
                 const SizedBox(height: 14),
@@ -62,7 +58,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
               ],
             ),
           ),
-          _buildConfirmDock(context, selectedSathi),
+          _buildConfirmDock(context),
         ],
       ),
     );
@@ -71,7 +67,6 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
   Widget _buildLogisticsCard(
     BuildContext context,
     CustomerSessionState session,
-    PreferredSathiSpec sathi,
   ) {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -104,11 +99,22 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
             onEdit: () => Navigator.pop(context),
           ),
           const Divider(height: 20, color: AppTheme.border),
-          _editableInfoRow(
-            icon: Icons.groups_outlined,
-            title: 'Sahyak Sathi',
-            subtitle: '${sathi.name}, (${sathi.jobsCompleted}+ work), ${sathi.rating} rating',
-            onEdit: () => _pickPreferredSathi(context),
+          const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.verified_user_outlined, size: 20, color: AppTheme.verifiedGreenDark),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Task-Based Dispatch', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: AppTheme.textPrimary)),
+                    SizedBox(height: 2),
+                    Text('Verified specialist auto-assigned for your service task', style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary)),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -280,7 +286,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
     );
   }
 
-  Widget _buildConfirmDock(BuildContext context, PreferredSathiSpec sathi) {
+  Widget _buildConfirmDock(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: const BoxDecoration(
@@ -295,8 +301,6 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
                   scheduledDate: widget.scheduledDateLabel,
                   preferredTime: _preferredTime,
                   paymentMethod: _paymentMode == 'after' ? 'Pay after service' : 'Pay Online',
-                  sathiName: sathi.name,
-                  sathiMeta: '${sathi.specialty} · ${sathi.jobsCompleted}+ work',
                 );
             Navigator.pushAndRemoveUntil(
               context,
@@ -330,33 +334,6 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
               },
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  void _pickPreferredSathi(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppTheme.surface,
-      builder: (ctx) => ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Text('Select Sahyak Sathi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
-          ...List.generate(kDefaultPreferredSathis.length, (i) {
-            final pro = kDefaultPreferredSathis[i];
-            return ListTile(
-              title: Text(pro.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text('${pro.specialty} · ${pro.jobsCompleted}+ jobs · ★ ${pro.rating}'),
-              trailing: _selectedSathiIdx == i ? const Icon(Icons.check_circle, color: AppTheme.primary) : null,
-              onTap: () {
-                setState(() => _selectedSathiIdx = i);
-                Navigator.pop(ctx);
-              },
-            );
-          }),
         ],
       ),
     );

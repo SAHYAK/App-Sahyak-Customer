@@ -3,11 +3,9 @@ import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/bookings_screen.dart';
 import 'package:sahyak_customer/ui/screens/home_screen.dart';
 import 'package:sahyak_customer/ui/screens/profile_screen.dart';
-import 'package:sahyak_customer/ui/screens/referral_rewards_screen.dart';
-import 'package:sahyak_customer/ui/screens/sahyak_sathi_screen.dart';
 
-/// 5-Tab Bottom Navigation Shell:
-/// [Sahyak] -> [Bookings] -> [Sahyak Sathi] -> [Referral] -> [Profile]
+/// 3-Tab Bottom Navigation Shell:
+/// [Sahyak] -> [Bookings] -> [Profile]
 class CustomerAppShell extends StatefulWidget {
   const CustomerAppShell({super.key});
 
@@ -21,8 +19,6 @@ class _CustomerAppShellState extends State<CustomerAppShell> {
   final List<Widget> _screens = const [
     HomeScreen(),
     BookingsScreen(),
-    SahyakSathiScreen(),
-    ReferralRewardsScreen(),
     ProfileScreen(),
   ];
 
@@ -46,9 +42,7 @@ class _CustomerAppShellState extends State<CustomerAppShell> {
               children: [
                 _buildNavItem(0, Icons.home_outlined, Icons.home_rounded, 'Sahyak'),
                 _buildNavItem(1, Icons.confirmation_number_outlined, Icons.confirmation_number_rounded, 'Bookings'),
-                _buildNavItem(2, Icons.groups_outlined, Icons.groups_rounded, 'Sahyak Sathi'),
-                _buildNavItem(3, Icons.person_add_alt_1_outlined, Icons.person_add_alt_1_rounded, 'Referral'),
-                _buildNavItem(4, Icons.account_circle_outlined, Icons.account_circle_rounded, 'Profile'),
+                _buildNavItem(2, Icons.account_circle_outlined, Icons.account_circle_rounded, 'Profile'),
               ],
             ),
           ),

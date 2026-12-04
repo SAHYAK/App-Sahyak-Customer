@@ -13,6 +13,7 @@ import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/ui/screens/bookings_screen.dart';
 import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
+import 'package:sahyak_customer/ui/screens/checkout_confirm_screen.dart';
 import 'package:sahyak_customer/ui/screens/city_selector_sheet.dart';
 import 'package:sahyak_customer/ui/screens/customer_app_shell.dart';
 import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
@@ -23,12 +24,12 @@ import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
-import 'package:sahyak_customer/ui/screens/referral_rewards_screen.dart';
+import 'package:sahyak_customer/ui/screens/profile_screen.dart';
 import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 
 void main() {
-  testWidgets('Customer shell renders 5-tab navigation & 4 prime home trades', (WidgetTester tester) async {
+  testWidgets('Customer shell renders 3-tab navigation & 4 prime home trades', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
@@ -37,11 +38,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CustomerAppShell), findsOneWidget);
-    expect(find.text('Sahyak Sathi'), findsOneWidget);
-    expect(find.text('Bookings'), findsOneWidget);
     expect(find.text('Sahyak'), findsOneWidget);
-    expect(find.text('Referral'), findsOneWidget);
+    expect(find.text('Bookings'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Sahyak Sathi'), findsNothing);
+    expect(find.text('Referral'), findsNothing);
 
     expect(find.text('Search for services'), findsOneWidget);
     expect(find.text('Prime Home Services'), findsOneWidget);
@@ -81,6 +82,11 @@ void main() {
     expect(find.text('Selected Services (3 items)'), findsOneWidget);
     expect(find.text('Select date'), findsOneWidget);
     expect(find.text('Frequently added together'), findsOneWidget);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: CheckoutConfirmScreen(scheduledDateLabel: 'Tomorrow · 10:00 AM'))));
+    await tester.pumpAndSettle();
+    expect(find.text('Task-Based Dispatch'), findsOneWidget);
+    expect(find.text('Sahyak Sathi'), findsNothing);
   });
 
   testWidgets('SearchServicesScreen renders Trending searches chips & filters live', (WidgetTester tester) async {
@@ -96,11 +102,11 @@ void main() {
     expect(find.textContaining('Tile Replacement'), findsOneWidget);
   });
 
-  testWidgets('ReferralRewardsScreen, HelpTopicsScreen & PhoneOtpGatewayScreen render cleanly', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ReferralRewardsScreen())));
+  testWidgets('ProfileScreen Share card, HelpTopicsScreen & PhoneOtpGatewayScreen render cleanly', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ProfileScreen())));
     await tester.pumpAndSettle();
-    expect(find.text('Refer & Earn'), findsOneWidget);
-    expect(find.text('SAHYAK2026'), findsOneWidget);
+    expect(find.text('Share Sahyak App'), findsOneWidget);
+    expect(find.text('Copy Play Store Link'), findsOneWidget);
 
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: HelpTopicsScreen())));
     await tester.pumpAndSettle();
@@ -167,8 +173,6 @@ void main() {
       scheduledDate: 'Tomorrow, 01 Dec',
       preferredTime: '10:00 AM',
       paymentMethod: 'Pay after service',
-      sathiName: 'Ramesh Sharma',
-      sathiMeta: 'Master HVAC',
     );
     expect(repo.savedBookingsCount, 1);
     expect(container.read(customerSessionProvider).cartItemCount, 0);
@@ -313,7 +317,7 @@ void main() {
     await tester.pump();
     expect(recorded.any((c) => c.method == 'openUrl' && (c.arguments['url'] as String).startsWith('https://wa.me/')), isTrue);
 
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ReferralRewardsScreen())));
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ProfileScreen())));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Share Link'));
     await tester.tap(find.text('Share Link'));

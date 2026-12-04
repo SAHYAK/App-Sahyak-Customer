@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/help_topics_screen.dart';
@@ -13,6 +15,11 @@ import 'package:sahyak_customer/ui/widgets/logged_out_prompt_view.dart';
 /// and clean profile hub with Account settings, GST Invoices & Help Center links when signed in.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  static const String _storeUrl =
+      'https://play.google.com/store/apps/details?id=in.sahyak.sahyak_customer';
+  static const String _shareMessage =
+      'Book police-verified Plumbing, Electrician, Carpenter & Masonry specialists on Sahyak! Download the app: $_storeUrl';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,6 +123,8 @@ class ProfileScreen extends ConsumerWidget {
                   'Claim 30-Day Warranty',
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportWarrantyScreen())),
                 ),
+                const SizedBox(height: 4),
+                _buildShareAppCard(context),
                 const SizedBox(height: 14),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
@@ -129,6 +138,85 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _buildShareAppCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: AppTheme.cardDecoration(borderColor: AppTheme.border),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.share_rounded, size: 18, color: AppTheme.primaryDark),
+              const SizedBox(width: 8),
+              Text('Share Sahyak App', style: AppTheme.display(size: 14.5, weight: FontWeight.w800)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Help neighbours & family book verified Plumbing, Electrician, Carpenter & Masonry trades.',
+            style: AppTheme.body(size: 11.5, color: AppTheme.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    foregroundColor: AppTheme.verifiedGreenDark,
+                    side: const BorderSide(color: AppTheme.verifiedGreen),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  icon: const Icon(Icons.chat_rounded, size: 16),
+                  label: const Text('WhatsApp', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  onPressed: () => DeviceIntentBridge.openWhatsAppWithFeedback(
+                    context,
+                    message: _shareMessage,
+                    fallbackNotice: 'App share message copied for WhatsApp!',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  icon: const Icon(Icons.send_rounded, size: 16),
+                  label: const Text('Share Link', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  onPressed: () => DeviceIntentBridge.shareWithFallback(
+                    context,
+                    subject: 'Sahyak — Verified Home Trade App',
+                    text: _shareMessage,
+                    fallbackNotice: 'App download link copied!',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: TextButton.icon(
+              icon: const Icon(Icons.link_rounded, size: 16, color: AppTheme.textSecondary),
+              label: const Text('Copy Play Store Link', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+              onPressed: () async {
+                await Clipboard.setData(const ClipboardData(text: _storeUrl));
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Play Store link copied!')),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 

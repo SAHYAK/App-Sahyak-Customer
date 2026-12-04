@@ -104,24 +104,6 @@ class CartLineItem {
   }
 }
 
-class PreferredSathiSpec {
-  final String id;
-  final String name;
-  final String specialty;
-  final int jobsCompleted;
-  final double rating;
-  final String photoAsset;
-
-  const PreferredSathiSpec({
-    required this.id,
-    required this.name,
-    required this.specialty,
-    required this.jobsCompleted,
-    required this.rating,
-    required this.photoAsset,
-  });
-}
-
 class ActiveBookingSpec {
   final String bookingId;
   final String serviceSummary;

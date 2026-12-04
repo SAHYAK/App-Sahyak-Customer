@@ -246,41 +246,6 @@ const List<ServiceItemSpec> kAllServices = [
   ),
 ];
 
-const List<PreferredSathiSpec> kDefaultPreferredSathis = [
-  PreferredSathiSpec(
-    id: 'pro_ramesh',
-    name: 'Ramesh Sharma',
-    specialty: 'Master Plumber & Pumps',
-    jobsCompleted: 420,
-    rating: 4.9,
-    photoAsset: 'assets/images/technician_profile.jpg',
-  ),
-  PreferredSathiSpec(
-    id: 'pro_rajesh',
-    name: 'Rajesh Kumar',
-    specialty: 'Carpenter & Woodwork',
-    jobsCompleted: 156,
-    rating: 4.8,
-    photoAsset: 'assets/images/technician_profile.jpg',
-  ),
-  PreferredSathiSpec(
-    id: 'pro_sanjay',
-    name: 'Sanjay Verma',
-    specialty: 'Electrician & MCB Panels',
-    jobsCompleted: 312,
-    rating: 4.8,
-    photoAsset: 'assets/images/technician_profile.jpg',
-  ),
-  PreferredSathiSpec(
-    id: 'pro_mahesh',
-    name: 'Mahesh Yadav',
-    specialty: 'Senior Mason & Tiling',
-    jobsCompleted: 284,
-    rating: 4.9,
-    photoAsset: 'assets/images/technician_profile.jpg',
-  ),
-];
-
 List<CartLineItem> get kDefaultSeedCart => [
       CartLineItem(service: kAllServices[0], quantity: 1),
       CartLineItem(service: kAllServices[3], quantity: 1),

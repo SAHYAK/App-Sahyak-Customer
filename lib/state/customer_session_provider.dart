@@ -116,8 +116,8 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
     required String scheduledDate,
     required String preferredTime,
     required String paymentMethod,
-    required String sathiName,
-    required String sathiMeta,
+    String proName = 'Sahyak Verified Crew',
+    String proMeta = 'Task-matched · Police Verified',
   }) {
     if (state.cartItems.isEmpty) return;
     final summary = state.cartItems.map((e) => e.service.title).take(2).join(', ');
@@ -127,13 +127,13 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
       scheduledDate: scheduledDate,
       preferredTime: preferredTime,
       address: state.fullAddress,
-      proName: sathiName,
-      proMeta: sathiMeta,
+      proName: proName,
+      proMeta: proMeta,
       paymentMethod: paymentMethod,
       totalAmount: state.cartTotalAmount,
       itemCount: state.cartItemCount,
       startOtp: '8341',
-      status: 'Confirmed · Pro Assigned',
+      status: 'Confirmed · Crew Dispatching',
     );
     final repo = ref.read(customerRepositoryProvider);
     state = state.copyWith(

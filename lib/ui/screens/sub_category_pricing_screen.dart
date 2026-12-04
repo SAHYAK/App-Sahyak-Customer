@@ -4,10 +4,13 @@ import 'package:sahyak_customer/domain/catalog_data_services.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 import 'package:sahyak_customer/ui/widgets/included_excluded_card.dart';
 import 'package:sahyak_customer/ui/widgets/persistent_cart_dock.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Sub-Category Service Pricing & "+ Add" List cloned directly from Chayan-Karo `store_screen_03.png`.
@@ -95,7 +98,10 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
             children: [
               IconButton(
                 icon: SahyakIcons.serviceBag(size: 24),
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CartSummaryScreen())),
+                onPressed: () {
+                  SahyakFeel.press();
+                  Navigator.push(context, sahyakRoute(const CartSummaryScreen()));
+                },
               ),
               if (session.cartItemCount > 0)
                 Positioned(
@@ -162,6 +168,7 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
                   children: [
                     GestureDetector(
                       onTap: () {
+                        SahyakFeel.tapSelect();
                         setState(() {
                           if (isExpanded) {
                             _expandedIds.remove(srv.id);
@@ -191,7 +198,7 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.star_outline_rounded, size: 14, color: AppTheme.primary),
+                        Icon(Icons.star_outline_rounded, size: 14, color: AppTheme.primary),
                         const SizedBox(width: 3),
                         Text(
                           '${srv.rating} | ${srv.durationLabel}',
@@ -211,19 +218,29 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
               _buildAddControl(srv, qty),
             ],
           ),
-          if (isExpanded) ...[
-            const Divider(height: 18, color: AppTheme.border),
-            Text(srv.description, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-            if (srv.bullets.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              ...srv.bullets.map(
-                (b) => Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
-                  child: Text('• $b', style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted)),
-                ),
-              ),
-            ],
-          ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: AppMotion.fastMs),
+            curve: AppMotion.easeOut,
+            alignment: Alignment.topCenter,
+            child: isExpanded
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Divider(height: 18, color: AppTheme.border),
+                      Text(srv.description, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                      if (srv.bullets.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        ...srv.bullets.map(
+                          (b) => Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
+                            child: Text('• $b', style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted)),
+                          ),
+                        ),
+                      ],
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
@@ -232,16 +249,22 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
   Widget _buildAddControl(ServiceItemSpec srv, int qty) {
     final notifier = ref.read(customerSessionProvider.notifier);
     if (qty == 0) {
-      return OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(86, 36),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          foregroundColor: AppTheme.primaryDark,
-          side: const BorderSide(color: AppTheme.primary, width: 1.3),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      return Pressable(
+        scale: 0.93,
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(86, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            foregroundColor: AppTheme.primaryDark,
+            side: BorderSide(color: AppTheme.primary, width: 1.3),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          onPressed: () {
+            SahyakFeel.serviceAdded();
+            notifier.addService(srv);
+          },
+          child: const Text('+ Add', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
         ),
-        onPressed: () => notifier.addService(srv),
-        child: const Text('+ Add', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
       );
     }
     return Container(
@@ -258,15 +281,28 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
           IconButton(
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
             padding: EdgeInsets.zero,
-            icon: const Icon(Icons.remove, size: 15, color: AppTheme.primaryDark),
-            onPressed: () => notifier.decrementService(srv.id),
+            icon: Icon(Icons.remove, size: 15, color: AppTheme.primaryDark),
+            onPressed: () {
+              SahyakFeel.serviceRemoved();
+              notifier.decrementService(srv.id);
+            },
           ),
-          Text('$qty', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.primaryDark)),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 140),
+            child: Text(
+              '$qty',
+              key: ValueKey<int>(qty),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.primaryDark),
+            ),
+          ),
           IconButton(
             constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
             padding: EdgeInsets.zero,
-            icon: const Icon(Icons.add, size: 15, color: AppTheme.primaryDark),
-            onPressed: () => notifier.addService(srv),
+            icon: Icon(Icons.add, size: 15, color: AppTheme.primaryDark),
+            onPressed: () {
+              SahyakFeel.serviceAdded();
+              notifier.addService(srv);
+            },
           ),
         ],
       ),

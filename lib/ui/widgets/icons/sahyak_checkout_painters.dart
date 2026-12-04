@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
 
-/// Tile #01: Morning Slot — rising amber half-sun over charcoal horizon.
-class MorningSlotPainter extends CustomPainter {
-  const MorningSlotPainter();
+/// Tile #01: Morning Slot — rising branded half-sun over charcoal horizon.
+class MorningSlotPainter extends SahyakThemedPainter {
+  MorningSlotPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -41,14 +42,11 @@ class MorningSlotPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #02: Afternoon Slot — zenith solar disc with 8 cardinal & diagonal rays.
-class AfternoonSlotPainter extends CustomPainter {
-  const AfternoonSlotPainter();
+class AfternoonSlotPainter extends SahyakThemedPainter {
+  AfternoonSlotPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -80,14 +78,11 @@ class AfternoonSlotPainter extends CustomPainter {
     canvas.drawLine(const Offset(-7.5, 7.5), const Offset(-9.5, 9.5), diag);
     canvas.drawLine(const Offset(7.5, 7.5), const Offset(9.5, 9.5), diag);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #03: Evening Slot — twilight crescent with warm amber horizon line.
-class EveningSlotPainter extends CustomPainter {
-  const EveningSlotPainter();
+class EveningSlotPainter extends SahyakThemedPainter {
+  EveningSlotPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -116,14 +111,11 @@ class EveningSlotPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #04: Arrival Window — precision dial with bold 2-hour amber arc.
-class ArrivalWindowPainter extends CustomPainter {
-  const ArrivalWindowPainter();
+class ArrivalWindowPainter extends SahyakThemedPainter {
+  ArrivalWindowPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -163,14 +155,11 @@ class ArrivalWindowPainter extends CustomPainter {
     );
     canvas.drawCircle(Offset.zero, 2.1, Paint()..color = SahyakPalette.amber);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #05: Auto Dispatch — dashed emerald radar locking onto specialist core.
-class AutoDispatchPainter extends CustomPainter {
-  const AutoDispatchPainter();
+class AutoDispatchPainter extends SahyakThemedPainter {
+  AutoDispatchPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -220,14 +209,11 @@ class AutoDispatchPainter extends CustomPainter {
         ..strokeWidth = 1.2,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #06: Pay After Service — UPI QR frame + docked emerald checkmark seal.
-class PayAfterServicePainter extends CustomPainter {
-  const PayAfterServicePainter();
+class PayAfterServicePainter extends SahyakThemedPainter {
+  PayAfterServicePainter();
 
   void _corner(Canvas canvas, List<Offset> pts, Paint paint) {
     final p = Path()..moveTo(pts[0].dx, pts[0].dy);
@@ -287,14 +273,11 @@ class PayAfterServicePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #07: Pay Online Now — slate digital card with amber stripe and emerald spark.
-class PayOnlineNowPainter extends CustomPainter {
-  const PayOnlineNowPainter();
+class PayOnlineNowPainter extends SahyakThemedPainter {
+  PayOnlineNowPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -332,14 +315,11 @@ class PayOnlineNowPainter extends CustomPainter {
       ..close();
     canvas.drawPath(bolt, Paint()..color = SahyakPalette.emerald);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #08: Edit Checkout — drafting stylus over baseline inside soft squircle.
-class EditCheckoutPainter extends CustomPainter {
-  const EditCheckoutPainter();
+class EditCheckoutPainter extends SahyakThemedPainter {
+  EditCheckoutPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -352,7 +332,7 @@ class EditCheckoutPainter extends CustomPainter {
     canvas.drawRRect(
       bg,
       Paint()
-        ..color = const Color(0xFFFDE68A)
+        ..color = AppTheme.primaryBorder
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0,
     );
@@ -389,7 +369,4 @@ class EditCheckoutPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

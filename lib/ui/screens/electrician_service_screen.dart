@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
 import 'package:sahyak_customer/ui/screens/slot_booking_sheet.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 import 'package:sahyak_customer/ui/widgets/included_excluded_card.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Electrician & Heavy Distribution Rate Card Sub-Screen.
@@ -129,7 +131,7 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
                   children: [
                     SahyakIcons.gstInvoice(size: 14),
                     const SizedBox(width: 4),
-                    const Text('GST Invoice', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryDark)),
+                    Text('GST Invoice', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryDark)),
                   ],
                 ),
               ],
@@ -170,13 +172,19 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
             ),
           ),
           if (count == 0)
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(70, 36),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+            Pressable(
+              scale: 0.94,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(70, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                onPressed: () {
+                  SahyakFeel.serviceAdded();
+                  setState(() => _cart[title] = 1);
+                },
+                child: const Text('Add', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               ),
-              onPressed: () => setState(() => _cart[title] = 1),
-              child: const Text('Add', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
             )
           else
             Container(
@@ -190,14 +198,27 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
                 children: [
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.remove, size: 14, color: AppTheme.primaryDark),
-                    onPressed: () => setState(() => _cart[title] = count - 1),
+                    icon: Icon(Icons.remove, size: 14, color: AppTheme.primaryDark),
+                    onPressed: () {
+                      SahyakFeel.serviceRemoved();
+                      setState(() => _cart[title] = count - 1);
+                    },
                   ),
-                  Text('$count', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.primaryDark)),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: AppMotion.fastMs),
+                    child: Text(
+                      '$count',
+                      key: ValueKey<int>(count),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppTheme.primaryDark),
+                    ),
+                  ),
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.add, size: 14, color: AppTheme.primaryDark),
-                    onPressed: () => setState(() => _cart[title] = count + 1),
+                    icon: Icon(Icons.add, size: 14, color: AppTheme.primaryDark),
+                    onPressed: () {
+                      SahyakFeel.serviceAdded();
+                      setState(() => _cart[title] = count + 1);
+                    },
                   ),
                 ],
               ),
@@ -267,32 +288,35 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
                 ],
               ),
               const Spacer(),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(minimumSize: const Size(150, 46)),
-                onPressed: () {
-                  final summary = _cart.entries
-                      .where((e) => e.value > 0)
-                      .map((e) => '${e.value}x ${e.key}')
-                      .join(', ');
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => SlotBookingSheet(
-                      totalPrice: _totalCartPrice,
-                      serviceSummary: summary.isEmpty ? 'Electrician Service' : summary,
-                      proName: 'Sanjay Verma · LT Electricals',
-                      itemCount: _totalItems,
-                    ),
-                  );
-                },
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Select Slot'),
-                    SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_rounded, size: 16),
-                  ],
+              Pressable(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(150, 46)),
+                  onPressed: () {
+                    SahyakFeel.press();
+                    final summary = _cart.entries
+                        .where((e) => e.value > 0)
+                        .map((e) => '${e.value}x ${e.key}')
+                        .join(', ');
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => SlotBookingSheet(
+                        totalPrice: _totalCartPrice,
+                        serviceSummary: summary.isEmpty ? 'Electrician Service' : summary,
+                        proName: 'Sanjay Verma · LT Electricals',
+                        itemCount: _totalItems,
+                      ),
+                    );
+                  },
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Select Slot'),
+                      SizedBox(width: 4),
+                      Icon(Icons.arrow_forward_rounded, size: 16),
+                    ],
+                  ),
                 ),
               ),
             ],

@@ -113,7 +113,7 @@ class InvoiceDetailScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('SAHYAK TRADES OS', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1.1, color: AppTheme.primaryDark)),
+              Text('SAHYAK TRADES OS', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, letterSpacing: 1.1, color: AppTheme.primaryDark)),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
@@ -153,7 +153,7 @@ class InvoiceDetailScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('Total Amount Paid', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.textPrimary)),
-              Text('₹$_total', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppTheme.primaryDark)),
+              Text('₹$_total', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppTheme.primaryDark)),
             ],
           ),
         ],
@@ -187,7 +187,7 @@ class InvoiceDetailScreen extends StatelessWidget {
           CircleAvatar(
             radius: 20,
             backgroundColor: AppTheme.primaryLight,
-            child: const Icon(Icons.person_rounded, color: AppTheme.primaryDark, size: 22),
+            child: Icon(Icons.person_rounded, color: AppTheme.primaryDark, size: 22),
           ),
           const SizedBox(width: 10),
           Expanded(

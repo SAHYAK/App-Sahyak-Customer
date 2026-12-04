@@ -40,7 +40,7 @@ class TradeCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(tokenLine, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted), maxLines: 1, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 6),
-            Text(price, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppTheme.primaryDark)),
+            Text(price, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppTheme.primaryDark)),
           ],
         ),
       ),

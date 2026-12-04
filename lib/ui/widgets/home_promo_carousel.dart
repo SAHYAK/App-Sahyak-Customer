@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 
 /// Promo banner carousel matching Chayan-Karo `Light_01_home_feed_categories.png`.
 /// Bold accent container + crisp headline + pill CTA + right white-bordered photo + dot indicator.
@@ -31,7 +34,10 @@ class _HomePromoCarouselState extends State<HomePromoCarousel> {
           height: 152,
           child: PageView(
             controller: _controller,
-            onPageChanged: (idx) => setState(() => _activePage = idx),
+            onPageChanged: (idx) {
+              SahyakFeel.select();
+              setState(() => _activePage = idx);
+            },
             children: [
               _buildPromoCard(
                 headline: 'Leak-Free Piping – Same-Day Plumbing & Mixer Repairs.',
@@ -75,19 +81,22 @@ class _HomePromoCarouselState extends State<HomePromoCarousel> {
     required String imageAsset,
     required String targetCategoryId,
   }) {
-    return GestureDetector(
-      onTap: () {
-        final category = kAllCategories.firstWhere((c) => c.id == targetCategoryId);
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => CategoryServicesScreen(category: category)),
-        );
-      },
+    return Pressable(
+      scale: 0.975,
+      child: GestureDetector(
+        onTap: () {
+          SahyakFeel.press();
+          final category = kAllCategories.firstWhere((c) => c.id == targetCategoryId);
+          Navigator.push(
+            context,
+            sahyakRoute(CategoryServicesScreen(category: category)),
+          );
+        },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 2),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [AppTheme.primary, AppTheme.primaryDark],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -147,6 +156,7 @@ class _HomePromoCarouselState extends State<HomePromoCarousel> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

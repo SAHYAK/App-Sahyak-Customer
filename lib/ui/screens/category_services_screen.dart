@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 import 'package:sahyak_customer/ui/widgets/included_excluded_card.dart';
 import 'package:sahyak_customer/ui/widgets/persistent_cart_dock.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 import 'package:sahyak_customer/ui/widgets/trade_desk_shortcut.dart';
 
@@ -145,7 +149,10 @@ class CategoryServicesScreen extends ConsumerWidget {
               itemCount: category.subCategories.length,
               itemBuilder: (context, index) {
                 final sub = category.subCategories[index];
-                return _buildSubCategoryTile(context, sub);
+                return _buildSubCategoryTile(context, sub)
+                    .animate()
+                    .fadeIn(duration: 210.ms, delay: (25 * index.clamp(0, 8)).ms)
+                    .slideY(begin: 0.04, curve: Curves.easeOutCubic);
               },
             ),
             const SizedBox(height: 24),
@@ -212,108 +219,115 @@ class CategoryServicesScreen extends ConsumerWidget {
   }
 
   Widget _buildViewRateCardTile(BuildContext context) {
-    return GestureDetector(
-      onTap: () => _showRateCardModal(context),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppTheme.primaryLight.withAlpha(90),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFFDE68A)),
+    return Pressable(
+      scale: 0.975,
+      child: GestureDetector(
+        onTap: () {
+          SahyakFeel.tapSelect();
+          _showRateCardModal(context);
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppTheme.primaryLight.withAlpha(90),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppTheme.primarySoft,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppTheme.primaryBorder),
+                ),
+                child: Center(child: SahyakIcons.rateCard(size: 28)),
               ),
-              child: Center(child: SahyakIcons.rateCard(size: 28)),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('View Rate Card', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
-                  Text('Transparent pricing • No hidden charges', style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary)),
-                ],
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('View Rate Card', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                    Text('Transparent pricing • No hidden charges', style: TextStyle(fontSize: 11.5, color: AppTheme.textSecondary)),
+                  ],
+                ),
               ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppTheme.textSecondary),
-          ],
+              const Icon(Icons.chevron_right_rounded, color: AppTheme.textSecondary),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildSubCategoryTile(BuildContext context, SubCategorySpec sub) {
-    return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => SubCategoryPricingScreen(
-            category: category,
-            subCategory: sub,
+    return Pressable(
+      scale: 0.955,
+      child: GestureDetector(
+        onTap: () {
+          SahyakFeel.press();
+          Navigator.push(
+            context,
+            sahyakRoute(SubCategoryPricingScreen(category: category, subCategory: sub)),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppTheme.border),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withAlpha(6), blurRadius: 5, offset: const Offset(0, 2)),
+            ],
           ),
-        ),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppTheme.border),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withAlpha(6), blurRadius: 5, offset: const Offset(0, 2)),
-          ],
-        ),
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: AppImage(
-                      assetPath: sub.imageAsset,
-                      width: double.infinity,
-                      height: 76,
-                      borderRadius: 8,
-                    ),
-                  ),
-                  if (sub.id.endsWith('_consult'))
-                    Positioned(
-                      right: 4,
-                      top: 4,
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFECFDF5),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFA7F3D0)),
-                        ),
-                        child: SahyakIcons.siteInspection(size: 16),
+          child: Column(
+            children: [
+              Expanded(
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: AppImage(
+                        assetPath: sub.imageAsset,
+                        width: double.infinity,
+                        height: 76,
+                        borderRadius: 8,
                       ),
                     ),
-                ],
+                    if (sub.id.endsWith('_consult'))
+                      Positioned(
+                        right: 4,
+                        top: 4,
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: const Color(0xFFA7F3D0)),
+                          ),
+                          child: SahyakIcons.siteInspection(size: 16),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              sub.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11.5,
-                height: 1.15,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
+              const SizedBox(height: 6),
+              Text(
+                sub.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  height: 1.15,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textPrimary,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -348,7 +362,7 @@ class CategoryServicesScreen extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(child: Text(line.itemName, style: const TextStyle(fontSize: 13.5, color: AppTheme.textPrimary))),
-                        Text(line.rateLabel, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppTheme.primaryDark)),
+                        Text(line.rateLabel, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppTheme.primaryDark)),
                       ],
                     ),
                   ),

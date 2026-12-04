@@ -4,8 +4,11 @@ import 'package:sahyak_customer/domain/catalog_data_services.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/checkout_confirm_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Cart Summary & 2x2 Date Selector Screen cloned from Chayan-Karo `store_screen_04.png`.
@@ -158,12 +161,25 @@ class _CartSummaryScreenState extends ConsumerState<CartSummaryScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    _qtyBtn(Icons.remove, () => notifier.decrementService(line.service.id)),
+                    _qtyBtn(Icons.remove, () {
+                      SahyakFeel.serviceRemoved();
+                      notifier.decrementService(line.service.id);
+                    }),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text('${line.quantity}', style: AppTheme.mono(size: 13, weight: FontWeight.w700)),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 140),
+                        child: Text(
+                          '${line.quantity}',
+                          key: ValueKey<int>(line.quantity),
+                          style: AppTheme.mono(size: 13, weight: FontWeight.w700),
+                        ),
+                      ),
                     ),
-                    _qtyBtn(Icons.add, () => notifier.addService(line.service)),
+                    _qtyBtn(Icons.add, () {
+                      SahyakFeel.serviceAdded();
+                      notifier.addService(line.service);
+                    }),
                   ],
                 ),
               ],
@@ -202,35 +218,41 @@ class _CartSummaryScreenState extends ConsumerState<CartSummaryScreen> {
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, idx) {
           final item = addons[idx];
-          return GestureDetector(
-            onTap: () => notifier.addService(item),
-            child: Container(
-              width: 116,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppTheme.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.border),
-              ),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: AppImage(assetPath: item.imageAsset, width: 98, height: 74, borderRadius: 8),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-                  ),
-                  Text(
-                    '+ Add ₹${item.price}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppTheme.primaryDark),
-                  ),
-                ],
+          return Pressable(
+            scale: 0.95,
+            child: GestureDetector(
+              onTap: () {
+                SahyakFeel.serviceAdded();
+                notifier.addService(item);
+              },
+              child: Container(
+                width: 116,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppTheme.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.border),
+                ),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: AppImage(assetPath: item.imageAsset, width: 98, height: 74, borderRadius: 8),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                    ),
+                    Text(
+                      '+ Add ₹${item.price}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppTheme.primaryDark),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -271,49 +293,60 @@ class _CartSummaryScreenState extends ConsumerState<CartSummaryScreen> {
               itemBuilder: (context, idx) {
                 final opt = _dateOptions[idx];
                 final isSelected = _selectedDateIdx == idx;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedDateIdx = idx),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppTheme.primaryLight.withAlpha(110) : AppTheme.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected ? AppTheme.primary : AppTheme.border,
-                        width: isSelected ? 1.8 : 1.0,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(opt['day']!, style: const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
-                        const SizedBox(height: 2),
-                        Text(
-                          opt['num']!,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            color: isSelected ? AppTheme.primaryDark : AppTheme.textPrimary,
-                          ),
+                return Pressable(
+                  scale: 0.96,
+                  child: GestureDetector(
+                    onTap: () {
+                      SahyakFeel.tapSelect();
+                      setState(() => _selectedDateIdx = idx);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: AppMotion.fastMs),
+                      curve: AppMotion.easeOut,
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppTheme.primaryLight.withAlpha(110) : AppTheme.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isSelected ? AppTheme.primary : AppTheme.border,
+                          width: isSelected ? 1.8 : 1.0,
                         ),
-                      ],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(opt['day']!, style: const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                          const SizedBox(height: 2),
+                          Text(
+                            opt['num']!,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: isSelected ? AppTheme.primaryDark : AppTheme.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
               },
             ),
             const SizedBox(height: 14),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => CheckoutConfirmScreen(
-                      scheduledDateLabel: _dateOptions[_selectedDateIdx]['full']!,
+            Pressable(
+              child: ElevatedButton(
+                onPressed: () {
+                  SahyakFeel.press();
+                  Navigator.push(
+                    context,
+                    sahyakRoute(
+                      CheckoutConfirmScreen(
+                        scheduledDateLabel: _dateOptions[_selectedDateIdx]['full']!,
+                      ),
                     ),
-                  ),
-                );
-              },
-              child: Text('Proceed · ₹${session.cartTotalAmount}'),
+                  );
+                },
+                child: Text('Proceed · ₹${session.cartTotalAmount}'),
+              ),
             ),
           ],
         ),

@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:sahyak_customer/theme/app_theme.dart';
+
+/// Base painter capturing the active brand theme so CustomPaint repaints on live switch.
+abstract class SahyakThemedPainter extends CustomPainter {
+  final SahyakBrandTheme brand;
+  SahyakThemedPainter() : brand = AppTheme.brand;
+
+  @override
+  bool shouldRepaint(covariant SahyakThemedPainter old) => old.brand != brand;
+}
 
 /// Shared palette and coordinate prep for bespoke Sahyak architectural duotone painters.
 class SahyakPalette {
-  static const Color amberBright = Color(0xFFF59E0B);
-  static const Color amber = Color(0xFFD97706);
-  static const Color amberDark = Color(0xFFB45309);
-  static const Color amberDeep = Color(0xFF92400E);
-  static const Color cream = Color(0xFFFEF3C7);
-  static const Color creamLight = Color(0xFFFFFBEB);
+  static Color get amberBright => AppTheme.primaryBright;
+  static Color get amber => AppTheme.primary;
+  static Color get amberDark => AppTheme.primaryDark;
+  static Color get amberDeep => AppTheme.primaryDeep;
+  static Color get cream => AppTheme.primaryLight;
+  static Color get creamLight => AppTheme.primarySoft;
   static const Color slateDark = Color(0xFF1E293B);
   static const Color slateMid = Color(0xFF475569);
   static const Color slateMuted = Color(0xFF94A3B8);
@@ -17,7 +27,7 @@ class SahyakPalette {
   static const Color waterLight = Color(0xFF38BDF8);
   static const Color waterBlue = Color(0xFF0284C7);
 
-  static Shader amberShader([Rect? bounds]) => const LinearGradient(
+  static Shader amberShader([Rect? bounds]) => LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [amberBright, amber, amberDark],
@@ -30,9 +40,9 @@ class SahyakPalette {
 }
 
 /// Tile #01: Architectural roof + shield-base house (`Sahyak` bottom nav tab).
-class SahyakTabPainter extends CustomPainter {
+class SahyakTabPainter extends SahyakThemedPainter {
   final bool active;
-  const SahyakTabPainter({required this.active});
+  SahyakTabPainter({required this.active});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -100,13 +110,14 @@ class SahyakTabPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant SahyakTabPainter old) => old.active != active;
+  bool shouldRepaint(covariant SahyakTabPainter old) =>
+      old.brand != brand || old.active != active;
 }
 
 /// Tile #02: Service job clipboard with emerald confirmation checkmark (`Bookings` tab).
-class BookingsTabPainter extends CustomPainter {
+class BookingsTabPainter extends SahyakThemedPainter {
   final bool active;
-  const BookingsTabPainter({required this.active});
+  BookingsTabPainter({required this.active});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -160,13 +171,14 @@ class BookingsTabPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant BookingsTabPainter old) => old.active != active;
+  bool shouldRepaint(covariant BookingsTabPainter old) =>
+      old.brand != brand || old.active != active;
 }
 
 /// Tile #03: Framed homeowner medallion (`Profile` tab).
-class ProfileTabPainter extends CustomPainter {
+class ProfileTabPainter extends SahyakThemedPainter {
   final bool active;
-  const ProfileTabPainter({required this.active});
+  ProfileTabPainter({required this.active});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -208,12 +220,13 @@ class ProfileTabPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant ProfileTabPainter old) => old.active != active;
+  bool shouldRepaint(covariant ProfileTabPainter old) =>
+      old.brand != brand || old.active != active;
 }
 
 /// Tile #04: Precision Service Job Toolkit Bag (replaces grocery cart).
-class ServiceJobBagPainter extends CustomPainter {
-  const ServiceJobBagPainter();
+class ServiceJobBagPainter extends SahyakThemedPainter {
+  ServiceJobBagPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -262,13 +275,11 @@ class ServiceJobBagPainter extends CustomPainter {
     );
   }
 
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
-/// Tile #13: Amber location teardrop enclosing crisp white home silhouette.
-class HomeAddressPinPainter extends CustomPainter {
-  const HomeAddressPinPainter();
+/// Tile #13: Branded location teardrop enclosing crisp white home silhouette.
+class HomeAddressPinPainter extends SahyakThemedPainter {
+  HomeAddressPinPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -301,7 +312,4 @@ class HomeAddressPinPainter extends CustomPainter {
       ..close();
     canvas.drawPath(innerHome, Paint()..color = Colors.white);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

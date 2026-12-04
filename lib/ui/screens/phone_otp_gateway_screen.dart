@@ -44,7 +44,7 @@ class _PhoneOtpGatewayScreenState extends ConsumerState<PhoneOtpGatewayScreen> {
                       color: AppTheme.surfaceMuted,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Skip  >',
                       style: TextStyle(
                         color: AppTheme.primaryDark,
@@ -73,7 +73,7 @@ class _PhoneOtpGatewayScreenState extends ConsumerState<PhoneOtpGatewayScreen> {
                 child: Center(child: SahyakIcons.brandMark(size: 56)),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'sahyak',
                 style: TextStyle(
                   fontSize: 28,
@@ -145,9 +145,9 @@ class _PhoneOtpGatewayScreenState extends ConsumerState<PhoneOtpGatewayScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.mark_chat_read_outlined, color: AppTheme.primaryDark),
+                      Icon(Icons.mark_chat_read_outlined, color: AppTheme.primaryDark),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Auto-verified OTP 8341 · Welcome back!',
                           style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),

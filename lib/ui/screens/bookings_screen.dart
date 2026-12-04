@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/rating_review_sheet.dart';
 import 'package:sahyak_customer/ui/widgets/booking_manage_actions.dart';
 import 'package:sahyak_customer/ui/widgets/logged_out_prompt_view.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Bookings Screen matching Chayan-Karo `Light_03_bookings_tab_guest.png` (`Upcoming` | `Previous`)
@@ -51,6 +55,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
             bottom: false,
             child: TabBar(
               controller: _tabController,
+              onTap: (_) => SahyakFeel.tapSelect(),
               labelColor: AppTheme.primaryDark,
               unselectedLabelColor: AppTheme.textMuted,
               indicatorColor: AppTheme.primary,
@@ -159,9 +164,14 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
           );
         }
         final b = active[idx - 1];
-        return GestureDetector(
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OrderTrackingScreen(booking: b))),
-          child: Container(
+        return Pressable(
+          scale: 0.985,
+          child: GestureDetector(
+            onTap: () {
+              SahyakFeel.press();
+              Navigator.push(context, sahyakRoute(OrderTrackingScreen(booking: b)));
+            },
+            child: Container(
             padding: const EdgeInsets.all(16),
             decoration: AppTheme.cardDecoration(borderColor: AppTheme.primary.withAlpha(120), borderWidth: 1.4),
             child: Column(
@@ -188,7 +198,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                     SahyakIcons.arrivalWindow(size: 15),
                     const SizedBox(width: 5),
                     Expanded(child: Text(b.preferredTime, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted))),
-                    const Text('Track Live →', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.primaryDark)),
+                    Text('Track Live →', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.primaryDark)),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -196,7 +206,11 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
               ],
             ),
           ),
-        );
+          ),
+        )
+            .animate()
+            .fadeIn(duration: 210.ms, delay: (35 * idx.clamp(0, 6)).ms)
+            .slideY(begin: 0.04, curve: Curves.easeOutCubic);
       },
     ),
     );
@@ -308,19 +322,22 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                     style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppTheme.primaryDark, padding: EdgeInsets.zero),
                     icon: SahyakIcons.gstInvoice(size: 16),
                     label: const Text('View Invoice', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => InvoiceDetailScreen(
-                          bookingTitle: title,
-                          invoiceNumber: invoiceNumber,
-                          date: date,
-                          baseAmount: baseAmount,
-                          taxes: taxes,
-                          technicianName: technicianName,
+                    onPressed: () {
+                      SahyakFeel.press();
+                      Navigator.push(
+                        context,
+                        sahyakRoute(
+                          InvoiceDetailScreen(
+                            bookingTitle: title,
+                            invoiceNumber: invoiceNumber,
+                            date: date,
+                            baseAmount: baseAmount,
+                            taxes: taxes,
+                            technicianName: technicianName,
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
               ),

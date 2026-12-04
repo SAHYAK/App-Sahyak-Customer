@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Prime category bento card for the 2x2 Customer Home grid:
@@ -23,9 +25,14 @@ class CategoryGridTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return Pressable(
+      scale: 0.96,
+      child: GestureDetector(
+        onTap: () {
+          SahyakFeel.press();
+          onTap();
+        },
+        child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: AppTheme.surface,
@@ -64,7 +71,7 @@ class CategoryGridTile extends StatelessWidget {
                     style: AppTheme.display(size: 13.5, weight: FontWeight.w800),
                   ),
                 ),
-                const Icon(Icons.arrow_forward_ios_rounded, size: 11, color: AppTheme.primaryDark),
+                Icon(Icons.arrow_forward_ios_rounded, size: 11, color: AppTheme.primaryDark),
               ],
             ),
             if (tagline.isNotEmpty) ...[
@@ -76,7 +83,8 @@ class CategoryGridTile extends StatelessWidget {
                 style: AppTheme.body(size: 11, color: AppTheme.textSecondary),
               ),
             ],
-          ],
+            ],
+          ),
         ),
       ),
     );

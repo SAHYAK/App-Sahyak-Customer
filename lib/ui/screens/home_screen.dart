@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
 import 'package:sahyak_customer/domain/catalog_data_services.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/city_selector_sheet.dart';
@@ -12,6 +15,7 @@ import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/category_grid_tile.dart';
 import 'package:sahyak_customer/ui/widgets/home_promo_carousel.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/pro_trade_desks_strip.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 import 'package:sahyak_customer/ui/widgets/service_showcase_cards.dart';
@@ -40,25 +44,29 @@ class HomeScreen extends ConsumerWidget {
                   pinned: true,
                   delegate: _HomeHeaderDelegate(
                     session: session,
-                    onLocationTap: () => CitySelectorSheet.show(
-                      context,
-                      currentCity: session.locationLabel,
-                      onCitySelected: (city, pincode) {
-                        ref.read(customerSessionProvider.notifier).updateLocation(
-                              'HOME',
-                              '$city - $pincode',
-                              '$city, India · $pincode',
-                            );
-                      },
-                    ),
-                    onCartTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CartSummaryScreen()),
-                    ),
-                    onSearchTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SearchServicesScreen()),
-                    ),
+                    brand: AppTheme.brand,
+                    onLocationTap: () {
+                      SahyakFeel.tapSelect();
+                      CitySelectorSheet.show(
+                        context,
+                        currentCity: session.locationLabel,
+                        onCitySelected: (city, pincode) {
+                          ref.read(customerSessionProvider.notifier).updateLocation(
+                                'HOME',
+                                '$city - $pincode',
+                                '$city, India · $pincode',
+                              );
+                        },
+                      );
+                    },
+                    onCartTap: () {
+                      SahyakFeel.press();
+                      Navigator.push(context, sahyakRoute(const CartSummaryScreen()));
+                    },
+                    onSearchTap: () {
+                      SahyakFeel.tapSelect();
+                      Navigator.push(context, sahyakRoute(const SearchServicesScreen()));
+                    },
                   ),
                 ),
                 SliverPadding(
@@ -114,11 +122,11 @@ class HomeScreen extends ConsumerWidget {
           tagline: cat.tagline,
           imageAsset: cat.bannerAsset,
           iconKey: cat.iconKey,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => CategoryServicesScreen(category: cat)),
-          ),
-        );
+          onTap: () => Navigator.push(context, sahyakRoute(CategoryServicesScreen(category: cat))),
+        )
+            .animate()
+            .fadeIn(duration: 240.ms, delay: (45 * index).ms)
+            .slideY(begin: 0.05, curve: Curves.easeOutCubic);
       },
     );
   }
@@ -171,7 +179,7 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CategoryServicesScreen(category: cat))),
-                child: const Text('View all', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primaryDark)),
+                child: Text('View all', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primaryDark)),
               ),
             ],
           ),
@@ -205,12 +213,14 @@ class HomeScreen extends ConsumerWidget {
 
 class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   final CustomerSessionState session;
+  final SahyakBrandTheme brand;
   final VoidCallback onLocationTap;
   final VoidCallback onCartTap;
   final VoidCallback onSearchTap;
 
   const _HomeHeaderDelegate({
     required this.session,
+    required this.brand,
     required this.onLocationTap,
     required this.onCartTap,
     required this.onSearchTap,
@@ -267,10 +277,10 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
                                             session.addressTag,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: AppTheme.primary),
+                                            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: AppTheme.primary),
                                           ),
                                         ),
-                                        const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: AppTheme.primary),
+                                        Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: AppTheme.primary),
                                       ],
                                     ),
                                     Text(
@@ -297,28 +307,31 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
               right: searchRightInset,
               bottom: 10,
               height: 46,
-              child: GestureDetector(
-                onTap: onSearchTap,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface.withAlpha(235),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.border),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.search_rounded, color: AppTheme.textMuted, size: 20),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Search for services',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 14, color: AppTheme.textMuted),
+              child: Pressable(
+                scale: 0.985,
+                child: GestureDetector(
+                  onTap: onSearchTap,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface.withAlpha(235),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.search_rounded, color: AppTheme.textMuted, size: 20),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Search for services',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 14, color: AppTheme.textMuted),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -344,12 +357,17 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
           Positioned(
             right: 6,
             top: 6,
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(color: AppTheme.errorRed, shape: BoxShape.circle),
-              child: Text(
-                '${session.cartItemCount}',
-                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 160),
+              transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+              child: Container(
+                key: ValueKey<int>(session.cartItemCount),
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(color: AppTheme.errorRed, shape: BoxShape.circle),
+                child: Text(
+                  '${session.cartItemCount}',
+                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+                ),
               ),
             ),
           ),
@@ -359,6 +377,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(covariant _HomeHeaderDelegate oldDelegate) =>
+      oldDelegate.brand != brand ||
       oldDelegate.session.addressTag != session.addressTag ||
       oldDelegate.session.locationLabel != session.locationLabel ||
       oldDelegate.session.cartItemCount != session.cartItemCount;

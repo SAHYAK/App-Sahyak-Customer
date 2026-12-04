@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
 import 'package:sahyak_customer/ui/screens/plumbing_service_screen.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Quick-launch strip exposing Sahyak's 4 Prime Trade desks directly from Home.
@@ -55,9 +59,14 @@ class ProTradeDesksStrip extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (context, idx) {
               final d = desks[idx];
-              return GestureDetector(
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => d.builder())),
-                child: Container(
+              return Pressable(
+                scale: 0.96,
+                child: GestureDetector(
+                  onTap: () {
+                    SahyakFeel.press();
+                    Navigator.push(context, sahyakRoute(d.builder()));
+                  },
+                  child: Container(
                   width: 152,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -92,7 +101,11 @@ class ProTradeDesksStrip extends StatelessWidget {
                     ],
                   ),
                 ),
-              );
+                ),
+              )
+                  .animate()
+                  .fadeIn(duration: 220.ms, delay: (45 * idx).ms)
+                  .slideX(begin: 0.06, curve: Curves.easeOutCubic);
             },
           ),
         ),

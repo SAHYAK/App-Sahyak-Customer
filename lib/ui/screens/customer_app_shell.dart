@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
 import 'package:sahyak_customer/ui/screens/bookings_screen.dart';
 import 'package:sahyak_customer/ui/screens/home_screen.dart';
 import 'package:sahyak_customer/ui/screens/profile_screen.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// 3-Tab Bottom Navigation Shell:
@@ -26,7 +28,15 @@ class _CustomerAppShellState extends State<CustomerAppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _screens[_currentIndex],
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 140),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: KeyedSubtree(
+          key: ValueKey<int>(_currentIndex),
+          child: _screens[_currentIndex],
+        ),
+      ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: AppTheme.surface,
@@ -55,8 +65,14 @@ class _CustomerAppShellState extends State<CustomerAppShell> {
   Widget _buildNavItem(int index, Widget Function(bool active) iconBuilder, String label) {
     final isSelected = _currentIndex == index;
     return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _currentIndex = index),
+      child: Pressable(
+        scale: 0.94,
+        child: InkWell(
+          onTap: () {
+            if (_currentIndex == index) return;
+            SahyakFeel.tapSelect();
+            setState(() => _currentIndex = index);
+          },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -83,6 +99,7 @@ class _CustomerAppShellState extends State<CustomerAppShell> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -27,46 +27,46 @@ class SahyakIcons {
       _box(ProfileTabPainter(active: active), size);
 
   static Widget serviceBag({double size = 24}) =>
-      _box(const ServiceJobBagPainter(), size);
+      _box(ServiceJobBagPainter(), size);
 
   // Row 2: The 4 Core Trades
   static Widget plumbing({double size = 24}) =>
-      _box(const PlumbingTradePainter(), size);
+      _box(PlumbingTradePainter(), size);
 
   static Widget electrician({double size = 24}) =>
-      _box(const ElectricianTradePainter(), size);
+      _box(ElectricianTradePainter(), size);
 
   static Widget carpenter({double size = 24}) =>
-      _box(const CarpenterTradePainter(), size);
+      _box(CarpenterTradePainter(), size);
 
   static Widget masonry({double size = 24}) =>
-      _box(const MasonryTradePainter(), size);
+      _box(MasonryTradePainter(), size);
 
   // Row 3: Trust, Pricing & City Hub Icons
   static Widget shSafe({double size = 18}) =>
-      _box(const ShSafeSealPainter(), size);
+      _box(ShSafeSealPainter(), size);
 
   static Widget rateCard({double size = 26}) =>
-      _box(const RateCardPainter(), size);
+      _box(RateCardPainter(), size);
 
   static Widget warranty30d({double size = 16}) =>
-      _box(const Warranty30dPainter(), size);
+      _box(Warranty30dPainter(), size);
 
   static Widget partnerCity({double size = 24}) =>
-      _box(const PartnerHubCityPainter(), size);
+      _box(PartnerHubCityPainter(), size);
 
   // Row 4: Location, Job Scope, Inspection & Search Flame
   static Widget homePin({double size = 24}) =>
-      _box(const HomeAddressPinPainter(), size);
+      _box(HomeAddressPinPainter(), size);
 
   static Widget jobScope({double size = 16}) =>
-      _box(const JobScopePlanPainter(), size);
+      _box(JobScopePlanPainter(), size);
 
   static Widget siteInspection({double size = 20}) =>
-      _box(const SiteInspectionPainter(), size);
+      _box(SiteInspectionPainter(), size);
 
   static Widget popularFlame({double size = 17}) =>
-      _box(const PopularServiceFlamePainter(), size);
+      _box(PopularServiceFlamePainter(), size);
 
   /// Maps trade / category IDs (`plumbing`, `electrician`, `carpenter`, `masonry`)
   /// directly to their bespoke trade emblem.
@@ -86,84 +86,84 @@ class SahyakIcons {
 
   // Sheet 2 · Slot Booking & Checkout Controls
   static Widget morningSlot({double size = 16}) =>
-      _box(const MorningSlotPainter(), size);
+      _box(MorningSlotPainter(), size);
 
   static Widget afternoonSlot({double size = 16}) =>
-      _box(const AfternoonSlotPainter(), size);
+      _box(AfternoonSlotPainter(), size);
 
   static Widget eveningSlot({double size = 16}) =>
-      _box(const EveningSlotPainter(), size);
+      _box(EveningSlotPainter(), size);
 
   static Widget arrivalWindow({double size = 20}) =>
-      _box(const ArrivalWindowPainter(), size);
+      _box(ArrivalWindowPainter(), size);
 
   static Widget autoDispatch({double size = 20}) =>
-      _box(const AutoDispatchPainter(), size);
+      _box(AutoDispatchPainter(), size);
 
   static Widget payAfterService({double size = 22}) =>
-      _box(const PayAfterServicePainter(), size);
+      _box(PayAfterServicePainter(), size);
 
   static Widget payOnlineNow({double size = 22}) =>
-      _box(const PayOnlineNowPainter(), size);
+      _box(PayOnlineNowPainter(), size);
 
   static Widget editCheckout({double size = 22}) =>
-      _box(const EditCheckoutPainter(), size);
+      _box(EditCheckoutPainter(), size);
 
   // Sheet 2 · Live Tracking, Bookings & Warranty Controls
   static Widget specialistEnRoute({double size = 24}) =>
-      _box(const SpecialistEnRoutePainter(), size);
+      _box(SpecialistEnRoutePainter(), size);
 
   static Widget startOtpGate({double size = 22}) =>
-      _box(const StartOtpGatePainter(), size);
+      _box(StartOtpGatePainter(), size);
 
   static Widget policeVerified({double size = 15}) =>
-      _box(const PoliceVerifiedPainter(), size);
+      _box(PoliceVerifiedPainter(), size);
 
   static Widget liveStatusSync({double size = 20}) =>
-      _box(const LiveStatusSyncPainter(), size);
+      _box(LiveStatusSyncPainter(), size);
 
   static Widget whatsAppChat({double size = 18}) =>
-      _box(const WhatsAppChatPainter(), size);
+      _box(WhatsAppChatPainter(), size);
 
   static Widget gstInvoice({double size = 18}) =>
-      _box(const GstTaxInvoicePainter(), size);
+      _box(GstTaxInvoicePainter(), size);
 
   static Widget rateService({double size = 16}) =>
-      _box(const RateServicePainter(), size);
+      _box(RateServicePainter(), size);
 
   static Widget freeReworkShield({double size = 24}) =>
-      _box(const FreeReworkShieldPainter(), size);
+      _box(FreeReworkShieldPainter(), size);
 
   // Sheet 3 · Profile Hub, Saved Addresses, Help Desk & Auth Controls
   static Widget parentsBungalow({double size = 24}) =>
-      _box(const ParentsBungalowPainter(), size);
+      _box(ParentsBungalowPainter(), size);
 
   static Widget officeClinic({double size = 24}) =>
-      _box(const OfficeClinicPainter(), size);
+      _box(OfficeClinicPainter(), size);
 
   static Widget addAddressPin({double size = 22}) =>
-      _box(const AddAddressPinPainter(), size);
+      _box(AddAddressPinPainter(), size);
 
   static Widget helpSafety({double size = 22}) =>
-      _box(const HelpSafetyPainter(), size);
+      _box(HelpSafetyPainter(), size);
 
   static Widget shareAppHub({double size = 22}) =>
-      _box(const ShareAppHubPainter(), size);
+      _box(ShareAppHubPainter(), size);
 
   static Widget shareLinkTray({double size = 18}) =>
-      _box(const ShareLinkTrayPainter(), size);
+      _box(ShareLinkTrayPainter(), size);
 
   static Widget copyStoreLink({double size = 18}) =>
-      _box(const CopyStoreLinkPainter(), size);
+      _box(CopyStoreLinkPainter(), size);
 
   static Widget logOutThreshold({double size = 20}) =>
-      _box(const LogOutThresholdPainter(), size);
+      _box(LogOutThresholdPainter(), size);
 
   static Widget accountTopic({double size = 22}) =>
-      _box(const AccountTopicPainter(), size);
+      _box(AccountTopicPainter(), size);
 
   static Widget gettingStarted({double size = 22}) =>
-      _box(const GettingStartedPainter(), size);
+      _box(GettingStartedPainter(), size);
 
   static Widget safetyHelpline({bool inverted = true, double size = 18}) =>
       _box(SafetyHelplinePainter(inverted: inverted), size);
@@ -172,14 +172,14 @@ class SahyakIcons {
       _box(DispatchDeskPainter(onDark: onDark), size);
 
   static Widget brandMark({double size = 56}) =>
-      _box(const BrandMarkPainter(), size);
+      _box(BrandMarkPainter(), size);
 
   static Widget signInHeroCrest({double size = 72}) =>
-      _box(const SignInHeroCrestPainter(), size);
+      _box(SignInHeroCrestPainter(), size);
 
   static Widget privateSmsOtp({double size = 15}) =>
-      _box(const PrivateSmsOtpPainter(), size);
+      _box(PrivateSmsOtpPainter(), size);
 
   static Widget paymentWallet({double size = 22}) =>
-      _box(const PaymentWalletPainter(), size);
+      _box(PaymentWalletPainter(), size);
 }

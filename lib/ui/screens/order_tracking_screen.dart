@@ -4,6 +4,8 @@ import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/hq_upi_qr_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 import 'package:sahyak_customer/ui/widgets/booking_manage_actions.dart';
@@ -39,7 +41,10 @@ class OrderTrackingScreen extends ConsumerWidget {
           IconButton(
             icon: SahyakIcons.liveStatusSync(size: 22),
             tooltip: 'Sync live status',
-            onPressed: () => ref.read(customerSessionProvider.notifier).refreshFromCore(),
+            onPressed: () {
+              SahyakFeel.tapSelect();
+              ref.read(customerSessionProvider.notifier).refreshFromCore();
+            },
           ),
         ],
       ),
@@ -65,10 +70,10 @@ class OrderTrackingScreen extends ConsumerWidget {
               const SizedBox(height: 14),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => HqUpiQrScreen(booking: active)),
-                ),
+                onPressed: () {
+                  SahyakFeel.locationLocked();
+                  Navigator.push(context, sahyakRoute(HqUpiQrScreen(booking: active)));
+                },
                 icon: const Icon(Icons.qr_code_2_rounded, size: 20),
                 label: const Text('Job Sign-Off & Official HQ UPI QR'),
               ),
@@ -98,9 +103,9 @@ class OrderTrackingScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEB),
+              color: AppTheme.primarySoft,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFFDE68A)),
+              border: Border.all(color: AppTheme.primaryBorder),
             ),
             child: SahyakIcons.specialistEnRoute(size: 26),
           ),
@@ -161,7 +166,7 @@ class OrderTrackingScreen extends ConsumerWidget {
             }).toList(),
           ),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'Share verbally at your door to start work.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.primaryDark),
@@ -349,7 +354,7 @@ class OrderTrackingScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('Total (Pay After Job · HQ UPI)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary)),
-              Text('₹$total', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: AppTheme.primaryDark)),
+              Text('₹$total', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: AppTheme.primaryDark)),
             ],
           ),
         ],

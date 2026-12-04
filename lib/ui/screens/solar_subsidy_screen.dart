@@ -71,9 +71,9 @@ class _SolarSubsidyScreenState extends ConsumerState<SolarSubsidyScreen> {
   Widget _buildVisualHeader() {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: AppTheme.primarySoft,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+        border: Border.all(color: AppTheme.primaryBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,13 +85,13 @@ class _SolarSubsidyScreenState extends ConsumerState<SolarSubsidyScreen> {
             borderRadius: AppTheme.cardRadius,
             hasBorder: false,
           ),
-          const Padding(
-            padding: EdgeInsets.all(12),
+          Padding(
+            padding: const EdgeInsets.all(12),
             child: Row(
               children: [
                 Icon(Icons.solar_power_rounded, color: AppTheme.primaryDark, size: 22),
-                SizedBox(width: 8),
-                Expanded(
+                const SizedBox(width: 8),
+                const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -125,14 +125,14 @@ class _SolarSubsidyScreenState extends ConsumerState<SolarSubsidyScreen> {
                 child: Text('Shadow-Free Rooftop Area', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
               ),
               const SizedBox(width: 8),
-              Text('${_rooftopArea.toInt()} sq ft', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.primaryDark)),
+              Text('${_rooftopArea.toInt()} sq ft', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.primaryDark)),
             ],
           ),
           SliderTheme(
             data: SliderThemeData(
               activeTrackColor: AppTheme.primary,
               thumbColor: AppTheme.primary,
-              inactiveTrackColor: const Color(0xFFFDE68A),
+              inactiveTrackColor: AppTheme.primaryBorder,
               trackHeight: 3,
             ),
             child: Slider(

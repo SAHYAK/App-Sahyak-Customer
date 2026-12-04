@@ -4,12 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/help_topics_screen.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/widgets/logged_out_prompt_view.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
+import 'package:sahyak_customer/ui/widgets/theme_chooser_card.dart';
 
 /// User Profile Hub matching Chayan-Karo `Light_01_user_profile_hub.png` (guest state)
 /// and clean profile hub with Account settings, GST Invoices & Help Center links when signed in.
@@ -93,42 +97,49 @@ class ProfileScreen extends ConsumerWidget {
                 _menuTile(
                   SahyakIcons.homePin(size: 22),
                   'Manage Addresses',
-                  () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageAddressesScreen())),
+                  () => Navigator.push(context, sahyakRoute(const ManageAddressesScreen())),
                 ),
                 _menuTile(
                   SahyakIcons.gstInvoice(size: 22),
                   'My GST Invoices',
                   () => Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const InvoiceDetailScreen(
+                    sahyakRoute(
+                      const InvoiceDetailScreen(
                         bookingTitle: 'Concealed Pipe Leak & Tap Swap',
                         invoiceNumber: 'INV-2026-89021',
                         date: '04 Dec 2026',
                         baseAmount: 634,
                         taxes: 114,
                         technicianName: 'Ramesh Sharma',
-                            ),
+                      ),
                     ),
                   ),
                 ),
                 _menuTile(
                   SahyakIcons.helpSafety(size: 22),
                   'Help Center & Safety',
-                  () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HelpTopicsScreen())),
+                  () => Navigator.push(context, sahyakRoute(const HelpTopicsScreen())),
                 ),
+                const ThemeChooserCard(),
+                _buildSoundToggleTile(),
                 const SizedBox(height: 4),
                 _buildShareAppCard(context),
                 const SizedBox(height: 14),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(46),
-                    foregroundColor: AppTheme.errorRed,
-                    side: const BorderSide(color: AppTheme.errorRed),
+                Pressable(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(46),
+                      foregroundColor: AppTheme.errorRed,
+                      side: const BorderSide(color: AppTheme.errorRed),
+                    ),
+                    icon: SahyakIcons.logOutThreshold(size: 20),
+                    label: const Text('Log Out'),
+                    onPressed: () {
+                      SahyakFeel.serviceRemoved();
+                      ref.read(customerSessionProvider.notifier).logout();
+                    },
                   ),
-                  icon: SahyakIcons.logOutThreshold(size: 20),
-                  label: const Text('Log Out'),
-                  onPressed: () => ref.read(customerSessionProvider.notifier).logout(),
                 ),
               ],
             ),
@@ -168,11 +179,14 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   icon: SahyakIcons.whatsAppChat(size: 18),
                   label: const Text('WhatsApp', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                  onPressed: () => DeviceIntentBridge.openWhatsAppWithFeedback(
-                    context,
-                    message: _shareMessage,
-                    fallbackNotice: 'App share message copied for WhatsApp!',
-                  ),
+                  onPressed: () {
+                    SahyakFeel.dispatched();
+                    DeviceIntentBridge.openWhatsAppWithFeedback(
+                      context,
+                      message: _shareMessage,
+                      fallbackNotice: 'App share message copied for WhatsApp!',
+                    );
+                  },
                 ),
               ),
               const SizedBox(width: 10),
@@ -185,12 +199,15 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   icon: SahyakIcons.shareLinkTray(size: 18),
                   label: const Text('Share Link', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                  onPressed: () => DeviceIntentBridge.shareWithFallback(
-                    context,
-                    subject: 'Sahyak — Verified Home Trade App',
-                    text: _shareMessage,
-                    fallbackNotice: 'App download link copied!',
-                  ),
+                  onPressed: () {
+                    SahyakFeel.dispatched();
+                    DeviceIntentBridge.shareWithFallback(
+                      context,
+                      subject: 'Sahyak — Verified Home Trade App',
+                      text: _shareMessage,
+                      fallbackNotice: 'App download link copied!',
+                    );
+                  },
                 ),
               ),
             ],
@@ -201,6 +218,7 @@ class ProfileScreen extends ConsumerWidget {
               icon: SahyakIcons.copyStoreLink(size: 18),
               label: const Text('Copy Play Store Link', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
               onPressed: () async {
+                SahyakFeel.dispatched();
                 await Clipboard.setData(const ClipboardData(text: _storeUrl));
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -214,14 +232,51 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
+  Widget _buildSoundToggleTile() {
+    return ValueListenableBuilder<bool>(
+      valueListenable: SahyakFeel.soundNotifier,
+      builder: (_, enabled, _) => Card(
+        margin: const EdgeInsets.only(bottom: 10),
+        child: SwitchListTile.adaptive(
+          secondary: Icon(
+            enabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+            color: enabled ? AppTheme.primaryDark : AppTheme.textMuted,
+            size: 22,
+          ),
+          title: const Text(
+            'Sound & Tactile Effects',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+          ),
+          subtitle: Text(
+            enabled ? 'Warm audio cues & haptics on' : 'Muted · vibration feedback only',
+            style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+          ),
+          activeThumbColor: AppTheme.primary,
+          activeTrackColor: AppTheme.primaryLight,
+          value: enabled,
+          onChanged: (next) async {
+            await SahyakFeel.setSound(next);
+            if (next) SahyakFeel.tapSelect();
+          },
+        ),
+      ),
+    );
+  }
+
   Widget _menuTile(Widget leadingIcon, String title, VoidCallback onTap) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: leadingIcon,
-        title: Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-        trailing: const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted, size: 20),
-        onTap: onTap,
+    return Pressable(
+      scale: 0.98,
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 10),
+        child: ListTile(
+          leading: leadingIcon,
+          title: Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+          trailing: const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted, size: 20),
+          onTap: () {
+            SahyakFeel.press();
+            onTap();
+          },
+        ),
       ),
     );
   }

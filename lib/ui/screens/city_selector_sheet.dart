@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// City & Pincode Selector Sheet.
@@ -104,28 +106,33 @@ class CitySelectorSheet extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: cities.map((c) {
               final isSelected = currentCity.contains(c['pincode']!);
-              return GestureDetector(
-                onTap: () {
-                  onCitySelected(c['name']!, c['pincode']!);
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isSelected ? AppTheme.primaryLight : AppTheme.surfaceMuted,
-                    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                    border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.border),
-                  ),
+              return Pressable(
+                scale: 0.975,
+                child: GestureDetector(
+                  onTap: () {
+                    SahyakFeel.locationLocked();
+                    onCitySelected(c['name']!, c['pincode']!);
+                    Navigator.pop(context);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: AppMotion.fastMs),
+                    curve: AppMotion.easeOut,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppTheme.primaryLight : AppTheme.surfaceMuted,
+                      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                      border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.border),
+                    ),
                   child: Row(
                     children: [
                       Container(
                         width: 34,
                         height: 34,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFFBEB),
+                          color: AppTheme.primarySoft,
                           borderRadius: BorderRadius.circular(9),
-                          border: Border.all(color: const Color(0xFFFDE68A)),
+                          border: Border.all(color: AppTheme.primaryBorder),
                         ),
                         child: Center(child: SahyakIcons.partnerCity(size: 24)),
                       ),
@@ -139,9 +146,10 @@ class CitySelectorSheet extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (isSelected) const Icon(Icons.check_circle_rounded, color: AppTheme.primaryDark, size: 18),
+                      if (isSelected) Icon(Icons.check_circle_rounded, color: AppTheme.primaryDark, size: 18),
                     ],
                   ),
+                ),
                 ),
               );
             }).toList(),

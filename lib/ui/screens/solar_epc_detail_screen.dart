@@ -98,7 +98,7 @@ class _SolarEpcDetailScreenState extends ConsumerState<SolarEpcDetailScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(4)),
-                      child: const Text('MNRE & DISCOM Approved', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
+                      child: Text('MNRE & DISCOM Approved', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
                     ),
                   ],
                 ),
@@ -221,7 +221,7 @@ class _SolarEpcDetailScreenState extends ConsumerState<SolarEpcDetailScreen> {
           CircleAvatar(
             radius: 9,
             backgroundColor: AppTheme.primaryLight,
-            child: Text(num, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.primaryDark)),
+            child: Text(num, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.primaryDark)),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -242,15 +242,15 @@ class _SolarEpcDetailScreenState extends ConsumerState<SolarEpcDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: AppTheme.primarySoft,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+        border: Border.all(color: AppTheme.primaryBorder),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.account_balance_rounded, color: AppTheme.primaryDark, size: 20),
-          SizedBox(width: 8),
-          Expanded(
+          const SizedBox(width: 8),
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

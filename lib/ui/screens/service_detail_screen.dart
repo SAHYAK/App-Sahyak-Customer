@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
 import 'package:sahyak_customer/ui/screens/slot_booking_sheet.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 import 'package:sahyak_customer/ui/widgets/included_excluded_card.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 import 'package:sahyak_customer/ui/widgets/service_scope_card.dart';
 
@@ -146,7 +148,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     fontSize: 12,
                   ),
-                  onSelected: (_) => setState(() => _selectedScope = scope),
+                  onSelected: (_) {
+                    SahyakFeel.tapSelect();
+                    setState(() => _selectedScope = scope);
+                  },
                 ),
               );
             }).toList(),
@@ -193,9 +198,15 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           _buildStepper(
             count: _unitsCount,
             onDecrement: () {
-              if (_unitsCount > 1) setState(() => _unitsCount--);
+              if (_unitsCount > 1) {
+                SahyakFeel.serviceRemoved();
+                setState(() => _unitsCount--);
+              }
             },
-            onIncrement: () => setState(() => _unitsCount++),
+            onIncrement: () {
+              SahyakFeel.serviceAdded();
+              setState(() => _unitsCount++);
+            },
           ),
         ],
       ),
@@ -214,13 +225,13 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         children: [
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.remove, size: 16, color: AppTheme.primaryDark),
+            icon: Icon(Icons.remove, size: 16, color: AppTheme.primaryDark),
             onPressed: onDecrement,
           ),
-          Text('$count', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.primaryDark)),
+          Text('$count', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.primaryDark)),
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.add, size: 16, color: AppTheme.primaryDark),
+            icon: Icon(Icons.add, size: 16, color: AppTheme.primaryDark),
             onPressed: onIncrement,
           ),
         ],
@@ -248,7 +259,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             title: const Text('Valve & Washer Seal Kit (+₹129)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
             subtitle: const Text('Brass nipple & silicone gasket pack', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
             value: _includeValveKit,
-            onChanged: (val) => setState(() => _includeValveKit = val ?? false),
+            onChanged: (val) {
+              final next = val ?? false;
+              next ? SahyakFeel.serviceAdded() : SahyakFeel.serviceRemoved();
+              setState(() => _includeValveKit = next);
+            },
           ),
           const Divider(height: 1, color: AppTheme.border),
           CheckboxListTile(
@@ -258,7 +273,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             title: const Text('Drain Trap Unblock Flush (+₹99)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
             subtitle: const Text('High-pressure de-clog', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
             value: _includePressureTest,
-            onChanged: (val) => setState(() => _includePressureTest = val ?? false),
+            onChanged: (val) {
+              final next = val ?? false;
+              next ? SahyakFeel.serviceAdded() : SahyakFeel.serviceRemoved();
+              setState(() => _includePressureTest = next);
+            },
           ),
         ],
       ),
@@ -292,23 +311,26 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 ],
               ),
               const Spacer(),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(minimumSize: const Size(150, 46)),
-                onPressed: () {
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => SlotBookingSheet(totalPrice: _totalPrice),
-                  );
-                },
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Select Slot'),
-                    SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_rounded, size: 16),
-                  ],
+              Pressable(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(minimumSize: const Size(150, 46)),
+                  onPressed: () {
+                    SahyakFeel.press();
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => SlotBookingSheet(totalPrice: _totalPrice),
+                    );
+                  },
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Select Slot'),
+                      SizedBox(width: 4),
+                      Icon(Icons.arrow_forward_rounded, size: 16),
+                    ],
+                  ),
                 ),
               ),
             ],

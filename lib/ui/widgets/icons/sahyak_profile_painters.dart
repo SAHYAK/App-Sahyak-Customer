@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
 
 /// Tile #01: Parents Bungalow — pitched-roof warm bungalow with amber heart core.
-class ParentsBungalowPainter extends CustomPainter {
-  const ParentsBungalowPainter();
+class ParentsBungalowPainter extends SahyakThemedPainter {
+  ParentsBungalowPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -57,14 +57,11 @@ class ParentsBungalowPainter extends CustomPainter {
       ..close();
     canvas.drawPath(heart, Paint()..shader = SahyakPalette.amberShader());
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #02: Office / Clinic — commercial shopfront with amber awning and window.
-class OfficeClinicPainter extends CustomPainter {
-  const OfficeClinicPainter();
+class OfficeClinicPainter extends SahyakThemedPainter {
+  OfficeClinicPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -125,14 +122,11 @@ class OfficeClinicPainter extends CustomPainter {
         ..strokeWidth = 1.3,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #03: Add New Address Pin — crisp white teardrop pin with obsidian `+` badge.
-class AddAddressPinPainter extends CustomPainter {
-  const AddAddressPinPainter();
+class AddAddressPinPainter extends SahyakThemedPainter {
+  AddAddressPinPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -165,14 +159,11 @@ class AddAddressPinPainter extends CustomPainter {
     canvas.drawLine(const Offset(9.5, -12.2), const Offset(9.5, -6.8), plus);
     canvas.drawLine(const Offset(6.8, -9.5), const Offset(12.2, -9.5), plus);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #04: Help and Safety — lifebuoy support crest (`#1E293B`, `#D97706`, `#059669`).
-class HelpSafetyPainter extends CustomPainter {
-  const HelpSafetyPainter();
+class HelpSafetyPainter extends SahyakThemedPainter {
+  HelpSafetyPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -205,14 +196,11 @@ class HelpSafetyPainter extends CustomPainter {
     canvas.drawLine(const Offset(8.5, 8.5), const Offset(4.2, 4.2), spoke);
     canvas.drawCircle(Offset.zero, 2.2, Paint()..color = SahyakPalette.emerald);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #05: Share Sahyak App — amber home hub radiating to neighbor nodes.
-class ShareAppHubPainter extends CustomPainter {
-  const ShareAppHubPainter();
+class ShareAppHubPainter extends SahyakThemedPainter {
+  ShareAppHubPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -253,14 +241,11 @@ class ShareAppHubPainter extends CustomPainter {
         ..strokeWidth = 1.8,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #06: Share Link CTA — crisp white share tray with upward launch arrow.
-class ShareLinkTrayPainter extends CustomPainter {
-  const ShareLinkTrayPainter();
+class ShareLinkTrayPainter extends SahyakThemedPainter {
+  ShareLinkTrayPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -287,14 +272,11 @@ class ShareLinkTrayPainter extends CustomPainter {
       ..lineTo(5, -6);
     canvas.drawPath(head, p);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #07: Copy Store Link — interlocking slate & amber link capsules with emerald dot.
-class CopyStoreLinkPainter extends CustomPainter {
-  const CopyStoreLinkPainter();
+class CopyStoreLinkPainter extends SahyakThemedPainter {
+  CopyStoreLinkPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -339,14 +321,11 @@ class CopyStoreLinkPainter extends CustomPainter {
     );
     canvas.drawCircle(const Offset(10, -9), 3.0, Paint()..color = SahyakPalette.emerald);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #08: Log Out — crimson architectural threshold with outward arrow.
-class LogOutThresholdPainter extends CustomPainter {
-  const LogOutThresholdPainter();
+class LogOutThresholdPainter extends SahyakThemedPainter {
+  LogOutThresholdPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -380,7 +359,4 @@ class LogOutThresholdPainter extends CustomPainter {
       ..lineTo(6, 5);
     canvas.drawPath(tip, arrow);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

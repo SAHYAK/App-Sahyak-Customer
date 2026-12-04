@@ -69,7 +69,7 @@ class _ProblemPhotoPickerCardState extends State<ProblemPhotoPickerCard> {
                 title: Text(p.label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
                 trailing: widget.selectedAsset == p.asset
                     ? const Icon(Icons.check_circle_rounded, color: AppTheme.verifiedGreen)
-                    : const Icon(Icons.add_photo_alternate_outlined, color: AppTheme.primaryDark),
+                    : Icon(Icons.add_photo_alternate_outlined, color: AppTheme.primaryDark),
                 onTap: () {
                   widget.onPhotoChanged(p.asset);
                   Navigator.pop(ctx);
@@ -97,7 +97,7 @@ class _ProblemPhotoPickerCardState extends State<ProblemPhotoPickerCard> {
         children: [
           Row(
             children: [
-              const Icon(Icons.photo_camera_outlined, size: 19, color: AppTheme.primaryDark),
+              Icon(Icons.photo_camera_outlined, size: 19, color: AppTheme.primaryDark),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text('Problem Photo & Note (Optional)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
@@ -107,7 +107,7 @@ class _ProblemPhotoPickerCardState extends State<ProblemPhotoPickerCard> {
                 onPressed: () => _openPhotoSelector(context),
                 child: Text(
                   hasPhoto ? 'Change Photo' : '+ Attach Photo',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppTheme.primaryDark),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppTheme.primaryDark),
                 ),
               ),
             ],

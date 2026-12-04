@@ -1,18 +1,132 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Supported Sahyak brand aesthetics switchable live from Profile.
+enum SahyakBrandTheme { black, blue, amber }
 
 /// Design tokens and Light Theme specification for Sahyak Customer App.
-/// Synchronized with App-Sahyak-Crew & Current-UI/FONTS (`PlusJakartaSans`, `Inter`, `JetBrainsMono`).
-/// Strictly 100% Crisp High-Contrast Light Mode.
+/// Defaults to "Obsidian Black" (`#18181B`) matching black crew uniforms while keeping
+/// "Men in Blue" (`#2563EB`) and "Classic Amber" (`#D97706`) intact for live testing.
 class AppTheme {
   static const String fontDisplay = 'PlusJakartaSans';
   static const String fontBody = 'Inter';
   static const String fontMono = 'JetBrainsMono';
   static const List<String> scriptFallback = ['NotoSansDevanagari', 'Inter', 'PlusJakartaSans'];
 
-  static const Color primary = Color(0xFFD97706); // Amber-600
-  static const Color primaryDark = Color(0xFFB45309); // Amber-700
-  static const Color primaryLight = Color(0xFFFEF3C7); // Amber-100
-  static const Color primarySoft = Color(0xFFFFFBEB); // Warm Alabaster Highlight
+  static const String _brandKey = 'sahyak_brand_theme';
+  static final ValueNotifier<SahyakBrandTheme> brandNotifier =
+      ValueNotifier<SahyakBrandTheme>(SahyakBrandTheme.black);
+
+  static SahyakBrandTheme get brand => brandNotifier.value;
+  static bool get isBlack => brandNotifier.value == SahyakBrandTheme.black;
+  static bool get isBlue => brandNotifier.value == SahyakBrandTheme.blue;
+
+  static Future<void> initBrand() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_brandKey);
+      brandNotifier.value = switch (saved) {
+        'amber' => SahyakBrandTheme.amber,
+        'blue' => SahyakBrandTheme.blue,
+        _ => SahyakBrandTheme.black,
+      };
+    } catch (_) {
+      // Keep Obsidian Black default if preferences storage is unavailable.
+    }
+  }
+
+  static Future<void> setBrand(SahyakBrandTheme next) async {
+    if (brandNotifier.value != next) {
+      brandNotifier.value = next;
+      _markTreeNeedsBuild();
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_brandKey, next.name);
+    } catch (_) {}
+  }
+
+  static void _markTreeNeedsBuild() {
+    final binding = WidgetsBinding.instance;
+    final root = binding.rootElement;
+    if (root == null) return;
+    void markAll() {
+      void visit(Element el) {
+        el.markNeedsBuild();
+        el.visitChildren(visit);
+      }
+      visit(root);
+    }
+
+    final phase = binding.schedulerPhase;
+    if (phase == SchedulerPhase.idle || phase == SchedulerPhase.postFrameCallbacks) {
+      markAll();
+    } else {
+      binding.addPostFrameCallback((_) => markAll());
+    }
+  }
+
+  static const Set<String> _heroAssetPaths = {
+    'assets/images/plumbing_service.jpg',
+    'assets/images/electrician_service.jpg',
+    'assets/images/carpenter_service.jpg',
+    'assets/images/masonry_work.jpg',
+    'assets/images/pro_ramesh_sharma.jpg',
+  };
+
+  /// Resolves crew & catalog photography for the active brand uniform palette.
+  static String resolveAsset(String assetPath) {
+    final folder = switch (brand) {
+      SahyakBrandTheme.black => 'black',
+      SahyakBrandTheme.blue => 'blue',
+      SahyakBrandTheme.amber => '',
+    };
+    if (folder.isEmpty) return assetPath;
+    if (_heroAssetPaths.contains(assetPath)) {
+      return assetPath.replaceFirst('assets/images/', 'assets/images/$folder/');
+    }
+    if (assetPath.startsWith('assets/images/services/')) {
+      return assetPath.replaceFirst('assets/images/services/', 'assets/images/services_$folder/');
+    }
+    return assetPath;
+  }
+
+  static Color get primary => switch (brand) {
+        SahyakBrandTheme.black => const Color(0xFF18181B),
+        SahyakBrandTheme.blue => const Color(0xFF2563EB),
+        SahyakBrandTheme.amber => const Color(0xFFD97706),
+      };
+  static Color get primaryDark => switch (brand) {
+        SahyakBrandTheme.black => const Color(0xFF09090B),
+        SahyakBrandTheme.blue => const Color(0xFF1E40AF),
+        SahyakBrandTheme.amber => const Color(0xFFB45309),
+      };
+  static Color get primaryBright => switch (brand) {
+        SahyakBrandTheme.black => const Color(0xFF52525B),
+        SahyakBrandTheme.blue => const Color(0xFF3B82F6),
+        SahyakBrandTheme.amber => const Color(0xFFF59E0B),
+      };
+  static Color get primaryDeep => switch (brand) {
+        SahyakBrandTheme.black => const Color(0xFF09090B),
+        SahyakBrandTheme.blue => const Color(0xFF1E3A8A),
+        SahyakBrandTheme.amber => const Color(0xFF92400E),
+      };
+  static Color get primaryLight => switch (brand) {
+        SahyakBrandTheme.black => const Color(0xFFE4E4E7),
+        SahyakBrandTheme.blue => const Color(0xFFDBEAFE),
+        SahyakBrandTheme.amber => const Color(0xFFFEF3C7),
+      };
+  static Color get primarySoft => switch (brand) {
+        SahyakBrandTheme.black => const Color(0xFFF4F4F5),
+        SahyakBrandTheme.blue => const Color(0xFFEFF6FF),
+        SahyakBrandTheme.amber => const Color(0xFFFFFBEB),
+      };
+  static Color get primaryBorder => switch (brand) {
+        SahyakBrandTheme.black => const Color(0xFFD4D4D8),
+        SahyakBrandTheme.blue => const Color(0xFFBFDBFE),
+        SahyakBrandTheme.amber => const Color(0xFFFDE68A),
+      };
 
   static const Color background = Color(0xFFF8FAFC); // Slate-50 Canvas
   static const Color surface = Color(0xFFFFFFFF); // Pure White Surface
@@ -131,7 +245,7 @@ class AppTheme {
       textTheme: textTheme,
       scaffoldBackgroundColor: background,
       primaryColor: primary,
-      colorScheme: const ColorScheme.light(
+      colorScheme: ColorScheme.light(
         primary: primary,
         secondary: verifiedGreen,
         surface: surface,
@@ -175,7 +289,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryDark,
           minimumSize: const Size.fromHeight(52),
-          side: const BorderSide(color: primary, width: 1.5),
+          side: BorderSide(color: primary, width: 1.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(buttonRadius),
           ),

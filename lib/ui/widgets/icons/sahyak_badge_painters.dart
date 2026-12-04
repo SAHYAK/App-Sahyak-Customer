@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
 
 /// Tile #09: Emerald-filled sovereign safety shield with white checkmark (`SH safe`).
-class ShSafeSealPainter extends CustomPainter {
-  const ShSafeSealPainter();
+class ShSafeSealPainter extends SahyakThemedPainter {
+  ShSafeSealPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -53,14 +53,11 @@ class ShSafeSealPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #10: Amber pricing ledger with docked golden Rupee (`₹`) badge (`View Rate Card`).
-class RateCardPainter extends CustomPainter {
-  const RateCardPainter();
+class RateCardPainter extends SahyakThemedPainter {
+  RateCardPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -114,14 +111,11 @@ class RateCardPainter extends CustomPainter {
     )..layout();
     tp.paint(canvas, Offset(badgeCenter.dx - tp.width / 2, badgeCenter.dy - tp.height / 2));
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #11: Open amber circular arc + arrow framing bold `30d` warranty badge.
-class Warranty30dPainter extends CustomPainter {
-  const Warranty30dPainter();
+class Warranty30dPainter extends SahyakThemedPainter {
+  Warranty30dPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -163,14 +157,11 @@ class Warranty30dPainter extends CustomPainter {
     )..layout();
     tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #12: Twin architectural skyline towers + live emerald city hub beacon.
-class PartnerHubCityPainter extends CustomPainter {
-  const PartnerHubCityPainter();
+class PartnerHubCityPainter extends SahyakThemedPainter {
+  PartnerHubCityPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -220,14 +211,11 @@ class PartnerHubCityPainter extends CustomPainter {
         ..strokeWidth = 1.3,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #14: Architectural floorplan (`Job Scope`).
-class JobScopePlanPainter extends CustomPainter {
-  const JobScopePlanPainter();
+class JobScopePlanPainter extends SahyakThemedPainter {
+  JobScopePlanPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -255,7 +243,4 @@ class JobScopePlanPainter extends CustomPainter {
     );
     canvas.drawCircle(const Offset(-5.5, 0), 2.3, Paint()..color = SahyakPalette.amber);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

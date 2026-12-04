@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
 
 /// Shared Reschedule & Cancel Booking controls with free modification cutoff notice.
 class BookingManageActions extends ConsumerWidget {
@@ -116,7 +117,10 @@ class BookingManageActions extends ConsumerWidget {
                       (d) => ChoiceChip(
                         label: Text(d, style: const TextStyle(fontSize: 12)),
                         selected: chosenDate == d,
-                        onSelected: (_) => setModalState(() => chosenDate = d),
+                        onSelected: (_) {
+                          SahyakFeel.tapSelect();
+                          setModalState(() => chosenDate = d);
+                        },
                       ),
                     )
                     .toList(),
@@ -130,7 +134,10 @@ class BookingManageActions extends ConsumerWidget {
                       (w) => ChoiceChip(
                         label: Text(w, style: const TextStyle(fontSize: 11.5)),
                         selected: chosenWin == w,
-                        onSelected: (_) => setModalState(() => chosenWin = w),
+                        onSelected: (_) {
+                          SahyakFeel.tapSelect();
+                          setModalState(() => chosenWin = w);
+                        },
                       ),
                     )
                     .toList(),
@@ -138,6 +145,7 @@ class BookingManageActions extends ConsumerWidget {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
+                  SahyakFeel.serviceAdded();
                   ref.read(customerSessionProvider.notifier).rescheduleBooking(booking.bookingId, chosenDate, chosenWin);
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -154,6 +162,7 @@ class BookingManageActions extends ConsumerWidget {
   }
 
   void _confirmCancel(BuildContext context, WidgetRef ref) {
+    SahyakFeel.warn();
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -168,6 +177,7 @@ class BookingManageActions extends ConsumerWidget {
           TextButton(
             style: TextButton.styleFrom(foregroundColor: AppTheme.errorRed),
             onPressed: () {
+              SahyakFeel.serviceRemoved();
               ref.read(customerSessionProvider.notifier).cancelBooking(booking.bookingId);
               Navigator.pop(ctx);
               onCancelledNavigateBack?.call();

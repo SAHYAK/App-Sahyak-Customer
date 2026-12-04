@@ -4,8 +4,10 @@ import 'package:sahyak_customer/domain/catalog_data_services.dart';
 import 'package:sahyak_customer/domain/catalog_search.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
 import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Instant Search Screen with Trending searches chips & token/intent-matched
@@ -89,7 +91,10 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
             if (_query.isNotEmpty)
               IconButton(
                 icon: const Icon(Icons.close_rounded, size: 20, color: AppTheme.textMuted),
-                onPressed: () => _applyQuery(''),
+                onPressed: () {
+                  SahyakFeel.serviceRemoved();
+                  _applyQuery('');
+                },
               ),
           ],
         ),
@@ -112,25 +117,31 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
             spacing: 10,
             runSpacing: 10,
             children: kTrendingSearchTags.map((tag) {
-              return GestureDetector(
-                onTap: () => _applyQuery(tag),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppTheme.textMuted.withAlpha(110)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _trendingTagIcon(tag),
-                      const SizedBox(width: 8),
-                      Text(
-                        tag,
-                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: AppTheme.textPrimary),
-                      ),
-                    ],
+              return Pressable(
+                scale: 0.95,
+                child: GestureDetector(
+                  onTap: () {
+                    SahyakFeel.tapSelect();
+                    _applyQuery(tag);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppTheme.textMuted.withAlpha(110)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _trendingTagIcon(tag),
+                        const SizedBox(width: 8),
+                        Text(
+                          tag,
+                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: AppTheme.textPrimary),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -207,44 +218,49 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
           return _buildInspectionFallbackCard(context);
         }
         final hit = items[idx - 1];
-        return GestureDetector(
-          onTap: () => _openHit(context, hit),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppTheme.border),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withAlpha(6), blurRadius: 6, offset: const Offset(0, 2)),
-              ],
-            ),
-            child: Row(
-              children: [
-                AppImage(assetPath: hit.imageAsset, width: 82, height: 82, borderRadius: 10),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryLight.withAlpha(115),
-                          borderRadius: BorderRadius.circular(6),
+        return Pressable(
+          scale: 0.98,
+          child: GestureDetector(
+            onTap: () {
+              SahyakFeel.press();
+              _openHit(context, hit);
+            },
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppTheme.border),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withAlpha(6), blurRadius: 6, offset: const Offset(0, 2)),
+                ],
+              ),
+              child: Row(
+                children: [
+                  AppImage(assetPath: hit.imageAsset, width: 82, height: 82, borderRadius: 10),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryLight.withAlpha(115),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            hit.category.title,
+                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
+                          ),
                         ),
-                        child: Text(
-                          hit.category.title,
-                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
+                        const SizedBox(height: 4),
+                        Text(
+                          hit.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        hit.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
-                      ),
                       const SizedBox(height: 3),
                       Text(
                         hit.subtitle,
@@ -255,12 +271,13 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                       const SizedBox(height: 6),
                       Text(
                         hit.price == 0 ? '₹0 Free Survey' : '₹${hit.price}',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.primaryDark),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.primaryDark),
                       ),
                     ],
                   ),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         );

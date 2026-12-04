@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Help & Safety Accordion Center cloned from Chayan-Karo `store_screen_06.png` & `store_screen_07.png`.
@@ -82,6 +84,7 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
                   ),
                   onExpansionChanged: (open) {
+                    SahyakFeel.tapSelect();
                     setState(() => _expandedIndex = open ? idx : -1);
                   },
                   children: [
@@ -155,24 +158,30 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
     required Color pillColor,
     required Widget icon,
   }) {
-    return Material(
-      color: pillColor,
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
+    return Pressable(
+      scale: 0.96,
+      child: Material(
+        color: pillColor,
         borderRadius: BorderRadius.circular(24),
-        onTap: () => DeviceIntentBridge.dialPhoneWithFeedback(context, num, label),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              icon,
-              const SizedBox(width: 8),
-              Text(
-                num,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
-              ),
-            ],
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () {
+            SahyakFeel.press();
+            DeviceIntentBridge.dialPhoneWithFeedback(context, num, label);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                icon,
+                const SizedBox(width: 8),
+                Text(
+                  num,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                ),
+              ],
+            ),
           ),
         ),
       ),

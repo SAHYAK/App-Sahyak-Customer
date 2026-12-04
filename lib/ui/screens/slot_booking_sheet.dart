@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
+import 'package:sahyak_customer/ui/widgets/booking_confirmed_overlay.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/problem_photo_picker_card.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
@@ -109,22 +113,30 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final isSelected = _selectedDateIndex == index;
-          return GestureDetector(
-            onTap: () => setState(() => _selectedDateIndex = index),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: isSelected ? AppTheme.primaryLight : AppTheme.surfaceMuted,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.border),
-              ),
-              child: Center(
-                child: Text(
-                  _dates[index],
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected ? AppTheme.primaryDark : AppTheme.textSecondary,
+          return Pressable(
+            scale: 0.96,
+            child: GestureDetector(
+              onTap: () {
+                SahyakFeel.tapSelect();
+                setState(() => _selectedDateIndex = index);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: AppMotion.fastMs),
+                curve: AppMotion.easeOut,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppTheme.primaryLight : AppTheme.surfaceMuted,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.border),
+                ),
+                child: Center(
+                  child: Text(
+                    _dates[index],
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                      color: isSelected ? AppTheme.primaryDark : AppTheme.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -166,7 +178,10 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 fontSize: 12,
               ),
-              onSelected: (_) => setState(() => _selectedSlot = slot),
+              onSelected: (_) {
+                SahyakFeel.tapSelect();
+                setState(() => _selectedSlot = slot);
+              },
             );
           }).toList(),
         ),
@@ -206,7 +221,7 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
                 ],
               ),
             ),
-            const Text('Change', style: TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.bold, fontSize: 12)),
+            Text('Change', style: TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.bold, fontSize: 12)),
           ],
         ),
       ),
@@ -243,36 +258,44 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
     required String subtitle,
   }) {
     final isSelected = _paymentMethod == id;
-    return GestureDetector(
-      onTap: () => setState(() => _paymentMethod = id),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryLight : AppTheme.surface,
-          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-          border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.border, width: isSelected ? 1.5 : 1),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-              color: isSelected ? AppTheme.primaryDark : AppTheme.textMuted,
-              size: 20,
-            ),
-            const SizedBox(width: 10),
-            leadingIcon,
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isSelected ? AppTheme.primaryDark : AppTheme.textPrimary)),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-                ],
+    return Pressable(
+      scale: 0.98,
+      child: GestureDetector(
+        onTap: () {
+          SahyakFeel.tapSelect();
+          setState(() => _paymentMethod = id);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: AppMotion.fastMs),
+          curve: AppMotion.easeOut,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isSelected ? AppTheme.primaryLight : AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.border, width: isSelected ? 1.5 : 1),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                color: isSelected ? AppTheme.primaryDark : AppTheme.textMuted,
+                size: 20,
               ),
-            ),
-          ],
+              const SizedBox(width: 10),
+              leadingIcon,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: isSelected ? AppTheme.primaryDark : AppTheme.textPrimary)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -287,32 +310,40 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
       ),
       child: SafeArea(
         top: false,
-        child: ElevatedButton(
-          onPressed: () {
-            final paymentLabel = _paymentMethod == 'online'
-                ? 'Pay Online via UPI'
-                : 'Pay after service (HQ UPI QR)';
-            ActiveBookingSpec? created;
-            if (widget.serviceSummary != null) {
-              created = ref.read(customerSessionProvider.notifier).placeTradeBooking(
-                    summary: widget.serviceSummary!,
-                    estimatedInr: widget.totalPrice,
-                    proLabel: widget.proName,
-                    scheduledDate: _dates[_selectedDateIndex],
-                    preferredTime: _selectedSlot,
-                    paymentMethod: paymentLabel,
-                    itemCount: widget.itemCount,
-                    problemPhotoAsset: _problemPhotoAsset,
-                    problemNote: _problemNote.trim(),
-                  );
-            }
-            Navigator.pop(context); // Close bottom sheet
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => OrderTrackingScreen(booking: created)),
-            );
-          },
-          child: Text('Confirm Booking · ₹${widget.totalPrice}'),
+        child: Pressable(
+          child: ElevatedButton(
+            onPressed: () async {
+              final paymentLabel = _paymentMethod == 'online'
+                  ? 'Pay Online via UPI'
+                  : 'Pay after service (HQ UPI QR)';
+              ActiveBookingSpec? created;
+              if (widget.serviceSummary != null) {
+                created = ref.read(customerSessionProvider.notifier).placeTradeBooking(
+                      summary: widget.serviceSummary!,
+                      estimatedInr: widget.totalPrice,
+                      proLabel: widget.proName,
+                      scheduledDate: _dates[_selectedDateIndex],
+                      preferredTime: _selectedSlot,
+                      paymentMethod: paymentLabel,
+                      itemCount: widget.itemCount,
+                      problemPhotoAsset: _problemPhotoAsset,
+                      problemNote: _problemNote.trim(),
+                    );
+              }
+              await showBookingConfirmedMoment(
+                context,
+                title: 'Booking Confirmed!',
+                subtitle: '${_dates[_selectedDateIndex]} · $_selectedSlot',
+              );
+              if (!context.mounted) return;
+              Navigator.pop(context); // Close bottom sheet
+              Navigator.push(
+                context,
+                sahyakRoute(OrderTrackingScreen(booking: created)),
+              );
+            },
+            child: Text('Confirm Booking · ₹${widget.totalPrice}'),
+          ),
         ),
       ),
     );

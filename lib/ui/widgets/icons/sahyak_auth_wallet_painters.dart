@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
 
 /// Tile #13: Sahyak Brand Mark — white architectural shield enclosing precision wrench-pillar core.
-class BrandMarkPainter extends CustomPainter {
-  const BrandMarkPainter();
+class BrandMarkPainter extends SahyakThemedPainter {
+  BrandMarkPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -35,14 +35,11 @@ class BrandMarkPainter extends CustomPainter {
     );
     canvas.drawCircle(const Offset(0, -4.5), 1.6, Paint()..color = SahyakPalette.amber);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #14: Sign In Hero Crest — amber homeowner ring with docked slate keyhole medallion.
-class SignInHeroCrestPainter extends CustomPainter {
-  const SignInHeroCrestPainter();
+class SignInHeroCrestPainter extends SahyakThemedPainter {
+  SignInHeroCrestPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -90,14 +87,11 @@ class SignInHeroCrestPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #15: Private SMS OTP — smartphone enclosing emerald security padlock.
-class PrivateSmsOtpPainter extends CustomPainter {
-  const PrivateSmsOtpPainter();
+class PrivateSmsOtpPainter extends SahyakThemedPainter {
+  PrivateSmsOtpPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -139,14 +133,11 @@ class PrivateSmsOtpPainter extends CustomPainter {
       Paint()..color = SahyakPalette.emerald,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #16: Payment Wallet — multi-mode slate wallet with amber clasp (`HelpTopicsScreen`).
-class PaymentWalletPainter extends CustomPainter {
-  const PaymentWalletPainter();
+class PaymentWalletPainter extends SahyakThemedPainter {
+  PaymentWalletPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -193,7 +184,4 @@ class PaymentWalletPainter extends CustomPainter {
     );
     canvas.drawCircle(const Offset(7.5, 1), 1.2, Paint()..color = Colors.white);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

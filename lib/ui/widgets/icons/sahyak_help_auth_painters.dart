@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
 
 /// Tile #09: Account Topic — homeowner ID card badge (`HelpTopicsScreen`).
-class AccountTopicPainter extends CustomPainter {
-  const AccountTopicPainter();
+class AccountTopicPainter extends SahyakThemedPainter {
+  AccountTopicPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -42,14 +42,11 @@ class AccountTopicPainter extends CustomPainter {
     canvas.drawLine(const Offset(2, -3), const Offset(9, -3), line);
     canvas.drawLine(const Offset(2, 2.5), const Offset(7.5, 2.5), line);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #10: Getting Started — open Sahyak guidebook with amber bookmark ribbon.
-class GettingStartedPainter extends CustomPainter {
-  const GettingStartedPainter();
+class GettingStartedPainter extends SahyakThemedPainter {
+  GettingStartedPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -88,15 +85,12 @@ class GettingStartedPainter extends CustomPainter {
       ..close();
     canvas.drawPath(ribbon, Paint()..shader = SahyakPalette.amberShader());
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #11: Safety Helpline — white shield-phone + pulse arc inside emerald helpline pill.
-class SafetyHelplinePainter extends CustomPainter {
+class SafetyHelplinePainter extends SahyakThemedPainter {
   final bool inverted;
-  const SafetyHelplinePainter({this.inverted = true});
+  SafetyHelplinePainter({this.inverted = true});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -146,13 +140,14 @@ class SafetyHelplinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant SafetyHelplinePainter old) => old.inverted != inverted;
+  bool shouldRepaint(covariant SafetyHelplinePainter old) =>
+      old.brand != brand || old.inverted != inverted;
 }
 
-/// Tile #12: Dispatch Desk — operations headset with emerald earcups and amber mic dot.
-class DispatchDeskPainter extends CustomPainter {
+/// Tile #12: Dispatch Desk — operations headset with emerald earcups and branded mic dot.
+class DispatchDeskPainter extends SahyakThemedPainter {
   final bool onDark;
-  const DispatchDeskPainter({this.onDark = true});
+  DispatchDeskPainter({this.onDark = true});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -202,5 +197,6 @@ class DispatchDeskPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant DispatchDeskPainter old) => old.onDark != onDark;
+  bool shouldRepaint(covariant DispatchDeskPainter old) =>
+      old.brand != brand || old.onDark != onDark;
 }

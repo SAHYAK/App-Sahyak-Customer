@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Manage Saved Addresses Sub-Screen backed by CustomerSessionNotifier + SQLite.
@@ -60,74 +62,80 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
   }
 
   Widget _buildAddressCard(SavedAddressSpec item, int index, bool isSelected) {
-    return GestureDetector(
-      onTap: () {
-        setState(() => _selectedAddressIndex = index);
-        _tryContainer(context)?.read(customerSessionProvider.notifier).selectSavedAddress(item);
-        if (widget.selectMode) {
-          Navigator.pop(context, item.fullLine);
-        }
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-          border: Border.all(
-            color: isSelected ? AppTheme.primary : AppTheme.border,
-            width: isSelected ? 1.5 : 1.0,
-          ),
-          boxShadow: [
-            if (isSelected)
-              BoxShadow(
-                color: AppTheme.primary.withAlpha(20),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _addressTypeBadge(item.tag),
-                const SizedBox(width: 8),
-                Text(
-                  item.tag,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary),
-                ),
-                const SizedBox(width: 8),
-                if (item.isDefault)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryLight,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Text(
-                      'DEFAULT',
-                      style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.primaryDark),
-                    ),
-                  ),
-                const Spacer(),
-                Icon(
-                  isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-                  color: isSelected ? AppTheme.primary : AppTheme.textMuted,
-                  size: 18,
-                ),
-              ],
+    return Pressable(
+      scale: 0.985,
+      child: GestureDetector(
+        onTap: () {
+          SahyakFeel.locationLocked();
+          setState(() => _selectedAddressIndex = index);
+          _tryContainer(context)?.read(customerSessionProvider.notifier).selectSavedAddress(item);
+          if (widget.selectMode) {
+            Navigator.pop(context, item.fullLine);
+          }
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: AppMotion.fastMs),
+          curve: AppMotion.easeOut,
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            border: Border.all(
+              color: isSelected ? AppTheme.primary : AppTheme.border,
+              width: isSelected ? 1.5 : 1.0,
             ),
-            const SizedBox(height: 8),
-            Text(item.street, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
-            const SizedBox(height: 2),
-            Text(item.area, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-            const SizedBox(height: 2),
-            Text(item.cityPincode, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textMuted)),
-            const SizedBox(height: 6),
-            Text('Contact: ${item.phone}', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-          ],
+            boxShadow: [
+              if (isSelected)
+                BoxShadow(
+                  color: AppTheme.primary.withAlpha(20),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  _addressTypeBadge(item.tag),
+                  const SizedBox(width: 8),
+                  Text(
+                    item.tag,
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary),
+                  ),
+                  const SizedBox(width: 8),
+                  if (item.isDefault)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryLight,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        'DEFAULT',
+                        style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.primaryDark),
+                      ),
+                    ),
+                  const Spacer(),
+                  Icon(
+                    isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                    color: isSelected ? AppTheme.primary : AppTheme.textMuted,
+                    size: 18,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(item.street, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+              const SizedBox(height: 2),
+              Text(item.area, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+              const SizedBox(height: 2),
+              Text(item.cityPincode, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppTheme.textMuted)),
+              const SizedBox(height: 6),
+              Text('Contact: ${item.phone}', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+            ],
+          ),
         ),
       ),
     );
@@ -141,16 +149,21 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
         border: Border(top: BorderSide(color: AppTheme.border, width: 1)),
       ),
       child: SafeArea(
-        child: FilledButton.icon(
-          style: FilledButton.styleFrom(
-            backgroundColor: AppTheme.primary,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(48),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
+        child: Pressable(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppTheme.primary,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
+            ),
+            icon: SahyakIcons.addAddressPin(size: 20),
+            label: const Text('Add New Address', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+            onPressed: () {
+              SahyakFeel.press();
+              _showAddAddressSheet();
+            },
           ),
-          icon: SahyakIcons.addAddressPin(size: 20),
-          label: const Text('Add New Address', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-          onPressed: _showAddAddressSheet,
         ),
       ),
     );
@@ -168,10 +181,10 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
       width: 34,
       height: 34,
       decoration: BoxDecoration(
-        color: isResidential ? const Color(0xFFFFFBEB) : const Color(0xFFF8FAFC),
+        color: isResidential ? AppTheme.primarySoft : const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isResidential ? const Color(0xFFFDE68A) : const Color(0xFFCBD5E1),
+          color: isResidential ? AppTheme.primaryBorder : const Color(0xFFCBD5E1),
         ),
       ),
       child: Center(child: icon),
@@ -253,6 +266,7 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
                       ];
                     });
                   }
+                  SahyakFeel.serviceAdded();
                   setState(() {});
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -292,7 +306,7 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
             fillColor: AppTheme.background,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.border)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppTheme.primary, width: 1.5)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: AppTheme.primary, width: 1.5)),
           ),
         ),
       ],

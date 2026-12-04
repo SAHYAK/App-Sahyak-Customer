@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 
 /// Facility AMC & Commercial HVAC Screen for Societies & Enterprises.
 /// Follows UI Anti-Chaos Protocol: clean data cards, zero fluff, 1 primary action.
@@ -44,21 +46,24 @@ class FacilityAmcScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             _buildSafetyComplianceStrip(),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                ref.read(customerSessionProvider.notifier).placeTradeBooking(
-                      summary: 'Facility & Society Commercial AMC Inspection',
-                      estimatedInr: 0,
-                      proLabel: 'Commercial CMMS Lead',
-                    );
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('AMC inspection saved to Bookings. Commercial Engineer will visit tomorrow.'),
-                    backgroundColor: AppTheme.verifiedGreenDark,
-                  ),
-                );
-              },
-              child: const Text('Book Site Inspection'),
+            Pressable(
+              child: ElevatedButton(
+                onPressed: () {
+                  SahyakFeel.bookingSaved();
+                  ref.read(customerSessionProvider.notifier).placeTradeBooking(
+                        summary: 'Facility & Society Commercial AMC Inspection',
+                        estimatedInr: 0,
+                        proLabel: 'Commercial CMMS Lead',
+                      );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('AMC inspection saved to Bookings. Commercial Engineer will visit tomorrow.'),
+                      backgroundColor: AppTheme.verifiedGreenDark,
+                    ),
+                  );
+                },
+                child: const Text('Book Site Inspection'),
+              ),
             ),
             const SizedBox(height: 24),
           ],
@@ -100,7 +105,7 @@ class FacilityAmcScreen extends ConsumerWidget {
                       decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
                       child: const Text('2-Hour Emergency SLA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.verifiedGreenDark)),
                     ),
-                    const Text('ISO 9001 Compliant', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryDark)),
+                    Text('ISO 9001 Compliant', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryDark)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -137,11 +142,11 @@ class FacilityAmcScreen extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(4)),
-                  child: Text(badge, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.primaryDark)),
+                  child: Text(badge, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.primaryDark)),
                 ),
               ),
               const SizedBox(width: 8),
-              Text(price, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.primaryDark)),
+              Text(price, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppTheme.primaryDark)),
             ],
           ),
           const SizedBox(height: 8),

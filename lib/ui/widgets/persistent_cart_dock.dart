@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 
 /// Persistent Bottom Cart Dock cloned from Chayan-Karo (`3 items | ₹1337` + `View Cart`).
 class PersistentCartDock extends ConsumerWidget {
@@ -49,24 +52,24 @@ class PersistentCartDock extends ConsumerWidget {
             const Spacer(),
             SizedBox(
               height: 44,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+              child: Pressable(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                   ),
-                ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CartSummaryScreen()),
-                  );
-                },
-                child: const Text(
-                  'View Cart',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                  onPressed: () {
+                    SahyakFeel.press();
+                    Navigator.push(context, sahyakRoute(const CartSummaryScreen()));
+                  },
+                  child: const Text(
+                    'View Cart',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                  ),
                 ),
               ),
             ),

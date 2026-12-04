@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
 
 /// Tile #09: Specialist En Route — service scooter with amber rear toolkit & motion trails.
-class SpecialistEnRoutePainter extends CustomPainter {
-  const SpecialistEnRoutePainter();
+class SpecialistEnRoutePainter extends SahyakThemedPainter {
+  SpecialistEnRoutePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -81,14 +81,11 @@ class SpecialistEnRoutePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #10: Start OTP Gate — 4-dot keypad lock under security shackle.
-class StartOtpGatePainter extends CustomPainter {
-  const StartOtpGatePainter();
+class StartOtpGatePainter extends SahyakThemedPainter {
+  StartOtpGatePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -125,14 +122,11 @@ class StartOtpGatePainter extends CustomPainter {
     }
     canvas.drawCircle(const Offset(7.5, 4), 1.8, Paint()..color = SahyakPalette.emerald);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #11: Police Verified — emerald hexagonal crest with white star.
-class PoliceVerifiedPainter extends CustomPainter {
-  const PoliceVerifiedPainter();
+class PoliceVerifiedPainter extends SahyakThemedPainter {
+  PoliceVerifiedPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -178,14 +172,11 @@ class PoliceVerifiedPainter extends CustomPainter {
       ..close();
     canvas.drawPath(star, Paint()..color = Colors.white);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #12: Live Status Sync — opposing slate and emerald telemetry arcs around amber core.
-class LiveStatusSyncPainter extends CustomPainter {
-  const LiveStatusSyncPainter();
+class LiveStatusSyncPainter extends SahyakThemedPainter {
+  LiveStatusSyncPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -243,7 +234,4 @@ class LiveStatusSyncPainter extends CustomPainter {
 
     canvas.drawCircle(Offset.zero, 2.8, Paint()..color = SahyakPalette.amber);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

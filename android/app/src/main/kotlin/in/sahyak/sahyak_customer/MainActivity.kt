@@ -6,10 +6,11 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-/** Handles native Android intents (dialer, maps, browser/WhatsApp, OS sharesheet). */
+/** Handles native Android intents and vibration-motor haptics. */
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        SahyakHaptics.register(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "in.sahyak/device_bridge")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

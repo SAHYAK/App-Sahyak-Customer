@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/booking_confirmed_overlay.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/problem_photo_picker_card.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
@@ -29,27 +33,16 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
   String _problemNote = '';
 
   final List<String> _arrivalWindows = const [
-    '08:00 AM - 10:00 AM',
-    '10:00 AM - 12:00 PM',
-    '12:00 PM - 02:00 PM',
-    '02:00 PM - 04:00 PM',
-    '04:00 PM - 06:00 PM',
-    '06:00 PM - 08:00 PM',
+    '08:00 AM - 10:00 AM', '10:00 AM - 12:00 PM', '12:00 PM - 02:00 PM',
+    '02:00 PM - 04:00 PM', '04:00 PM - 06:00 PM', '06:00 PM - 08:00 PM',
   ];
 
-  static String _tradeTitle(String categoryId) {
-    switch (categoryId) {
-      case 'electrician':
-        return 'Electrician';
-      case 'carpenter':
-        return 'Carpenter';
-      case 'masonry':
-        return 'Masonry';
-      case 'plumbing':
-      default:
-        return 'Plumbing';
-    }
-  }
+  static String _tradeTitle(String categoryId) => switch (categoryId) {
+        'electrician' => 'Electrician',
+        'carpenter' => 'Carpenter',
+        'masonry' => 'Masonry',
+        _ => 'Plumbing',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -90,10 +83,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
     );
   }
 
-  Widget _buildLogisticsCard(
-    BuildContext context,
-    CustomerSessionState session,
-  ) {
+  Widget _buildLogisticsCard(BuildContext context, CustomerSessionState session) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -143,11 +133,17 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
                         : 'Verified ${trades.isEmpty ? 'trade' : tradeList.toLowerCase()} specialist auto-assigned for your task';
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(headline, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: AppTheme.textPrimary)),
-                        const SizedBox(height: 2),
-                        Text(subtitle, style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary)),
-                      ],
+                    children: [
+                      Text(
+                        headline,
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: AppTheme.textPrimary),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
+                      ),
+                    ],
                     );
                   },
                 ),
@@ -254,7 +250,10 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
   Widget _paymentOption(String value, String label, String hint) {
     final isSelected = _paymentMode == value;
     return GestureDetector(
-      onTap: () => setState(() => _paymentMode = value),
+      onTap: () {
+        SahyakFeel.tapSelect();
+        setState(() => _paymentMode = value);
+      },
       child: Row(
         children: [
           Icon(
@@ -307,17 +306,9 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          item.service.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                        ),
+                        Text(item.service.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 2),
-                        Text(
-                          '${_tradeTitle(item.service.categoryId)} · ${item.quantity} × ₹${item.service.price} (${item.service.durationLabel})',
-                          style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                        ),
+                        Text('${_tradeTitle(item.service.categoryId)} · ${item.quantity} × ₹${item.service.price} (${item.service.durationLabel})', style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary)),
                       ],
                     ),
                   ),
@@ -332,7 +323,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('Total Payable (All Services)', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-              Text('₹${session.cartTotalAmount}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: AppTheme.primaryDark)),
+              Text('₹${session.cartTotalAmount}', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: AppTheme.primaryDark)),
             ],
           ),
         ],
@@ -349,22 +340,26 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
       ),
       child: SafeArea(
         top: false,
-        child: ElevatedButton(
-          onPressed: () {
-            ref.read(customerSessionProvider.notifier).placeBooking(
-                  scheduledDate: widget.scheduledDateLabel,
-                  preferredTime: _preferredTime,
-                  paymentMethod: _paymentMode == 'after' ? 'Pay after service (HQ UPI QR)' : 'Pay Online',
-                  problemPhotoAsset: _problemPhotoAsset,
-                  problemNote: _problemNote.trim(),
-                );
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => const OrderTrackingScreen()),
-              (route) => route.isFirst,
-            );
-          },
-          child: const Text('Confirm Booking'),
+        child: Pressable(
+          child: ElevatedButton(
+            onPressed: () async {
+              ref.read(customerSessionProvider.notifier).placeBooking(
+                    scheduledDate: widget.scheduledDateLabel,
+                    preferredTime: _preferredTime,
+                    paymentMethod: _paymentMode == 'after' ? 'Pay after service (HQ UPI QR)' : 'Pay Online',
+                    problemPhotoAsset: _problemPhotoAsset,
+                    problemNote: _problemNote.trim(),
+                  );
+              await showBookingConfirmedMoment(
+                context,
+                title: 'Booking Confirmed!',
+                subtitle: '${widget.scheduledDateLabel} · $_preferredTime',
+              );
+              if (!context.mounted) return;
+              Navigator.pushAndRemoveUntil(context, sahyakRoute(const OrderTrackingScreen()), (r) => r.isFirst);
+            },
+            child: const Text('Confirm Booking'),
+          ),
         ),
       ),
     );
@@ -383,8 +378,9 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
           ..._arrivalWindows.map(
             (slot) => ListTile(
               title: Text(slot),
-              trailing: _preferredTime == slot ? const Icon(Icons.check, color: AppTheme.primary) : null,
+              trailing: _preferredTime == slot ? Icon(Icons.check, color: AppTheme.primary) : null,
               onTap: () {
+                SahyakFeel.tapSelect();
                 setState(() => _preferredTime = slot);
                 Navigator.pop(ctx);
               },

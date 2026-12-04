@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
 
 /// Tile #13: WhatsApp Chat — emerald speech bubble with double verification checks.
-class WhatsAppChatPainter extends CustomPainter {
-  const WhatsAppChatPainter();
+class WhatsAppChatPainter extends SahyakThemedPainter {
+  WhatsAppChatPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -56,14 +56,11 @@ class WhatsAppChatPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #14: GST Tax Invoice — serrated tax receipt with amber header & emerald seal.
-class GstTaxInvoicePainter extends CustomPainter {
-  const GstTaxInvoicePainter();
+class GstTaxInvoicePainter extends SahyakThemedPainter {
+  GstTaxInvoicePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -106,14 +103,11 @@ class GstTaxInvoicePainter extends CustomPainter {
     canvas.drawLine(const Offset(-5, 3.5), const Offset(5, 3.5), linePaint);
     canvas.drawCircle(const Offset(5, -1), 2.0, Paint()..color = SahyakPalette.emerald);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #15: Rate Service — faceted golden-amber star.
-class RateServicePainter extends CustomPainter {
-  const RateServicePainter();
+class RateServicePainter extends SahyakThemedPainter {
+  RateServicePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -142,14 +136,11 @@ class RateServicePainter extends CustomPainter {
     );
     canvas.drawCircle(Offset.zero, 2.2, Paint()..color = SahyakPalette.creamLight);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #16: Free Rework Shield — emerald shield enclosing white circular rework arrow.
-class FreeReworkShieldPainter extends CustomPainter {
-  const FreeReworkShieldPainter();
+class FreeReworkShieldPainter extends SahyakThemedPainter {
+  FreeReworkShieldPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -198,7 +189,4 @@ class FreeReworkShieldPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

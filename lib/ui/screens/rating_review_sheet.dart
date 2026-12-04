@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 
 /// Rating & Quality Review Modal Sheet.
 /// Follows UI Anti-Chaos Protocol: 1 primary action, zero subtext virus, clean tag chips.
@@ -86,7 +88,7 @@ class _RatingReviewSheetState extends State<RatingReviewSheet> {
             ),
             child: Row(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   backgroundColor: AppTheme.primaryLight,
                   radius: 18,
                   child: Icon(Icons.person_rounded, color: AppTheme.primaryDark, size: 20),
@@ -111,12 +113,20 @@ class _RatingReviewSheetState extends State<RatingReviewSheet> {
               children: List.generate(5, (index) {
                 final starNum = index + 1;
                 return IconButton(
-                  icon: Icon(
-                    starNum <= _rating ? Icons.star_rounded : Icons.star_outline_rounded,
-                    color: starNum <= _rating ? const Color(0xFFF59E0B) : AppTheme.textMuted,
-                    size: 32,
+                  icon: AnimatedScale(
+                    scale: starNum <= _rating ? 1.12 : 1.0,
+                    duration: const Duration(milliseconds: 160),
+                    curve: Curves.elasticOut,
+                    child: Icon(
+                      starNum <= _rating ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: starNum <= _rating ? const Color(0xFFF59E0B) : AppTheme.textMuted,
+                      size: 32,
+                    ),
                   ),
-                  onPressed: () => setState(() => _rating = starNum),
+                  onPressed: () {
+                    SahyakFeel.tapSelect();
+                    setState(() => _rating = starNum);
+                  },
                 );
               }),
             ),
@@ -136,6 +146,7 @@ class _RatingReviewSheetState extends State<RatingReviewSheet> {
                 backgroundColor: AppTheme.surface,
                 side: BorderSide(color: isSelected ? AppTheme.primary : AppTheme.border),
                 onSelected: (selected) {
+                  SahyakFeel.tapSelect();
                   setState(() {
                     if (selected) {
                       _selectedBadges.add(badge);
@@ -148,21 +159,24 @@ class _RatingReviewSheetState extends State<RatingReviewSheet> {
             }).toList(),
           ),
           const SizedBox(height: 18),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.primary,
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(48),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
+          Pressable(
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
+              ),
+              onPressed: () {
+                SahyakFeel.serviceAdded();
+                widget.onSubmitted?.call(_rating);
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Thank you! Your feedback helps keep Sahyak standards high.')),
+                );
+              },
+              child: const Text('Submit Feedback'),
             ),
-            onPressed: () {
-              widget.onSubmitted?.call(_rating);
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Thank you! Your feedback helps keep Sahyak standards high.')),
-              );
-            },
-            child: const Text('Submit Feedback'),
           ),
         ],
       ),

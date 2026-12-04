@@ -34,13 +34,13 @@ class AppImage extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius > 1 ? borderRadius - 1 : 0),
         child: Image.asset(
-          assetPath,
+          AppTheme.resolveAsset(assetPath),
           fit: fit,
           cacheWidth: (width != null && width!.isFinite) ? (width! * 3).round() : 480,
           errorBuilder: (context, error, stackTrace) {
             return Container(
               color: AppTheme.primaryLight,
-              child: const Center(
+              child: Center(
                 child: Icon(Icons.handyman_rounded, color: AppTheme.primaryDark, size: 24),
               ),
             );

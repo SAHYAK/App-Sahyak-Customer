@@ -49,10 +49,10 @@ class TradeDeskShortcut extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: categoryId == 'plumbing' ? const Color(0xFFEFF6FF) : const Color(0xFFFFFBEB),
+                color: AppTheme.primarySoft,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: categoryId == 'plumbing' ? const Color(0xFFBFDBFE) : const Color(0xFFFDE68A),
+                  color: AppTheme.primaryBorder,
                 ),
               ),
               child: Center(child: SahyakIcons.forTrade(categoryId, size: 22)),

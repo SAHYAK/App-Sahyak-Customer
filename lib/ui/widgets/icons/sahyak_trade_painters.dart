@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
 
 /// Tile #05: Plumbing L-bend pipe joint + brass interior + aqua water drop.
-class PlumbingTradePainter extends CustomPainter {
-  const PlumbingTradePainter();
+class PlumbingTradePainter extends SahyakThemedPainter {
+  PlumbingTradePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -54,14 +54,11 @@ class PlumbingTradePainter extends CustomPainter {
         ).createShader(const Rect.fromLTWH(5, 9, 8, 7)),
     );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #06: MCB circuit breaker box enclosing amber lightning bolt & emerald top indicator.
-class ElectricianTradePainter extends CustomPainter {
-  const ElectricianTradePainter();
+class ElectricianTradePainter extends SahyakThemedPainter {
+  ElectricianTradePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -100,14 +97,11 @@ class ElectricianTradePainter extends CustomPainter {
 
     canvas.drawCircle(const Offset(0, -12), 2.1, Paint()..color = SahyakPalette.emerald);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #07: Carpenter L-square ruler framing wooden joinery block.
-class CarpenterTradePainter extends CustomPainter {
-  const CarpenterTradePainter();
+class CarpenterTradePainter extends SahyakThemedPainter {
+  CarpenterTradePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -151,14 +145,11 @@ class CarpenterTradePainter extends CustomPainter {
     );
     canvas.drawCircle(const Offset(5.5, 5.5), 2.0, Paint()..color = SahyakPalette.amber);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #08: Staggered brick courses with amber center keystone brick.
-class MasonryTradePainter extends CustomPainter {
-  const MasonryTradePainter();
+class MasonryTradePainter extends SahyakThemedPainter {
+  MasonryTradePainter();
 
   void _brick(Canvas canvas, Rect rect, Color fill, {Shader? shader}) {
     final rr = RRect.fromRectAndRadius(rect, const Radius.circular(1.2));
@@ -186,14 +177,11 @@ class MasonryTradePainter extends CustomPainter {
     _brick(canvas, const Rect.fromLTWH(-12, 6, 11, 6), Colors.white);
     _brick(canvas, const Rect.fromLTWH(1, 6, 11, 6), SahyakPalette.cream);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #15: Diagnostic Inspection Lens (`Site Inspection`).
-class SiteInspectionPainter extends CustomPainter {
-  const SiteInspectionPainter();
+class SiteInspectionPainter extends SahyakThemedPainter {
+  SiteInspectionPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -227,14 +215,11 @@ class SiteInspectionPainter extends CustomPainter {
     );
     canvas.drawCircle(const Offset(-2, -2), 1.8, Paint()..color = SahyakPalette.emerald);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
 /// Tile #16: Warm amber popular service flame (Trending Searches).
-class PopularServiceFlamePainter extends CustomPainter {
-  const PopularServiceFlamePainter();
+class PopularServiceFlamePainter extends SahyakThemedPainter {
+  PopularServiceFlamePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -258,7 +243,4 @@ class PopularServiceFlamePainter extends CustomPainter {
       ..close();
     canvas.drawPath(innerFlame, Paint()..color = SahyakPalette.creamLight);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }

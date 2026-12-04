@@ -4,7 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
+import 'package:sahyak_customer/ui/feedback/sahyak_routes.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
+import 'package:sahyak_customer/ui/widgets/booking_confirmed_overlay.dart';
+import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
+import 'package:sahyak_customer/ui/widgets/pressable.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Official Doorstep Job Sign-Off & Official Sahyak HQ UPI QR Settlement Screen.
@@ -44,30 +49,38 @@ class _HqUpiQrScreenState extends ConsumerState<HqUpiQrScreen> {
           const SizedBox(height: 14),
           _buildZeroCashNotice(),
           const SizedBox(height: 20),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-            onPressed: !allSignedOff
-                ? null
-                : () {
-                    ref.read(customerSessionProvider.notifier).completeAndMarkPaid(widget.booking.bookingId);
-                    final baseAmount = (total * 100 / 118).round();
-                    final taxes = total - baseAmount;
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => InvoiceDetailScreen(
-                          bookingTitle: widget.booking.serviceSummary,
-                          invoiceNumber: widget.booking.bookingId,
-                          date: widget.booking.scheduledDate,
-                          baseAmount: baseAmount,
-                          taxes: taxes,
-                          technicianName: widget.booking.proName,
+          Pressable(
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+              onPressed: !allSignedOff
+                  ? null
+                  : () async {
+                      ref.read(customerSessionProvider.notifier).completeAndMarkPaid(widget.booking.bookingId);
+                      final baseAmount = (total * 100 / 118).round();
+                      final taxes = total - baseAmount;
+                      await showBookingConfirmedMoment(
+                        context,
+                        title: 'Payment Verified!',
+                        subtitle: 'Digital GST Invoice Ready · ₹$total',
+                      );
+                      if (!context.mounted) return;
+                      Navigator.pushReplacement(
+                        context,
+                        sahyakRoute(
+                          InvoiceDetailScreen(
+                            bookingTitle: widget.booking.serviceSummary,
+                            invoiceNumber: widget.booking.bookingId,
+                            date: widget.booking.scheduledDate,
+                            baseAmount: baseAmount,
+                            taxes: taxes,
+                            technicianName: widget.booking.proName,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-            icon: const Icon(Icons.verified_rounded, size: 18),
-            label: Text('Confirm HQ UPI Payment · ₹$total'),
+                      );
+                    },
+              icon: const Icon(Icons.verified_rounded, size: 18),
+              label: Text('Confirm HQ UPI Payment · ₹$total'),
+            ),
           ),
         ],
       ),
@@ -90,9 +103,18 @@ class _HqUpiQrScreenState extends ConsumerState<HqUpiQrScreen> {
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
           ),
           const SizedBox(height: 6),
-          _checkTile('Pre / Post pressure or load test passed', _testVerified, (v) => setState(() => _testVerified = v)),
-          _checkTile('Worksite wiped clean & old scrap cleared', _siteCleaned, (v) => setState(() => _siteCleaned = v)),
-          _checkTile('Hardware spares MRP bill verified (if used)', _mrpChecked, (v) => setState(() => _mrpChecked = v)),
+          _checkTile('Pre / Post pressure or load test passed', _testVerified, (v) {
+            SahyakFeel.tapSelect();
+            setState(() => _testVerified = v);
+          }),
+          _checkTile('Worksite wiped clean & old scrap cleared', _siteCleaned, (v) {
+            SahyakFeel.tapSelect();
+            setState(() => _siteCleaned = v);
+          }),
+          _checkTile('Hardware spares MRP bill verified (if used)', _mrpChecked, (v) {
+            SahyakFeel.tapSelect();
+            setState(() => _mrpChecked = v);
+          }),
         ],
       ),
     );
@@ -138,7 +160,7 @@ class _HqUpiQrScreenState extends ConsumerState<HqUpiQrScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'SAHYAK TRADES OS HQ',
                 style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, letterSpacing: 0.4, color: AppTheme.primaryDark),
               ),
@@ -164,7 +186,7 @@ class _HqUpiQrScreenState extends ConsumerState<HqUpiQrScreen> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppTheme.border),
             ),
-            child: const SizedBox.square(
+            child: SizedBox.square(
               dimension: 170,
               child: CustomPaint(painter: _SahyakHqQrPainter()),
             ),
@@ -174,6 +196,7 @@ class _HqUpiQrScreenState extends ConsumerState<HqUpiQrScreen> {
           const SizedBox(height: 6),
           InkWell(
             onTap: () {
+              SahyakFeel.dispatched();
               Clipboard.setData(const ClipboardData(text: _hqVpa));
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Copied Official HQ UPI ID: sahyak.hq@okaxis')),
@@ -186,11 +209,11 @@ class _HqUpiQrScreenState extends ConsumerState<HqUpiQrScreen> {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: AppTheme.border),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(_hqVpa, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                  SizedBox(width: 6),
+                  const Text(_hqVpa, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  const SizedBox(width: 6),
                   Icon(Icons.copy_rounded, size: 14, color: AppTheme.primaryDark),
                 ],
               ),
@@ -209,11 +232,11 @@ class _HqUpiQrScreenState extends ConsumerState<HqUpiQrScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppTheme.primary.withAlpha(90)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.shield_outlined, size: 18, color: AppTheme.primaryDark),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Zero Cash Policy: Pay strictly via Official Sahyak HQ UPI QR above (GSTIN 27AABCS1234F1Z8) for an instant verified digital GST invoice.',
@@ -226,8 +249,8 @@ class _HqUpiQrScreenState extends ConsumerState<HqUpiQrScreen> {
   }
 }
 
-class _SahyakHqQrPainter extends CustomPainter {
-  const _SahyakHqQrPainter();
+class _SahyakHqQrPainter extends SahyakThemedPainter {
+  _SahyakHqQrPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -277,7 +300,4 @@ class _SahyakHqQrPainter extends CustomPainter {
     }
     block(9, 9, 3, 3, accent);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

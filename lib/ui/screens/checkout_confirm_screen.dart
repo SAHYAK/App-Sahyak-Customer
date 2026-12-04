@@ -197,9 +197,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Arrival Window (2-hr Slot)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
-          const SizedBox(height: 6),
-          const Text('Standardized arrival window ensures zero missed promises', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+          const Text('Arrival Window', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
           const SizedBox(height: 8),
           GestureDetector(
             onTap: () => _pickTimeSlot(context),
@@ -239,7 +237,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
         children: [
           const Text('Payment Method', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
           const SizedBox(height: 10),
-          _paymentOption('after', 'Pay after service', '(via online or cash mode)'),
+          _paymentOption('after', 'Pay after service', '(UPI / Cash)'),
           const SizedBox(height: 8),
           _paymentOption('online', 'Pay Online Now', ''),
         ],

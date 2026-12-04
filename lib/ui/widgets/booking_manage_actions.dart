@@ -5,15 +5,18 @@ import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/feedback/sahyak_feel.dart';
 
-/// Shared Reschedule & Cancel Booking controls with free modification cutoff notice.
+/// Consolidated booking management trigger (`more_horiz` on list cards, single link on detail view).
+/// Keeps cards distraction-free and moves Reschedule / Cancel + fee disclosure into one sheet.
 class BookingManageActions extends ConsumerWidget {
   final ActiveBookingSpec booking;
   final VoidCallback? onCancelledNavigateBack;
+  final bool iconOnly;
 
   const BookingManageActions({
     super.key,
     required this.booking,
     this.onCancelledNavigateBack,
+    this.iconOnly = false,
   });
 
   static const List<String> _dates = [
@@ -38,54 +41,86 @@ class BookingManageActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceMuted,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            _isInTransit
-                ? 'Specialist en route · Reschedule free anytime; ₹99 visit applies if cancelled after arrival'
-                : 'Free reschedule or cancellation up to 60 min before arrival window',
-            style: const TextStyle(fontSize: 10.5, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
+    if (iconOnly) {
+      return IconButton(
+        constraints: const BoxConstraints(minWidth: 40, minHeight: 36),
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.compact,
+        tooltip: 'Manage booking',
+        icon: const Icon(Icons.more_horiz_rounded, color: AppTheme.textSecondary, size: 22),
+        onPressed: () {
+          SahyakFeel.tapSelect();
+          _openManageSheet(context, ref);
+        },
+      );
+    }
+
+    return Center(
+      child: TextButton.icon(
+        style: TextButton.styleFrom(
+          foregroundColor: AppTheme.textSecondary,
+          minimumSize: const Size(0, 44),
+        ),
+        icon: const Icon(Icons.tune_rounded, size: 18),
+        label: const Text('Manage Booking', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+        onPressed: () {
+          SahyakFeel.tapSelect();
+          _openManageSheet(context, ref);
+        },
+      ),
+    );
+  }
+
+  void _openManageSheet(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppTheme.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Manage ${booking.bookingId}',
+                style: AppTheme.display(size: 16, weight: FontWeight.w800),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _isInTransit
+                    ? 'Free reschedule; ₹99 visit applies if cancelled after arrival'
+                    : 'Free change up to 60 min before slot',
+                style: AppTheme.body(size: 12, color: AppTheme.textMuted),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.schedule_rounded, color: AppTheme.primaryDark),
+                title: const Text('Reschedule', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _openRescheduleSheet(context, ref);
+                },
+              ),
+              const Divider(height: 1, color: AppTheme.border),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.cancel_outlined, color: AppTheme.errorRed),
+                title: const Text(
+                  'Cancel Booking',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppTheme.errorRed),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _confirmCancel(context, ref);
+                },
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 38),
-                  visualDensity: VisualDensity.compact,
-                  foregroundColor: AppTheme.textPrimary,
-                  side: const BorderSide(color: AppTheme.border),
-                ),
-                onPressed: () => _openRescheduleSheet(context, ref),
-                child: const Text('Reschedule', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 38),
-                  visualDensity: VisualDensity.compact,
-                  foregroundColor: AppTheme.errorRed,
-                  side: const BorderSide(color: Color(0xFFFCA5A5)),
-                ),
-                onPressed: () => _confirmCancel(context, ref),
-                child: const Text('Cancel Booking', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-              ),
-            ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 
@@ -106,8 +141,6 @@ class BookingManageActions extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Reschedule ${booking.bookingId}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              const Text('Select a new 2-hour arrival window (zero fee)', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -152,7 +185,7 @@ class BookingManageActions extends ConsumerWidget {
                     SnackBar(content: Text('${booking.bookingId} moved to $chosenDate ($chosenWin)')),
                   );
                 },
-                child: const Text('Save New Arrival Window'),
+                child: const Text('Save Slot'),
               ),
             ],
           ),
@@ -169,8 +202,8 @@ class BookingManageActions extends ConsumerWidget {
         title: const Text('Cancel Booking?'),
         content: Text(
           _isInTransit
-              ? 'Your specialist is currently en route. Cancelling now incurs ₹0 platform fee until doorstep check-in, and your slot will be released.'
-              : 'Cancel ${booking.bookingId} (${booking.serviceSummary})? Full refund applies for prepaid bookings.',
+              ? 'Specialist is en route. ₹0 fee before doorstep arrival; ₹99 visit applies after arrival.'
+              : 'Cancel ${booking.bookingId}? Full refund applies for prepaid bookings.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Keep Booking')),

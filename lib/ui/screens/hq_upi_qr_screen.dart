@@ -79,7 +79,7 @@ class _HqUpiQrScreenState extends ConsumerState<HqUpiQrScreen> {
                       );
                     },
               icon: const Icon(Icons.verified_rounded, size: 18),
-              label: Text('Confirm HQ UPI Payment · ₹$total'),
+              label: Text('Confirm UPI · ₹$total'),
             ),
           ),
         ],

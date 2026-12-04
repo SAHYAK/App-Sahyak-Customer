@@ -502,13 +502,19 @@ void main() {
     expect(find.text('MCB & Panel'), findsNothing);
     expect(find.text('Tile & Seal'), findsNothing);
 
-    // 2. Bookings offline copy, reschedule/cancel actions & clean Plumbing previous seed
+    // 2. Bookings offline copy, consolidated manage sheet & clean Plumbing previous seed
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: BookingsScreen())));
     await tester.pumpAndSettle();
     expect(find.text('Offline Ready'), findsOneWidget);
     expect(find.text('Local SQLite'), findsNothing);
+    expect(find.text('Reschedule'), findsNothing);
+    expect(find.text('Cancel Booking'), findsNothing);
+    await tester.tap(find.byTooltip('Manage booking'));
+    await tester.pumpAndSettle();
     expect(find.text('Reschedule'), findsOneWidget);
     expect(find.text('Cancel Booking'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Previous'));
     await tester.pumpAndSettle();
     expect(find.text('Under-Sink Plumbing & RO Inlet Valve Fix'), findsOneWidget);
@@ -544,7 +550,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('sahyak.hq@okaxis'), findsOneWidget);
-    expect(find.text('Confirm HQ UPI Payment · ₹748'), findsOneWidget);
+    expect(find.text('Confirm UPI · ₹748'), findsOneWidget);
   });
 }
 

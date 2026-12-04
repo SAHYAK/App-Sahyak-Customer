@@ -75,7 +75,7 @@ class OrderTrackingScreen extends ConsumerWidget {
                   Navigator.push(context, sahyakRoute(HqUpiQrScreen(booking: active)));
                 },
                 icon: const Icon(Icons.qr_code_2_rounded, size: 20),
-                label: const Text('Job Sign-Off & Official HQ UPI QR'),
+                label: const Text('Pay via HQ UPI'),
               ),
               const SizedBox(height: 12),
               BookingManageActions(

@@ -105,41 +105,20 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
         if (idx == 0) {
           return Row(
             children: [
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: session.coreOnline ? AppTheme.verifiedGreenBg : AppTheme.surfaceMuted,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: session.coreOnline ? AppTheme.verifiedGreen.withAlpha(80) : AppTheme.border,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SahyakIcons.liveStatusSync(size: 16),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          session.coreOnline ? 'Core Live' : 'Offline Ready',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: session.coreOnline ? AppTheme.verifiedGreenDark : AppTheme.textMuted,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+              SahyakIcons.liveStatusSync(size: 15),
+              const SizedBox(width: 6),
+              Text(
+                session.coreOnline ? 'Synced' : 'Offline Ready',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: session.coreOnline ? AppTheme.verifiedGreenDark : AppTheme.textSecondary,
                 ),
               ),
-              const SizedBox(width: 8),
+              const Spacer(),
               Text(
                 '${active.length} active',
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textMuted),
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textMuted),
               ),
             ],
           );
@@ -196,13 +175,13 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                 Row(
                   children: [
                     SahyakIcons.arrivalWindow(size: 15),
-                    const SizedBox(width: 5),
-                    Expanded(child: Text(b.preferredTime, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted))),
-                    Text('Track Live →', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.primaryDark)),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(b.preferredTime, style: const TextStyle(fontSize: 12, color: AppTheme.textMuted))),
+                    Text('Track Live →', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppTheme.primaryDark)),
+                    const SizedBox(width: 4),
+                    BookingManageActions(booking: b, iconOnly: true),
                   ],
                 ),
-                const SizedBox(height: 10),
-                BookingManageActions(booking: b),
               ],
             ),
           ),

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sahyak_customer/di/composition_root.dart';
 import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
 import 'package:sahyak_customer/domain/catalog_data_services.dart';
+import 'package:sahyak_customer/domain/catalog_search.dart';
 import 'package:sahyak_customer/domain/customer_repository.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
@@ -89,17 +90,35 @@ void main() {
     expect(find.text('Sahyak Sathi'), findsNothing);
   });
 
-  testWidgets('SearchServicesScreen renders Trending searches chips & filters live', (WidgetTester tester) async {
+  test('CatalogSearch resolves every trending tag, multi-word query, and sub-category', () {
+    for (final tag in kTrendingSearchTags) {
+      final hits = CatalogSearch.search(tag);
+      expect(hits, isNotEmpty, reason: 'Trending tag "$tag" must match services');
+    }
+    expect(CatalogSearch.search('Pipe Leak Fix').first.service?.id, 'srv_plumb_leak');
+    expect(CatalogSearch.search('MCB Repair').first.service?.id, 'srv_elec_mcb');
+    expect(CatalogSearch.search('Tile Grouting').first.service?.id, 'srv_mas_tile');
+    expect(CatalogSearch.search('door lock').first.service?.id, 'srv_carp_door');
+    expect(CatalogSearch.search('drain unblock').first.subCategory.id, 'plumb_drain');
+    expect(CatalogSearch.search('granite').first.subCategory.id, 'mas_granite');
+    expect(CatalogSearch.search('zzz_nonexistent'), isEmpty);
+  });
+
+  testWidgets('SearchServicesScreen renders Trending searches chips & filters live to sub-category pricing', (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: SearchServicesScreen())));
     await tester.pumpAndSettle();
 
     expect(find.text('Trending searches'), findsOneWidget);
-    expect(find.text('Masonry Work'), findsOneWidget);
+    expect(find.text('MCB Repair'), findsOneWidget);
 
-    await tester.tap(find.text('Masonry Work'));
+    await tester.tap(find.text('MCB Repair'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('MCB Single Pole Swap'), findsOneWidget);
 
-    expect(find.textContaining('Tile Replacement'), findsOneWidget);
+    await tester.tap(find.textContaining('MCB Single Pole Swap').first);
+    await tester.pumpAndSettle();
+    expect(find.text('MCB Replacement'), findsOneWidget);
+    expect(find.text('Fault Inspection'), findsNothing);
   });
 
   testWidgets('ProfileScreen Share card, HelpTopicsScreen & PhoneOtpGatewayScreen render cleanly', (WidgetTester tester) async {

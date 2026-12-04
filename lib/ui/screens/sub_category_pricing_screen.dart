@@ -13,11 +13,15 @@ import 'package:sahyak_customer/ui/widgets/persistent_cart_dock.dart';
 class SubCategoryPricingScreen extends ConsumerStatefulWidget {
   final ServiceCategorySpec category;
   final SubCategorySpec subCategory;
+  final String? initialFocusServiceId;
+  final ServiceItemSpec? initialExtraService;
 
   const SubCategoryPricingScreen({
     super.key,
     required this.category,
     required this.subCategory,
+    this.initialFocusServiceId,
+    this.initialExtraService,
   });
 
   @override
@@ -28,10 +32,30 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
   final Set<String> _expandedIds = {};
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.initialFocusServiceId != null) {
+      _expandedIds.add(widget.initialFocusServiceId!);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final session = ref.watch(customerSessionProvider);
 
     final matching = kAllServices.where((s) => !s.isAddon && s.categoryId == widget.category.id).toList();
+    if (widget.initialExtraService != null &&
+        !widget.initialExtraService!.isAddon &&
+        matching.every((s) => s.id != widget.initialExtraService!.id)) {
+      matching.insert(0, widget.initialExtraService!);
+    }
+    if (widget.initialFocusServiceId != null) {
+      final idx = matching.indexWhere((s) => s.id == widget.initialFocusServiceId);
+      if (idx > 0) {
+        final focused = matching.removeAt(idx);
+        matching.insert(0, focused);
+      }
+    }
     final primaryList = matching.isNotEmpty
         ? matching
         : [

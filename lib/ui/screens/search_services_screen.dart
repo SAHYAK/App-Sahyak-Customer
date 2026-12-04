@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
 import 'package:sahyak_customer/domain/catalog_data_services.dart';
+import 'package:sahyak_customer/domain/catalog_search.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 
-/// Instant Search Screen cloned directly from Chayan-Karo `Light_01_search_services_overlay.png`
-/// and `Light_02_ac_service_rate_card.png` (Trending searches chips + square photo result cards).
+/// Instant Search Screen with Trending searches chips & token/intent-matched
+/// cards across all 4 core trades, SKUs, and sub-categories.
 class SearchServicesScreen extends StatefulWidget {
   const SearchServicesScreen({super.key});
 
@@ -25,23 +25,18 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
     super.dispose();
   }
 
-  List<ServiceItemSpec> get _results {
-    if (_query.trim().isEmpty) return const [];
-    final q = _query.trim().toLowerCase();
-    final catTitles = {
-      for (final c in kAllCategories) c.id: c.title.toLowerCase(),
-    };
-    return kAllServices.where((s) {
-      final catTitle = catTitles[s.categoryId] ?? '';
-      return s.title.toLowerCase().contains(q) ||
-          s.description.toLowerCase().contains(q) ||
-          s.categoryId.toLowerCase().contains(q) ||
-          catTitle.contains(q);
-    }).toList();
+  void _applyQuery(String val) {
+    _controller.value = TextEditingValue(
+      text: val,
+      selection: TextSelection.collapsed(offset: val.length),
+    );
+    setState(() => _query = val);
   }
 
   @override
   Widget build(BuildContext context) {
+    final hits = CatalogSearch.search(_query);
+
     return Scaffold(
       backgroundColor: AppTheme.surface,
       body: SafeArea(
@@ -50,7 +45,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
           children: [
             _buildSearchHeader(context),
             Expanded(
-              child: _query.trim().isEmpty ? _buildTrendingView() : _buildResultsList(),
+              child: _query.trim().isEmpty ? _buildTrendingView() : _buildResultsList(hits),
             ),
           ],
         ),
@@ -79,6 +74,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
               child: TextField(
                 controller: _controller,
                 autofocus: true,
+                textInputAction: TextInputAction.search,
                 onChanged: (val) => setState(() => _query = val),
                 decoration: const InputDecoration(
                   hintText: 'Look For Services',
@@ -91,10 +87,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
             if (_query.isNotEmpty)
               IconButton(
                 icon: const Icon(Icons.close_rounded, size: 20, color: AppTheme.textMuted),
-                onPressed: () {
-                  _controller.clear();
-                  setState(() => _query = '');
-                },
+                onPressed: () => _applyQuery(''),
               ),
           ],
         ),
@@ -118,10 +111,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
             runSpacing: 10,
             children: kTrendingSearchTags.map((tag) {
               return GestureDetector(
-                onTap: () {
-                  _controller.text = tag;
-                  setState(() => _query = tag);
-                },
+                onTap: () => _applyQuery(tag),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                   decoration: BoxDecoration(
@@ -149,36 +139,53 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
     );
   }
 
-  Widget _buildResultsList() {
-    final items = _results;
+  Widget _buildResultsList(List<SearchCatalogHit> items) {
     if (items.isEmpty) {
-      return const Center(
-        child: Text('No matching services found', style: TextStyle(fontSize: 14, color: AppTheme.textMuted)),
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'No matching services found',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Try Plumbing, Electrician, Carpenter, or Masonry Work.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(160, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                onPressed: () => _applyQuery(''),
+                child: const Text('Show Trending Searches'),
+              ),
+            ],
+          ),
+        ),
       );
     }
 
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemCount: items.length + 1,
+      separatorBuilder: (_, idx) => SizedBox(height: idx == 0 ? 10 : 12),
       itemBuilder: (context, idx) {
-        final item = items[idx];
+        if (idx == 0) {
+          return Text(
+            '${items.length} matching ${items.length == 1 ? 'service' : 'services'}',
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.textSecondary),
+          );
+        }
+        final hit = items[idx - 1];
         return GestureDetector(
-          onTap: () {
-            final cat = kAllCategories.firstWhere(
-              (c) => c.id == item.categoryId,
-              orElse: () => kAllCategories.first,
-            );
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => SubCategoryPricingScreen(
-                  category: cat,
-                  subCategory: cat.subCategories.first,
-                ),
-              ),
-            );
-          },
+          onTap: () => _openHit(context, hit),
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -191,29 +198,41 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
             ),
             child: Row(
               children: [
-                AppImage(assetPath: item.imageAsset, width: 82, height: 82, borderRadius: 10),
+                AppImage(assetPath: hit.imageAsset, width: 82, height: 82, borderRadius: 10),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        item.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryLight.withAlpha(115),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          hit.category.title,
+                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppTheme.primaryDark),
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        item.description,
+                        hit.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        hit.subtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        item.price == 0 ? '₹0 Free Survey' : '₹${item.price}',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.primary),
+                        hit.price == 0 ? '₹0 Free Survey' : '₹${hit.price}',
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.primaryDark),
                       ),
                     ],
                   ),
@@ -223,6 +242,34 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
           ),
         );
       },
+    );
+  }
+
+  void _openHit(BuildContext context, SearchCatalogHit hit) {
+    final extra = hit.service == null
+        ? ServiceItemSpec(
+            id: 'sub_${hit.subCategory.id}',
+            categoryId: hit.category.id,
+            subCategoryId: hit.subCategory.id,
+            title: hit.title,
+            price: hit.price,
+            rating: hit.category.rating,
+            durationLabel: '45min',
+            imageAsset: hit.imageAsset,
+            description: 'Standard ${hit.title} service by Sahyak background-verified crew.',
+            bullets: const ['Task-matched tool kit & inspection included', '30-day rework guarantee'],
+          )
+        : null;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => SubCategoryPricingScreen(
+          category: hit.category,
+          subCategory: hit.subCategory,
+          initialFocusServiceId: hit.service?.id ?? extra?.id,
+          initialExtraService: extra,
+        ),
+      ),
     );
   }
 }

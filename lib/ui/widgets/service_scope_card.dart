@@ -24,11 +24,11 @@ class ServiceScopeCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _buildScopeItem('Tap & Mixer', 'assets/images/plumbing_service.jpg'),
+                child: _buildScopeItem('Tap & Mixer', 'assets/images/services/plumbing_tap_mixer_fitting.jpg'),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _buildScopeItem('MCB & Panel', 'assets/images/electrician_service.jpg'),
+                child: _buildScopeItem('MCB & Panel', 'assets/images/services/electrician_mcb_replacement.jpg'),
               ),
               const SizedBox(width: 8),
               Expanded(

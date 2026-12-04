@@ -23,7 +23,7 @@ const List<ServiceItemSpec> kAllServices = [
     originalPrice: 399,
     rating: 4.9,
     durationLabel: '35min',
-    imageAsset: 'assets/images/plumbing_service.jpg',
+    imageAsset: 'assets/images/services/plumbing_tap_mixer_fitting.jpg',
     description:
         'Clean installation of kitchen sink mixer, health faucet, or quarter-turn angle cock with pressure-tested PTFE seal.',
     bullets: [
@@ -41,7 +41,7 @@ const List<ServiceItemSpec> kAllServices = [
     originalPrice: 599,
     rating: 4.9,
     durationLabel: '50min',
-    imageAsset: 'assets/images/plumbing_service.jpg',
+    imageAsset: 'assets/images/services/plumbing_concealed_pipe_leak.jpg',
     description:
         'Acoustic pinpointing and CPVC/UPVC joint solvent welding for wall dampness and under-sink leaks.',
     bullets: [
@@ -58,7 +58,7 @@ const List<ServiceItemSpec> kAllServices = [
     price: 599,
     rating: 4.8,
     durationLabel: '45min',
-    imageAsset: 'assets/images/plumbing_service.jpg',
+    imageAsset: 'assets/images/services/plumbing_booster_pump_service.jpg',
     description:
         'Automatic pressure switch calibration, impeller air-bleed, and overhead tank brass float valve alignment.',
     bullets: [
@@ -77,7 +77,7 @@ const List<ServiceItemSpec> kAllServices = [
     originalPrice: 349,
     rating: 4.9,
     durationLabel: '30min',
-    imageAsset: 'assets/images/electrician_service.jpg',
+    imageAsset: 'assets/images/services/electrician_mcb_replacement.jpg',
     description:
         'Safe isolator shutdown, burnt MCB replacement, and earth-leakage load continuity test.',
     bullets: [
@@ -94,7 +94,7 @@ const List<ServiceItemSpec> kAllServices = [
     price: 199,
     rating: 4.8,
     durationLabel: '30min',
-    imageAsset: 'assets/images/electrician_service.jpg',
+    imageAsset: 'assets/images/services/electrician_switch_socket.jpg',
     description:
         'Modular plate & heavy-load 16A socket replacement for geyser, microwave, or water pump.',
     bullets: [
@@ -110,7 +110,7 @@ const List<ServiceItemSpec> kAllServices = [
     price: 299,
     rating: 4.8,
     durationLabel: '35min',
-    imageAsset: 'assets/images/electrician_service.jpg',
+    imageAsset: 'assets/images/services/electrician_ceiling_fan.jpg',
     description:
         'Balanced downrod installation, capacitor health check, and step-dimmer regulator wiring.',
     bullets: [
@@ -129,7 +129,7 @@ const List<ServiceItemSpec> kAllServices = [
     originalPrice: 399,
     rating: 4.8,
     durationLabel: '45min',
-    imageAsset: 'assets/images/carpenter_service.jpg',
+    imageAsset: 'assets/images/services/carpenter_cupboard_hinge_channel.jpg',
     description:
         'Soft-close hydraulic hinge adjustment and telescopic drawer channel alignment for wardrobes and modular cabinets.',
     bullets: [
@@ -146,7 +146,7 @@ const List<ServiceItemSpec> kAllServices = [
     price: 449,
     rating: 4.8,
     durationLabel: '50min',
-    imageAsset: 'assets/images/carpenter_service.jpg',
+    imageAsset: 'assets/images/services/carpenter_door_lock_handle.jpg',
     description:
         'Precision chisel mortise lock housing, latch strike plate alignment, and tight brass aldrop installation.',
     bullets: [
@@ -216,7 +216,7 @@ const List<ServiceItemSpec> kAllServices = [
     price: 129,
     rating: 4.8,
     durationLabel: '15min',
-    imageAsset: 'assets/images/plumbing_service.jpg',
+    imageAsset: 'assets/images/services/plumbing_drainage_valve_seal.jpg',
     description: 'Includes high-density PTFE tape, brass nipple & silicone gasket rings.',
     isAddon: true,
   ),
@@ -228,7 +228,7 @@ const List<ServiceItemSpec> kAllServices = [
     price: 149,
     rating: 4.8,
     durationLabel: '15min',
-    imageAsset: 'assets/images/electrician_service.jpg',
+    imageAsset: 'assets/images/services/electrician_earthing_wiring.jpg',
     description: 'Digital clamp & socket earth voltage verification across rooms.',
     isAddon: true,
   ),

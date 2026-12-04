@@ -444,6 +444,25 @@ void main() {
     expect(find.byIcon(Icons.confirmation_number_outlined), findsNothing);
     expect(find.byIcon(Icons.confirmation_number_rounded), findsNothing);
   });
+
+  testWidgets('Dedicated sub-service & SKU assets resolve cleanly without placeholder headshots',
+      (WidgetTester tester) async {
+    const slicedTrades = {'plumbing', 'electrician', 'carpenter'};
+    for (final cat in kAllCategories.where((c) => slicedTrades.contains(c.id))) {
+      final paths = cat.subCategories.map((s) => s.imageAsset).toList();
+      expect(paths.every((p) => p.startsWith('assets/images/services/')), isTrue);
+      expect(paths.toSet().length, paths.length, reason: '${cat.id} should use 6 distinct images');
+      for (final p in paths) {
+        final data = await rootBundle.load(p);
+        expect(data.lengthInBytes, greaterThan(1000));
+      }
+    }
+    for (final srv in kAllServices.where((s) => slicedTrades.contains(s.categoryId))) {
+      expect(srv.imageAsset.startsWith('assets/images/services/'), isTrue);
+      final data = await rootBundle.load(srv.imageAsset);
+      expect(data.lengthInBytes, greaterThan(1000));
+    }
+  });
 }
 
 class _MemoryCustomerRepo implements CustomerRepository {

@@ -17,12 +17,12 @@ const List<ServiceCategorySpec> kPrimaryCategoriesB = [
     categoryCount: 6,
     hasRateCard: true,
     subCategories: [
-      SubCategorySpec(id: 'carp_consult', title: 'Woodwork Visit', imageAsset: 'assets/images/technician_profile.jpg'),
-      SubCategorySpec(id: 'carp_cupboard', title: 'Cupboard & Hinges', imageAsset: 'assets/images/carpenter_service.jpg'),
-      SubCategorySpec(id: 'carp_door', title: 'Door & Lock Fitting', imageAsset: 'assets/images/carpenter_service.jpg'),
-      SubCategorySpec(id: 'carp_furniture', title: 'Furniture Repair', imageAsset: 'assets/images/carpenter_service.jpg'),
-      SubCategorySpec(id: 'carp_kitchen', title: 'Kitchen Cabinets', imageAsset: 'assets/images/carpenter_service.jpg'),
-      SubCategorySpec(id: 'carp_shelves', title: 'Shelves & Curtain Rod', imageAsset: 'assets/images/carpenter_service.jpg'),
+      SubCategorySpec(id: 'carp_consult', title: 'Woodwork Visit', imageAsset: 'assets/images/services/carpenter_woodwork_inspection.jpg'),
+      SubCategorySpec(id: 'carp_cupboard', title: 'Cupboard & Hinges', imageAsset: 'assets/images/services/carpenter_cupboard_hinge_channel.jpg'),
+      SubCategorySpec(id: 'carp_door', title: 'Door & Lock Fitting', imageAsset: 'assets/images/services/carpenter_door_lock_handle.jpg'),
+      SubCategorySpec(id: 'carp_furniture', title: 'Furniture Repair', imageAsset: 'assets/images/services/carpenter_bed_frame_repair.jpg'),
+      SubCategorySpec(id: 'carp_kitchen', title: 'Kitchen Cabinets', imageAsset: 'assets/images/services/carpenter_door_alignment_stopper.jpg'),
+      SubCategorySpec(id: 'carp_shelves', title: 'Shelves & Curtain Rod', imageAsset: 'assets/images/services/carpenter_shelf_curtain_mount.jpg'),
     ],
     rateCardLines: [
       RateCardLine(itemName: 'Carpentry Visit & Measurement', rateLabel: '₹99'),

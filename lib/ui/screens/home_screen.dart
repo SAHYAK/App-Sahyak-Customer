@@ -16,9 +16,9 @@ import 'package:sahyak_customer/ui/widgets/home_promo_carousel.dart';
 import 'package:sahyak_customer/ui/widgets/pro_trade_desks_strip.dart';
 import 'package:sahyak_customer/ui/widgets/service_showcase_cards.dart';
 
-/// Discovery Home Feed cloned directly from Chayan-Karo (`Light_01..03`):
-/// Tinted Location/Wallet/Cart/Search Header + 4-Col 10-Category Grid + Promo Carousel +
-/// "Most used services" horizontal row + Category Portrait Card rows.
+/// Discovery Home Feed focused on the 4 prime home trades:
+/// Elevated Location/Wallet/Cart/Search Header + 2x2 Prime Trade Bento Grid +
+/// Prime Promo Carousel + "Most used services" row + 4 Core Trade Showcases.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -35,6 +35,29 @@ class HomeScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Prime Home Services',
+                        style: AppTheme.display(size: 16.5, weight: FontWeight.w800),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppTheme.verifiedGreenBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppTheme.verifiedGreen.withAlpha(70)),
+                      ),
+                      child: const Text(
+                        '4 Core Trades',
+                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppTheme.verifiedGreenDark),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
                 _buildCategoryGrid(context),
                 const SizedBox(height: 16),
                 const HomePromoCarousel(),
@@ -48,7 +71,7 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 18),
                 const ProTradeDesksStrip(),
                 const SizedBox(height: 20),
-                ...kAllCategories.take(6).map((cat) => _buildCategoryShowcaseSection(context, cat)),
+                ...kAllCategories.map((cat) => _buildCategoryShowcaseSection(context, cat)),
                 const SizedBox(height: 16),
               ],
             ),
@@ -198,16 +221,17 @@ class HomeScreen extends ConsumerWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        childAspectRatio: 0.72,
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.24,
       ),
       itemCount: kAllCategories.length,
       itemBuilder: (context, index) {
         final cat = kAllCategories[index];
         return CategoryGridTile(
           title: cat.title,
+          tagline: cat.tagline,
           imageAsset: cat.bannerAsset,
           iconKey: cat.iconKey,
           onTap: () => Navigator.push(

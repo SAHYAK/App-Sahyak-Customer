@@ -101,11 +101,11 @@ class ProfileScreen extends ConsumerWidget {
                     context,
                     MaterialPageRoute(
                       builder: (_) => const InvoiceDetailScreen(
-                        bookingTitle: 'Split AC Deep Jet Cleaning',
+                        bookingTitle: 'Concealed Pipe Leak & Tap Swap',
                         invoiceNumber: 'INV-2026-89021',
-                        date: '28 Nov 2026',
-                        baseAmount: 499,
-                        taxes: 49,
+                        date: '04 Dec 2026',
+                        baseAmount: 634,
+                        taxes: 114,
                         technicianName: 'Ramesh Sharma',
                         isWarrantyActive: true,
                       ),

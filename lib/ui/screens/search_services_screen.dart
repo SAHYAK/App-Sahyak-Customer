@@ -28,14 +28,16 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
   List<ServiceItemSpec> get _results {
     if (_query.trim().isEmpty) return const [];
     final q = _query.trim().toLowerCase();
-    return kAllServices
-        .where(
-          (s) =>
-              s.title.toLowerCase().contains(q) ||
-              s.description.toLowerCase().contains(q) ||
-              s.categoryId.toLowerCase().contains(q),
-        )
-        .toList();
+    final catTitles = {
+      for (final c in kAllCategories) c.id: c.title.toLowerCase(),
+    };
+    return kAllServices.where((s) {
+      final catTitle = catTitles[s.categoryId] ?? '';
+      return s.title.toLowerCase().contains(q) ||
+          s.description.toLowerCase().contains(q) ||
+          s.categoryId.toLowerCase().contains(q) ||
+          catTitle.contains(q);
+    }).toList();
   }
 
   @override

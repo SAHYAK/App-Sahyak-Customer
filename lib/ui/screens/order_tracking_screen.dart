@@ -18,9 +18,9 @@ class OrderTrackingScreen extends ConsumerWidget {
     final active = booking ?? (session.upcomingBookings.isNotEmpty ? session.upcomingBookings.first : null);
     final otp = active?.startOtp ?? '8341';
     final proName = active?.proName ?? 'Ramesh Sharma';
-    final proMeta = active?.proMeta ?? 'Master HVAC · 420+ jobs · 4.9★';
+    final proMeta = active?.proMeta ?? 'Master Plumber · 420+ jobs · 4.9★';
     final bookingId = active?.bookingId ?? 'BK-8842';
-    final summary = active?.serviceSummary ?? 'Split AC Deep Jet Cleaning (2 Units)';
+    final summary = active?.serviceSummary ?? 'Concealed Pipe Leak & Tap Swap';
     final total = active?.totalAmount ?? 1499;
     final baseAmount = (total * 100 / 118).round();
     final gstAmount = total - baseAmount;

@@ -30,11 +30,11 @@ class CustomerStorageMapper {
     return CartLineItem(
       service: ServiceItemSpec(
         id: id,
-        categoryId: 'ac_service',
-        subCategoryId: 'ac_general',
-        title: (row['title'] as String?) ?? 'Service',
+        categoryId: 'plumbing',
+        subCategoryId: 'plumb_tap',
+        title: (row['title'] as String?) ?? 'Plumbing Service',
         price: (row['price_inr'] as num?)?.toInt() ?? 0,
-        imageAsset: 'assets/images/ac_service_hero.jpg',
+        imageAsset: 'assets/images/plumbing_service.jpg',
         description: '',
       ),
       quantity: quantity,

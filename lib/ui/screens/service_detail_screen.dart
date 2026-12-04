@@ -14,15 +14,15 @@ class ServiceDetailScreen extends StatefulWidget {
 }
 
 class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
-  int _acUnitsCount = 1;
-  bool _includeFoamSpray = false;
-  bool _includeDrainFlush = false;
-  String _selectedTonnage = '1.5 Ton';
+  int _unitsCount = 1;
+  bool _includeValveKit = false;
+  bool _includePressureTest = false;
+  String _selectedScope = '1 Bathroom';
 
   int get _totalPrice {
-    int total = _acUnitsCount * 499;
-    if (_includeFoamSpray) total += 149;
-    if (_includeDrainFlush) total += 99;
+    int total = _unitsCount * 449;
+    if (_includeValveKit) total += 129;
+    if (_includePressureTest) total += 99;
     return total;
   }
 
@@ -30,7 +30,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(title: const Text('Split AC Jet Cleaning')),
+      appBar: AppBar(title: const Text('Plumbing Leak & Mixer Service')),
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -68,7 +68,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const AppImage(
-            assetPath: 'assets/images/ac_service_hero.jpg',
+            assetPath: 'assets/images/plumbing_service.jpg',
             width: double.infinity,
             height: 160,
             borderRadius: AppTheme.cardRadius,
@@ -101,9 +101,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text('Split AC Deep Jet Cleaning', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                const Text('Concealed Leak & Mixer Service', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
                 const SizedBox(height: 4),
-                const Text('200 PSI Pressure · Indoor & Outdoor · 45 mins', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                const Text('Acoustic Pinpoint · Brass & CPVC · 45 mins', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
               ],
             ),
           ),
@@ -123,15 +123,15 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('AC Tonnage', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.textPrimary)),
+          const Text('Job Scope', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.textPrimary)),
           const SizedBox(height: 8),
           Row(
-            children: ['1 Ton', '1.5 Ton', '2 Ton+'].map((ton) {
-              final isSelected = _selectedTonnage == ton;
+            children: ['1 Bathroom', 'Kitchen & Sink', 'Full Flat'].map((scope) {
+              final isSelected = _selectedScope == scope;
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
-                  label: Text(ton),
+                  label: Text(scope),
                   selected: isSelected,
                   selectedColor: AppTheme.primaryLight,
                   backgroundColor: AppTheme.surfaceMuted,
@@ -141,7 +141,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     fontSize: 12,
                   ),
-                  onSelected: (_) => setState(() => _selectedTonnage = ton),
+                  onSelected: (_) => setState(() => _selectedScope = scope),
                 ),
               );
             }).toList(),
@@ -165,20 +165,20 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Power Jet Wash', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
+                const Text('Pipe Leak & Mixer Fix', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
                 const SizedBox(height: 2),
-                const Text('Coil jacket · Floor mat protection', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                const Text('PTFE thread seal · Joint pressure verify', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Text('₹499', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary)),
+                    const Text('₹449', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary)),
                     const SizedBox(width: 6),
-                    const Text('₹699', style: TextStyle(fontSize: 12, color: AppTheme.textMuted, decoration: TextDecoration.lineThrough)),
+                    const Text('₹599', style: TextStyle(fontSize: 12, color: AppTheme.textMuted, decoration: TextDecoration.lineThrough)),
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                       decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
-                      child: const Text('28% OFF', style: TextStyle(color: AppTheme.verifiedGreenDark, fontSize: 9, fontWeight: FontWeight.bold)),
+                      child: const Text('25% OFF', style: TextStyle(color: AppTheme.verifiedGreenDark, fontSize: 9, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -186,11 +186,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             ),
           ),
           _buildStepper(
-            count: _acUnitsCount,
+            count: _unitsCount,
             onDecrement: () {
-              if (_acUnitsCount > 1) setState(() => _acUnitsCount--);
+              if (_unitsCount > 1) setState(() => _unitsCount--);
             },
-            onIncrement: () => setState(() => _acUnitsCount++),
+            onIncrement: () => setState(() => _unitsCount++),
           ),
         ],
       ),
@@ -240,20 +240,20 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             contentPadding: EdgeInsets.zero,
             dense: true,
             activeColor: AppTheme.primary,
-            title: const Text('Foam Flush (+₹149)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-            subtitle: const Text('Anti-bacterial disinfectant', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
-            value: _includeFoamSpray,
-            onChanged: (val) => setState(() => _includeFoamSpray = val ?? false),
+            title: const Text('Valve & Washer Seal Kit (+₹129)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            subtitle: const Text('Brass nipple & silicone gasket pack', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+            value: _includeValveKit,
+            onChanged: (val) => setState(() => _includeValveKit = val ?? false),
           ),
           const Divider(height: 1, color: AppTheme.border),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
             activeColor: AppTheme.primary,
-            title: const Text('Drain Pipe Flush (+₹99)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            title: const Text('Drain Trap Unblock Flush (+₹99)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
             subtitle: const Text('High-pressure de-clog', style: TextStyle(fontSize: 10, color: AppTheme.textMuted)),
-            value: _includeDrainFlush,
-            onChanged: (val) => setState(() => _includeDrainFlush = val ?? false),
+            value: _includePressureTest,
+            onChanged: (val) => setState(() => _includePressureTest = val ?? false),
           ),
         ],
       ),
@@ -283,7 +283,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('₹$_totalPrice', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppTheme.textPrimary)),
-                  Text('$_acUnitsCount item(s)', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                  Text('$_unitsCount item(s)', style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                 ],
               ),
               const Spacer(),

@@ -19,8 +19,6 @@ import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
 import 'package:sahyak_customer/ui/screens/facility_amc_screen.dart';
 import 'package:sahyak_customer/ui/screens/help_topics_screen.dart';
 import 'package:sahyak_customer/ui/screens/plumbing_service_screen.dart';
-import 'package:sahyak_customer/ui/screens/solar_epc_detail_screen.dart';
-import 'package:sahyak_customer/ui/screens/solar_subsidy_screen.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
@@ -30,7 +28,7 @@ import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 
 void main() {
-  testWidgets('Chayan-Karo cloned shell renders 5-tab navigation & 10 home categories', (WidgetTester tester) async {
+  testWidgets('Customer shell renders 5-tab navigation & 4 prime home trades', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
@@ -46,10 +44,17 @@ void main() {
     expect(find.text('Profile'), findsOneWidget);
 
     expect(find.text('Search for services'), findsOneWidget);
-    expect(find.text('AC Service'), findsWidgets);
-    expect(find.text('Cleaning'), findsWidgets);
+    expect(find.text('Prime Home Services'), findsOneWidget);
+    expect(find.text('Plumbing'), findsWidgets);
     expect(find.text('Electrician'), findsWidgets);
-    expect(find.text('Solar Panel Installation'), findsWidgets);
+    expect(find.text('Carpenter'), findsWidgets);
+    expect(find.text('Masonry Work'), findsWidgets);
+
+    expect(find.text('Female Salon & Spa'), findsNothing);
+    expect(find.text('AC Service'), findsNothing);
+    expect(find.text('Solar Panel Installation'), findsNothing);
+    expect(find.text('Pest Control'), findsNothing);
+    expect(find.text('Caretaker'), findsNothing);
   });
 
   testWidgets('CategoryServicesScreen displays SH safe badge, Rate Card trigger & bottom cart dock', (WidgetTester tester) async {
@@ -64,7 +69,7 @@ void main() {
 
     expect(find.text('SH safe'), findsOneWidget);
     expect(find.text('View Rate Card'), findsOneWidget);
-    expect(find.text('11 service categories available'), findsOneWidget);
+    expect(find.text('6 service categories available'), findsOneWidget);
     expect(find.text('View Cart'), findsOneWidget);
   });
 
@@ -83,12 +88,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Trending searches'), findsOneWidget);
-    expect(find.text('Pedicure'), findsOneWidget);
+    expect(find.text('Masonry Work'), findsOneWidget);
 
-    await tester.tap(find.text('Pedicure'));
+    await tester.tap(find.text('Masonry Work'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Pedicure'), findsWidgets);
+    expect(find.textContaining('Tile Replacement'), findsOneWidget);
   });
 
   testWidgets('ReferralRewardsScreen, HelpTopicsScreen & PhoneOtpGatewayScreen render cleanly', (WidgetTester tester) async {
@@ -175,9 +180,9 @@ void main() {
 
     expect(find.text('Live Booking BK-90482'), findsOneWidget);
     expect(find.text('Ramesh Sharma'), findsOneWidget);
-    expect(find.text('₹1499'), findsOneWidget);
-    expect(find.text('₹1270'), findsOneWidget);
-    expect(find.text('₹229'), findsOneWidget);
+    expect(find.text('₹748'), findsOneWidget);
+    expect(find.text('₹634'), findsOneWidget);
+    expect(find.text('₹114'), findsOneWidget);
   });
 
   testWidgets('Bookings Previous tab and CitySelectorSheet render without overflow or layout crash',
@@ -208,7 +213,7 @@ void main() {
     expect(find.text('Ahmedabad Shivalik'), findsOneWidget);
   });
 
-  testWidgets('Trade desks strip routes cleanly to Solar & Electrician screens', (WidgetTester tester) async {
+  testWidgets('Prime trade desks strip routes cleanly to Plumbing & Electrician screens', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
@@ -217,30 +222,21 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text('PM Surya Subsidy'),
+      find.text('Plumbing & Pumps'),
       120,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.ensureVisible(find.text('PM Surya Subsidy'));
+    await tester.ensureVisible(find.text('Plumbing & Pumps'));
     await tester.pumpAndSettle();
 
-    expect(find.text('PM Surya Subsidy'), findsOneWidget);
-    await tester.tap(find.text('PM Surya Subsidy'));
+    expect(find.text('Plumbing & Pumps'), findsOneWidget);
+    await tester.tap(find.text('Plumbing & Pumps'));
     await tester.pumpAndSettle();
-    expect(find.byType(SolarSubsidyScreen), findsOneWidget);
-    expect(find.text('PM Surya Ghar Subsidy'), findsOneWidget);
+    expect(find.byType(PlumbingServiceScreen), findsOneWidget);
 
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ElectricianServiceScreen())));
     await tester.pumpAndSettle();
     expect(find.byType(ElectricianServiceScreen), findsOneWidget);
-
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: PlumbingServiceScreen())));
-    await tester.pumpAndSettle();
-    expect(find.byType(PlumbingServiceScreen), findsOneWidget);
-
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: SolarEpcDetailScreen())));
-    await tester.pumpAndSettle();
-    expect(find.byType(SolarEpcDetailScreen), findsOneWidget);
   });
 
   testWidgets('FacilityAmcScreen Book Site Inspection persists trade booking', (WidgetTester tester) async {

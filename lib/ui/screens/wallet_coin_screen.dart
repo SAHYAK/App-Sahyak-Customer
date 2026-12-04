@@ -47,7 +47,7 @@ class WalletCoinScreen extends ConsumerWidget {
                         style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white),
                       ),
                       const SizedBox(height: 4),
-                      const Text('Redeemable on AC, Cleaning & Electrical bookings', style: TextStyle(fontSize: 11.5, color: Colors.white)),
+                      const Text('Redeemable on Plumbing, Electrician, Carpenter & Masonry bookings', style: TextStyle(fontSize: 11.5, color: Colors.white)),
                     ],
                   ),
                 ),

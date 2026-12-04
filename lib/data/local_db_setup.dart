@@ -18,13 +18,24 @@ Future<Database> _openCustomerDatabase() async {
   final dbPath = p.join(dbDir, 'sahyak_customer.db');
   return openDatabase(
     dbPath,
-    version: 3,
+    version: 4,
     onCreate: (db, version) async => _createSchemaV2(db),
     onUpgrade: (db, oldVersion, newVersion) async {
       if (oldVersion < 3) {
         await _migrateV1ToV2(db);
       }
+      if (oldVersion < 4) {
+        await _migrateLegacyCatalogSeeds(db);
+      }
     },
+  );
+}
+
+Future<void> _migrateLegacyCatalogSeeds(Database db) async {
+  await db.delete('cart_items');
+  await db.delete(
+    'bookings_cache',
+    where: "id = 'BK-90482' AND payload_json LIKE '%Split AC%'",
   );
 }
 

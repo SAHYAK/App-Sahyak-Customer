@@ -12,11 +12,7 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
   @override
   CustomerSessionState build() {
     Future.microtask(_hydrateFromSqlite);
-    final initialCart = [
-      CartLineItem(service: kAllServices[3], quantity: 1),
-      CartLineItem(service: kAllServices[1], quantity: 1),
-      CartLineItem(service: kAllServices[0], quantity: 1),
-    ];
+    final initialCart = kDefaultSeedCart;
     return CustomerSessionState(
       isLoggedIn: true,
       phoneNumber: '+91 98765 43210',
@@ -26,22 +22,7 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
       fullAddress: 'Flat A-402, Gokul Horizon CHS, Bolinj, Virar West · 401303',
       walletCoins: 250,
       cartItems: initialCart,
-      upcomingBookings: const [
-        ActiveBookingSpec(
-          bookingId: 'BK-90482',
-          serviceSummary: 'Split AC Deep Jet Cleaning (2 Units)',
-          scheduledDate: 'Today, 30 Nov',
-          preferredTime: '10:00 AM - 12:00 PM',
-          address: 'Flat A-402, Gokul Horizon CHS, Bolinj, Virar West · 401303',
-          proName: 'Ramesh Sharma',
-          proMeta: 'Master HVAC · 420+ work · 4.9 rating',
-          paymentMethod: 'Pay after service (HQ UPI QR)',
-          totalAmount: 1499,
-          itemCount: 2,
-          startOtp: '8341',
-          status: 'Arriving in 18 min',
-        ),
-      ],
+      upcomingBookings: kDefaultSeedBookings,
       savedAddresses: kDefaultSavedAddresses,
     );
   }

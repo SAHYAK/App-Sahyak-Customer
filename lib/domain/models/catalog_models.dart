@@ -58,6 +58,7 @@ class ServiceItemSpec {
 class ServiceCategorySpec {
   final String id;
   final String title;
+  final String tagline;
   final String iconKey;
   final String bannerAsset;
   final String bannerTitle;
@@ -71,6 +72,7 @@ class ServiceCategorySpec {
   const ServiceCategorySpec({
     required this.id,
     required this.title,
+    this.tagline = '',
     required this.iconKey,
     required this.bannerAsset,
     required this.bannerTitle,

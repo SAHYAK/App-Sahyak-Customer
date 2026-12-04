@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
-import 'package:sahyak_customer/ui/screens/facility_amc_screen.dart';
 import 'package:sahyak_customer/ui/screens/plumbing_service_screen.dart';
-import 'package:sahyak_customer/ui/screens/solar_epc_detail_screen.dart';
-import 'package:sahyak_customer/ui/screens/solar_subsidy_screen.dart';
 
-/// Quick-launch strip exposing all specialized Sahyak Pro & Trade screens cleanly from Home.
+/// Quick-launch strip exposing Sahyak's 4 Prime Trade desks directly from Home.
 class ProTradeDesksStrip extends StatelessWidget {
   const ProTradeDesksStrip({super.key});
 
@@ -14,34 +13,28 @@ class ProTradeDesksStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final desks = [
       (
-        title: 'PM Surya Subsidy',
-        badge: '₹78k DBT',
-        icon: Icons.solar_power_outlined,
-        builder: () => const SolarSubsidyScreen(),
-      ),
-      (
-        title: 'Solar EPC Kit',
-        badge: '2-10 kW',
-        icon: Icons.bolt_outlined,
-        builder: () => const SolarEpcDetailScreen(),
-      ),
-      (
-        title: 'Electrician Pro',
-        badge: 'MCB & 3-Ph',
-        icon: Icons.electrical_services_outlined,
-        builder: () => const ElectricianServiceScreen(),
-      ),
-      (
         title: 'Plumbing & Pumps',
         badge: 'Leak & Booster',
         icon: Icons.water_drop_outlined,
         builder: () => const PlumbingServiceScreen(),
       ),
       (
-        title: 'Factory & RWA AMC',
-        badge: 'Chiller / HT',
-        icon: Icons.precision_manufacturing_outlined,
-        builder: () => const FacilityAmcScreen(),
+        title: 'Electrician Pro',
+        badge: 'MCB & Wiring',
+        icon: Icons.electrical_services_outlined,
+        builder: () => const ElectricianServiceScreen(),
+      ),
+      (
+        title: 'Carpenter & Locks',
+        badge: 'Doors & Hinges',
+        icon: Icons.handyman_outlined,
+        builder: () => CategoryServicesScreen(category: kAllCategories[2]),
+      ),
+      (
+        title: 'Masonry & Tiling',
+        badge: 'Tiles & Seal',
+        icon: Icons.foundation_outlined,
+        builder: () => CategoryServicesScreen(category: kAllCategories[3]),
       ),
     ];
 
@@ -49,7 +42,7 @@ class ProTradeDesksStrip extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Specialized Trade & Solar Desks',
+          'Prime Trade Desks',
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
         ),
         const SizedBox(height: 10),
@@ -64,7 +57,7 @@ class ProTradeDesksStrip extends StatelessWidget {
               return GestureDetector(
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => d.builder())),
                 child: Container(
-                  width: 148,
+                  width: 152,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: AppTheme.surface,

@@ -8,29 +8,6 @@ import 'package:sahyak_customer/domain/customer_repository.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
 
-List<CartLineItem> get kDefaultSeedCart => [
-  CartLineItem(service: kAllServices[3], quantity: 1),
-  CartLineItem(service: kAllServices[1], quantity: 1),
-  CartLineItem(service: kAllServices[0], quantity: 1),
-];
-
-const List<ActiveBookingSpec> kDefaultSeedBookings = [
-  ActiveBookingSpec(
-    bookingId: 'BK-90482',
-    serviceSummary: 'Split AC Deep Jet Cleaning (2 Units)',
-    scheduledDate: 'Today, 30 Nov',
-    preferredTime: '10:00 AM - 12:00 PM',
-    address: 'Flat A-402, Gokul Horizon CHS, Bolinj, Virar West · 401303',
-    proName: 'Ramesh Sharma',
-    proMeta: 'Master HVAC · 420+ work · 4.9 rating',
-    paymentMethod: 'Pay after service (HQ UPI QR)',
-    totalAmount: 1499,
-    itemCount: 2,
-    startOtp: '8341',
-    status: 'Arriving in 18 min',
-  ),
-];
-
 /// SQLite-backed implementation of [CustomerRepository] using `sqflite`.
 class SqliteCustomerRepository implements CustomerRepository {
   @override

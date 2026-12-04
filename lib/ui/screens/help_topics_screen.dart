@@ -38,7 +38,7 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
     {
       'icon': Icons.security_rounded,
       'title': 'Claim Warranty',
-      'body': 'All standard repairs and jet cleaning services include a 30-day free rework guarantee with ₹10,000 service protection.',
+      'body': 'All standard plumbing, electrical, carpentry & masonry jobs include a 30-day free rework guarantee with ₹10,000 service protection.',
     },
   ];
 

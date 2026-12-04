@@ -24,25 +24,25 @@ class ServiceScopeCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _buildScopeItem('Indoor Coils', 'assets/images/coil_wash_inclusion.jpg'),
+                child: _buildScopeItem('Tap & Mixer', 'assets/images/plumbing_service.jpg'),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _buildScopeItem('Outdoor Unit', 'assets/images/outdoor_unit_inclusion.jpg'),
+                child: _buildScopeItem('MCB & Panel', 'assets/images/electrician_service.jpg'),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _buildScopeItem('Diagnostics', 'assets/images/appliance_repair.jpg'),
+                child: _buildScopeItem('Tile & Seal', 'assets/images/masonry_work.jpg'),
               ),
             ],
           ),
           const SizedBox(height: 10),
           const Divider(height: 1, color: AppTheme.border),
           const SizedBox(height: 8),
-          _buildCheckItem(true, '200 PSI jet wash of coils and blower wheel'),
-          _buildCheckItem(true, 'Outdoor condenser unit wash with jacket'),
-          _buildCheckItem(true, 'Post-service cleanup with zero floor stains'),
-          _buildCheckItem(false, 'Freon gas refill (Rate card: ₹1,850)'),
+          _buildCheckItem(true, 'Acoustic leak inspection & pressure-tested PTFE seal'),
+          _buildCheckItem(true, 'CPVC/UPVC solvent welding & brass valve check'),
+          _buildCheckItem(true, 'Post-service workspace wipe-down with zero mess'),
+          _buildCheckItem(false, 'Concealed wall chisel & masonry patch (Rate card: ₹499)'),
         ],
       ),
     );

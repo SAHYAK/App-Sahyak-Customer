@@ -29,12 +29,10 @@ class CoreApiSyncClient {
 
   String _inferServiceId(String summary) {
     final lower = summary.toLowerCase();
-    if (lower.contains('solar')) return 'solar-surya-survey';
-    if (lower.contains('mcb') || lower.contains('electric')) return 'elec-mcb-audit';
-    if (lower.contains('plumb') || lower.contains('tap') || lower.contains('pipe')) {
-      return 'plumb-leak-fix';
+    if (lower.contains('mcb') || lower.contains('electric') || lower.contains('wiring')) {
+      return 'elec-mcb-audit';
     }
-    return 'ac-foam-jet';
+    return 'plumb-leak-fix';
   }
 
   Future<bool> checkHealth() async {

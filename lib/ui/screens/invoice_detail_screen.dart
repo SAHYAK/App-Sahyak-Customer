@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Digital GST Tax Invoice & Warranty Card Sub-Screen.
 /// Follows UI Anti-Chaos Protocol: clean tabular breakdown, zero fluff, 1 primary action.
@@ -85,7 +86,7 @@ class InvoiceDetailScreen extends StatelessWidget {
               backgroundColor: AppTheme.primary,
               minimumSize: const Size.fromHeight(48),
             ),
-            icon: const Icon(Icons.receipt_long_rounded, size: 18),
+            icon: SahyakIcons.gstInvoice(size: 18),
             label: const Text('Copy GST Invoice'),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: _formattedInvoiceText()));
@@ -191,11 +192,9 @@ class InvoiceDetailScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                isWarrantyActive ? Icons.verified_user_rounded : Icons.info_outline_rounded,
-                color: isWarrantyActive ? AppTheme.verifiedGreenDark : AppTheme.textMuted,
-                size: 20,
-              ),
+              isWarrantyActive
+                  ? SahyakIcons.freeReworkShield(size: 22)
+                  : const Icon(Icons.info_outline_rounded, color: AppTheme.textMuted, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

@@ -5,6 +5,7 @@ import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Slot Selection & Checkout Modal Bottom Sheet based on Urban Company.
 /// Pure 100% Crisp Light Mode.
@@ -58,11 +59,11 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
                   const SizedBox(height: 12),
                   _buildDateCarousel(),
                   const SizedBox(height: 16),
-                  _buildSlotCategory('Morning', _morningSlots),
+                  _buildSlotCategory('Morning', _morningSlots, SahyakIcons.morningSlot(size: 16)),
                   const SizedBox(height: 12),
-                  _buildSlotCategory('Afternoon', _afternoonSlots),
+                  _buildSlotCategory('Afternoon', _afternoonSlots, SahyakIcons.afternoonSlot(size: 16)),
                   const SizedBox(height: 12),
-                  _buildSlotCategory('Evening', _eveningSlots),
+                  _buildSlotCategory('Evening', _eveningSlots, SahyakIcons.eveningSlot(size: 16)),
                   const SizedBox(height: 20),
                   _buildAddressCard(),
                   const SizedBox(height: 16),
@@ -124,11 +125,17 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
     );
   }
 
-  Widget _buildSlotCategory(String title, List<String> slots) {
+  Widget _buildSlotCategory(String title, List<String> slots, Widget periodIcon) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.textMuted)),
+        Row(
+          children: [
+            periodIcon,
+            const SizedBox(width: 6),
+            Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppTheme.textSecondary)),
+          ],
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -177,7 +184,7 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.home_rounded, color: AppTheme.primary, size: 24),
+            SahyakIcons.homePin(size: 24),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -203,12 +210,14 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
         const SizedBox(height: 8),
         _buildPaymentOption(
           id: 'post_service',
+          leadingIcon: SahyakIcons.payAfterService(size: 22),
           title: 'Pay After Service (Zero Advance Risk)',
           subtitle: 'Pay directly via UPI QR after inspecting completed work',
         ),
         const SizedBox(height: 8),
         _buildPaymentOption(
           id: 'online',
+          leadingIcon: SahyakIcons.payOnlineNow(size: 22),
           title: 'Pay Online via UPI (Save ₹50)',
           subtitle: 'Instant confirmation · 100% refundable up to 2 hrs before slot',
         ),
@@ -216,7 +225,12 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
     );
   }
 
-  Widget _buildPaymentOption({required String id, required String title, required String subtitle}) {
+  Widget _buildPaymentOption({
+    required String id,
+    required Widget leadingIcon,
+    required String title,
+    required String subtitle,
+  }) {
     final isSelected = _paymentMethod == id;
     return GestureDetector(
       onTap: () => setState(() => _paymentMethod = id),
@@ -234,6 +248,8 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
               color: isSelected ? AppTheme.primaryDark : AppTheme.textMuted,
               size: 20,
             ),
+            const SizedBox(width: 10),
+            leadingIcon,
             const SizedBox(width: 10),
             Expanded(
               child: Column(

@@ -111,12 +111,8 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        session.coreOnline ? Icons.cloud_done_rounded : Icons.storage_rounded,
-                        size: 13,
-                        color: session.coreOnline ? AppTheme.verifiedGreenDark : AppTheme.textMuted,
-                      ),
-                      const SizedBox(width: 5),
+                      SahyakIcons.liveStatusSync(size: 16),
+                      const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           session.coreOnline ? 'Core Live' : 'Local SQLite',
@@ -187,8 +183,8 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    const Icon(Icons.schedule_rounded, size: 14, color: AppTheme.textMuted),
-                    const SizedBox(width: 4),
+                    SahyakIcons.arrivalWindow(size: 15),
+                    const SizedBox(width: 5),
                     Expanded(child: Text(b.preferredTime, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted))),
                     const Text('Track Live →', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.primaryDark)),
                   ],
@@ -310,7 +306,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppTheme.primaryDark, padding: EdgeInsets.zero),
-                    icon: const Icon(Icons.receipt_long_rounded, size: 16),
+                    icon: SahyakIcons.gstInvoice(size: 16),
                     label: const Text('View Invoice', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                     onPressed: () => Navigator.push(
                       context,
@@ -339,11 +335,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                     side: const BorderSide(color: AppTheme.border),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   ),
-                  icon: Icon(
-                    savedRating != null ? Icons.star_rounded : Icons.star_outline_rounded,
-                    size: 14,
-                    color: savedRating != null ? const Color(0xFFF59E0B) : AppTheme.textSecondary,
-                  ),
+                  icon: SahyakIcons.rateService(size: 16),
                   label: Text(
                     savedRating != null ? 'Rated $savedRating★' : 'Rate Service',
                     maxLines: 1,

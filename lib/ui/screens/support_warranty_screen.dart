@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// 30-Day Free Rework Claim & Customer Support Sub-Screen.
 /// Strictly follows UI Anti-Chaos Protocol:
@@ -72,11 +73,11 @@ class _SupportWarrantyScreenState extends State<SupportWarrantyScreen> {
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         border: Border.all(color: AppTheme.verifiedGreen),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.verified_user_rounded, color: AppTheme.verifiedGreenDark, size: 24),
-          SizedBox(width: 10),
-          Expanded(
+          SahyakIcons.freeReworkShield(size: 26),
+          const SizedBox(width: 10),
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -204,11 +205,7 @@ class _SupportWarrantyScreenState extends State<SupportWarrantyScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.schedule_rounded,
-                      color: isSelected ? AppTheme.primaryDark : AppTheme.textMuted,
-                      size: 18,
-                    ),
+                    SahyakIcons.arrivalWindow(size: 18),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(

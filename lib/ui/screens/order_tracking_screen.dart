@@ -5,6 +5,7 @@ import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Live Order Tracking Screen synced with Booking ID, 4-digit Start OTP (`8341`), and GST breakdown.
 class OrderTrackingScreen extends ConsumerWidget {
@@ -31,7 +32,7 @@ class OrderTrackingScreen extends ConsumerWidget {
         title: Text('Live Booking ${active?.bookingId ?? ''}'.trim()),
         actions: [
           IconButton(
-            icon: const Icon(Icons.sync_rounded),
+            icon: SahyakIcons.liveStatusSync(size: 22),
             tooltip: 'Sync live status',
             onPressed: () => ref.read(customerSessionProvider.notifier).refreshFromCore(),
           ),
@@ -69,9 +70,13 @@ class OrderTrackingScreen extends ConsumerWidget {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.directions_bike_rounded, color: AppTheme.primaryDark, size: 24),
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFBEB),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFFDE68A)),
+            ),
+            child: SahyakIcons.specialistEnRoute(size: 26),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -102,7 +107,7 @@ class OrderTrackingScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.lock_rounded, color: AppTheme.primaryDark, size: 16),
+              SahyakIcons.startOtpGate(size: 20),
               const SizedBox(width: 6),
               Text(
                 'CUSTOMER START OTP',
@@ -191,9 +196,20 @@ class OrderTrackingScreen extends ConsumerWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
-                child: const Text('Police Verified', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.verifiedGreenDark)),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppTheme.verifiedGreenBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFA7F3D0)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SahyakIcons.policeVerified(size: 15),
+                    const SizedBox(width: 4),
+                    const Text('Police Verified', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.verifiedGreenDark)),
+                  ],
+                ),
               ),
             ],
           ),
@@ -222,7 +238,7 @@ class OrderTrackingScreen extends ConsumerWidget {
                     message: 'Hi $proName, checking status on Sahyak Booking $bookingId ($summary). Start OTP: $otp.',
                     fallbackNotice: 'WhatsApp unavailable. Copied message for $proName.',
                   ),
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
+                  icon: SahyakIcons.whatsAppChat(size: 18),
                   label: const Text('WhatsApp', style: TextStyle(fontSize: 13)),
                 ),
               ),

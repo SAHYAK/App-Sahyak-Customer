@@ -345,7 +345,7 @@ void main() {
     expect(recorded.any((c) => c.method == 'shareText'), isTrue);
   });
 
-  testWidgets('SahyakIcons renders all 16 bespoke vector emblems and replaces legacy stock icons',
+  testWidgets('SahyakIcons renders all 32 bespoke vector emblems and replaces legacy stock icons',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -368,12 +368,28 @@ void main() {
               SahyakIcons.jobScope(),
               SahyakIcons.siteInspection(),
               SahyakIcons.popularFlame(),
+              SahyakIcons.morningSlot(),
+              SahyakIcons.afternoonSlot(),
+              SahyakIcons.eveningSlot(),
+              SahyakIcons.arrivalWindow(),
+              SahyakIcons.autoDispatch(),
+              SahyakIcons.payAfterService(),
+              SahyakIcons.payOnlineNow(),
+              SahyakIcons.editCheckout(),
+              SahyakIcons.specialistEnRoute(),
+              SahyakIcons.startOtpGate(),
+              SahyakIcons.policeVerified(),
+              SahyakIcons.liveStatusSync(),
+              SahyakIcons.whatsAppChat(),
+              SahyakIcons.gstInvoice(),
+              SahyakIcons.rateService(),
+              SahyakIcons.freeReworkShield(),
             ],
           ),
         ),
       ),
     );
-    expect(find.byType(CustomPaint), findsAtLeastNWidgets(16));
+    expect(find.byType(CustomPaint), findsAtLeastNWidgets(32));
 
     await tester.pumpWidget(
       ProviderScope(
@@ -382,6 +398,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.bolt_outlined), findsNothing);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: OrderTrackingScreen())));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.directions_bike_rounded), findsNothing);
+    expect(find.byIcon(Icons.sync_rounded), findsNothing);
 
     await tester.pumpWidget(const ProviderScope(child: SahyakCustomerApp()));
     await tester.pumpAndSettle();

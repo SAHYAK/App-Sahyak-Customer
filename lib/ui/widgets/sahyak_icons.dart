@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_badge_painters.dart';
+import 'package:sahyak_customer/ui/widgets/icons/sahyak_checkout_painters.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
+import 'package:sahyak_customer/ui/widgets/icons/sahyak_tracking_painters.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_trade_painters.dart';
+import 'package:sahyak_customer/ui/widgets/icons/sahyak_warranty_painters.dart';
 
-/// Centralized Sahyak Architectural Duotone Vector Icon Library (`16` bespoke icons).
+/// Centralized Sahyak Architectural Duotone Vector Icon Library (`32` bespoke icons).
 /// Keeps every navigation control, prime trade, trust badge, and search pill aligned
 /// to Sahyak's Ochre Amber (`#D97706`), Charcoal Slate (`#1E293B`), and Emerald (`#059669`) palette.
 class SahyakIcons {
@@ -77,4 +80,54 @@ class SahyakIcons {
         return plumbing(size: size);
     }
   }
+
+  // Sheet 2 · Slot Booking & Checkout Controls
+  static Widget morningSlot({double size = 16}) =>
+      _box(const MorningSlotPainter(), size);
+
+  static Widget afternoonSlot({double size = 16}) =>
+      _box(const AfternoonSlotPainter(), size);
+
+  static Widget eveningSlot({double size = 16}) =>
+      _box(const EveningSlotPainter(), size);
+
+  static Widget arrivalWindow({double size = 20}) =>
+      _box(const ArrivalWindowPainter(), size);
+
+  static Widget autoDispatch({double size = 20}) =>
+      _box(const AutoDispatchPainter(), size);
+
+  static Widget payAfterService({double size = 22}) =>
+      _box(const PayAfterServicePainter(), size);
+
+  static Widget payOnlineNow({double size = 22}) =>
+      _box(const PayOnlineNowPainter(), size);
+
+  static Widget editCheckout({double size = 22}) =>
+      _box(const EditCheckoutPainter(), size);
+
+  // Sheet 2 · Live Tracking, Bookings & Warranty Controls
+  static Widget specialistEnRoute({double size = 24}) =>
+      _box(const SpecialistEnRoutePainter(), size);
+
+  static Widget startOtpGate({double size = 22}) =>
+      _box(const StartOtpGatePainter(), size);
+
+  static Widget policeVerified({double size = 15}) =>
+      _box(const PoliceVerifiedPainter(), size);
+
+  static Widget liveStatusSync({double size = 20}) =>
+      _box(const LiveStatusSyncPainter(), size);
+
+  static Widget whatsAppChat({double size = 18}) =>
+      _box(const WhatsAppChatPainter(), size);
+
+  static Widget gstInvoice({double size = 18}) =>
+      _box(const GstTaxInvoicePainter(), size);
+
+  static Widget rateService({double size = 16}) =>
+      _box(const RateServicePainter(), size);
+
+  static Widget freeReworkShield({double size = 24}) =>
+      _box(const FreeReworkShieldPainter(), size);
 }

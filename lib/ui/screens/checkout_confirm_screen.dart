@@ -94,7 +94,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
           ),
           const Divider(height: 20, color: AppTheme.border),
           _editableInfoRow(
-            iconWidget: const Icon(Icons.access_time_rounded, size: 20, color: AppTheme.textSecondary),
+            iconWidget: SahyakIcons.arrivalWindow(size: 20),
             title: 'Scheduled',
             subtitle: widget.scheduledDateLabel,
             onEdit: () => Navigator.pop(context),
@@ -103,8 +103,8 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SahyakIcons.shSafe(size: 20),
-              const SizedBox(width: 12),
+              SahyakIcons.autoDispatch(size: 22),
+              const SizedBox(width: 10),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,9 +144,9 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
           ),
         ),
         IconButton(
-          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
           padding: EdgeInsets.zero,
-          icon: const Icon(Icons.edit_outlined, size: 18, color: AppTheme.primary),
+          icon: SahyakIcons.editCheckout(size: 24),
           onPressed: onEdit,
         ),
       ],
@@ -179,7 +179,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.schedule_rounded, size: 18, color: AppTheme.textPrimary),
+                  SahyakIcons.arrivalWindow(size: 20),
                   const SizedBox(width: 10),
                   Text(_preferredTime, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   const Spacer(),
@@ -225,7 +225,9 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
             color: isSelected ? AppTheme.primaryDark : AppTheme.textMuted,
             size: 20,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
+          value == 'after' ? SahyakIcons.payAfterService(size: 20) : SahyakIcons.payOnlineNow(size: 20),
+          const SizedBox(width: 8),
           Expanded(
             child: RichText(
               text: TextSpan(

@@ -117,7 +117,7 @@ const List<ServiceItemSpec> kExtendedTradeServices = [
     originalPrice: 749,
     rating: 4.9,
     durationLabel: '65min',
-    imageAsset: 'assets/images/masonry_work.jpg',
+    imageAsset: 'assets/images/services/masonry_tile_marble_laying.jpg',
     description:
         'Careful lifting of loose or buckled floor/wall tiles without cracking adjacent slabs, polymer adhesive bed & epoxy grouting.',
     bullets: [
@@ -135,7 +135,7 @@ const List<ServiceItemSpec> kExtendedTradeServices = [
     originalPrice: 649,
     rating: 4.9,
     durationLabel: '50min',
-    imageAsset: 'assets/images/masonry_work.jpg',
+    imageAsset: 'assets/images/services/masonry_granite_countertop.jpg',
     description:
         'Loose ceramic washbasin bracket anchoring, kitchen granite sink seating, and mould-resistant sanitary silicone gap seal.',
     bullets: [

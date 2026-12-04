@@ -29,7 +29,7 @@ class _ProblemPhotoPickerCardState extends State<ProblemPhotoPickerCard> {
     (label: 'Leaking Pipe / Valve', asset: 'assets/images/services/plumbing_concealed_pipe_leak.jpg'),
     (label: 'Tripped MCB / Panel', asset: 'assets/images/services/electrician_mcb_replacement.jpg'),
     (label: 'Cupboard Hinge / Lock', asset: 'assets/images/services/carpenter_cupboard_hinge_channel.jpg'),
-    (label: 'Loose / Cracked Tile', asset: 'assets/images/masonry_work.jpg'),
+    (label: 'Loose / Cracked Tile', asset: 'assets/images/services/masonry_tile_marble_laying.jpg'),
   ];
 
   @override

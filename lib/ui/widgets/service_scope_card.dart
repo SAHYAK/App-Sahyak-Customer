@@ -25,9 +25,9 @@ class ServiceScopeCard extends StatelessWidget {
         ];
       case 'masonry':
         return const [
-          (label: 'Tile & Grout', asset: 'assets/images/masonry_work.jpg'),
-          (label: 'Wall Plaster', asset: 'assets/images/masonry_work.jpg'),
-          (label: 'Waterproof Seal', asset: 'assets/images/masonry_work.jpg'),
+          (label: 'Tile & Grout', asset: 'assets/images/services/masonry_tile_marble_laying.jpg'),
+          (label: 'Wall Plaster', asset: 'assets/images/services/masonry_wall_crack_plastering.jpg'),
+          (label: 'Waterproof Seal', asset: 'assets/images/services/masonry_balcony_waterproofing.jpg'),
         ];
       case 'plumbing':
       default:

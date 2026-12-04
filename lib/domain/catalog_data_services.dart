@@ -166,7 +166,7 @@ const List<ServiceItemSpec> kCoreServicesBase = [
     originalPrice: 999,
     rating: 4.9,
     durationLabel: '75min',
-    imageAsset: 'assets/images/masonry_work.jpg',
+    imageAsset: 'assets/images/services/masonry_tile_marble_laying.jpg',
     description:
         'Loose or cracked floor/wall tile chiseling, notched-trowel polymer adhesive bed, and spirit-level alignment.',
     bullets: [
@@ -183,7 +183,7 @@ const List<ServiceItemSpec> kCoreServicesBase = [
     price: 499,
     rating: 4.8,
     durationLabel: '60min',
-    imageAsset: 'assets/images/masonry_work.jpg',
+    imageAsset: 'assets/images/services/masonry_wall_crack_plastering.jpg',
     description:
         'V-groove opening of hairline or damp wall cracks filled with polymer-modified sand-cement mortar.',
     bullets: [
@@ -199,7 +199,7 @@ const List<ServiceItemSpec> kCoreServicesBase = [
     price: 1199,
     rating: 4.9,
     durationLabel: '90min',
-    imageAsset: 'assets/images/masonry_work.jpg',
+    imageAsset: 'assets/images/services/masonry_balcony_waterproofing.jpg',
     description:
         'Seepage arrest around nahani traps, tile corners, and wall-floor skirtings using chemical sealant.',
     bullets: [
@@ -241,7 +241,7 @@ const List<ServiceItemSpec> kCoreServicesBase = [
     price: 249,
     rating: 4.8,
     durationLabel: '20min',
-    imageAsset: 'assets/images/masonry_work.jpg',
+    imageAsset: 'assets/images/services/masonry_bathroom_grout_seal.jpg',
     description: 'Quick waterproof polymer grout seal around washbasin & kitchen sink edges.',
     isAddon: true,
   ),

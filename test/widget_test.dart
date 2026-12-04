@@ -457,17 +457,16 @@ void main() {
 
   testWidgets('Dedicated sub-service & SKU assets resolve cleanly without placeholder headshots',
       (WidgetTester tester) async {
-    const slicedTrades = {'plumbing', 'electrician', 'carpenter'};
-    for (final cat in kAllCategories.where((c) => slicedTrades.contains(c.id))) {
+    for (final cat in kAllCategories) {
       final paths = cat.subCategories.map((s) => s.imageAsset).toList();
       expect(paths.every((p) => p.startsWith('assets/images/services/')), isTrue);
-      expect(paths.toSet().length, greaterThanOrEqualTo(6), reason: '${cat.id} should map distinct service images');
+      expect(paths.toSet().length, greaterThanOrEqualTo(6), reason: '${cat.id} should map 6 distinct service images');
       for (final p in paths) {
         final data = await rootBundle.load(p);
         expect(data.lengthInBytes, greaterThan(1000));
       }
     }
-    for (final srv in kAllServices.where((s) => slicedTrades.contains(s.categoryId))) {
+    for (final srv in kAllServices) {
       expect(srv.imageAsset.startsWith('assets/images/services/'), isTrue);
       final data = await rootBundle.load(srv.imageAsset);
       expect(data.lengthInBytes, greaterThan(1000));

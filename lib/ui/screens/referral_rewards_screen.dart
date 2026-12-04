@@ -12,7 +12,7 @@ class ReferralRewardsScreen extends StatelessWidget {
   static const String _storeUrl =
       'https://play.google.com/store/apps/details?id=in.sahyak.sahyak_customer&referrer=$_referralCode';
   static const String _inviteMessage =
-      'Book police-verified Plumbing, Electrician, Carpenter & Masonry specialists on Sahyak! Use code $_referralCode for ₹150 Sahyak Coin: $_storeUrl';
+      'Book police-verified Plumbing, Electrician, Carpenter & Masonry specialists on Sahyak! Use code $_referralCode for ₹150 off your first booking: $_storeUrl';
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +95,7 @@ class ReferralRewardsScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _buildHowStep('2', 'They sign up with your code', 'Friends book Plumbing, Electrician, Carpenter, or Masonry services.'),
           const SizedBox(height: 12),
-          _buildHowStep('3', 'Both earn Sahyak Coins', 'Get ₹150 credit added to Sahyak Wallet after 1st service.'),
+          _buildHowStep('3', 'Both get ₹150 discount', 'Enjoy ₹150 off automatically on your next booking after 1st service.'),
           const SizedBox(height: 24),
         ],
       ),
@@ -122,7 +122,7 @@ class ReferralRewardsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Both earn ₹150 Sahyak Coin on first completed service.',
+            'Get ₹150 instant discount each on first completed service.',
             style: TextStyle(fontSize: 13, height: 1.35, color: Colors.white),
           ),
           const SizedBox(height: 16),

@@ -10,14 +10,13 @@ import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/city_selector_sheet.dart';
 import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
-import 'package:sahyak_customer/ui/screens/wallet_coin_screen.dart';
 import 'package:sahyak_customer/ui/widgets/category_grid_tile.dart';
 import 'package:sahyak_customer/ui/widgets/home_promo_carousel.dart';
 import 'package:sahyak_customer/ui/widgets/pro_trade_desks_strip.dart';
 import 'package:sahyak_customer/ui/widgets/service_showcase_cards.dart';
 
 /// Discovery Home Feed focused on the 4 prime home trades:
-/// Elevated Location/Wallet/Cart/Search Header + 2x2 Prime Trade Bento Grid +
+/// Elevated Location/Cart/Search Header + 2x2 Prime Trade Bento Grid +
 /// Prime Promo Carousel + "Most used services" row + 4 Core Trade Showcases.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -147,25 +146,6 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.account_balance_wallet_outlined, color: AppTheme.textPrimary, size: 24),
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletCoinScreen())),
-                    ),
-                    Positioned(
-                      right: 6,
-                      bottom: 8,
-                      child: Container(
-                        width: 14,
-                        height: 14,
-                        decoration: const BoxDecoration(color: AppTheme.primary, shape: BoxShape.circle),
-                        child: const Icon(Icons.add, size: 10, color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
                 Stack(
                   alignment: Alignment.center,
                   children: [

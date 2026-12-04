@@ -26,9 +26,9 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
       'body': 'Pick a trade category, add transparent fixed-rate items to cart, choose a preferred date & time window, and share your 4-digit Start OTP when the partner arrives.',
     },
     {
-      'icon': Icons.monetization_on_outlined,
-      'title': 'Payment & Sahyak Coin',
-      'body': 'Pay after service completion via UPI QR or cash, or pay online upfront. Sahyak Coins from referrals auto-apply at checkout.',
+      'icon': Icons.payment_outlined,
+      'title': 'Payment Options',
+      'body': 'Pay after service completion via UPI QR or cash, or pay online upfront with an instant GST invoice.',
     },
     {
       'icon': Icons.verified_user_outlined,

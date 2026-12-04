@@ -8,7 +8,6 @@ class CustomerSessionState {
   final String addressTag;
   final String locationLabel;
   final String fullAddress;
-  final int walletCoins;
   final List<CartLineItem> cartItems;
   final List<ActiveBookingSpec> upcomingBookings;
   final List<SavedAddressSpec> savedAddresses;
@@ -22,7 +21,6 @@ class CustomerSessionState {
     required this.addressTag,
     required this.locationLabel,
     required this.fullAddress,
-    required this.walletCoins,
     required this.cartItems,
     required this.upcomingBookings,
     this.savedAddresses = kDefaultSavedAddresses,
@@ -47,7 +45,6 @@ class CustomerSessionState {
     String? addressTag,
     String? locationLabel,
     String? fullAddress,
-    int? walletCoins,
     List<CartLineItem>? cartItems,
     List<ActiveBookingSpec>? upcomingBookings,
     List<SavedAddressSpec>? savedAddresses,
@@ -61,7 +58,6 @@ class CustomerSessionState {
       addressTag: addressTag ?? this.addressTag,
       locationLabel: locationLabel ?? this.locationLabel,
       fullAddress: fullAddress ?? this.fullAddress,
-      walletCoins: walletCoins ?? this.walletCoins,
       cartItems: cartItems ?? this.cartItems,
       upcomingBookings: upcomingBookings ?? this.upcomingBookings,
       savedAddresses: savedAddresses ?? this.savedAddresses,

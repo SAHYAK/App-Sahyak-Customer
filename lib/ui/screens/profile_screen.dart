@@ -7,11 +7,10 @@ import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
-import 'package:sahyak_customer/ui/screens/wallet_coin_screen.dart';
 import 'package:sahyak_customer/ui/widgets/logged_out_prompt_view.dart';
 
 /// User Profile Hub matching Chayan-Karo `Light_01_user_profile_hub.png` (guest state)
-/// and clean profile hub with Account settings, Help Center & Wallet links when signed in.
+/// and clean profile hub with Account settings, GST Invoices & Help Center links when signed in.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -88,11 +87,6 @@ class ProfileScreen extends ConsumerWidget {
                   Icons.location_on_outlined,
                   'Manage Addresses',
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageAddressesScreen())),
-                ),
-                _menuTile(
-                  Icons.account_balance_wallet_outlined,
-                  'Payment & Sahyak Coin (₹${session.walletCoins})',
-                  () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletCoinScreen())),
                 ),
                 _menuTile(
                   Icons.receipt_long_outlined,

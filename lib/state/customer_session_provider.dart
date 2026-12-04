@@ -20,7 +20,6 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
       addressTag: 'HOME',
       locationLabel: 'Virar West, Mumbai - 401303',
       fullAddress: 'Flat A-402, Gokul Horizon CHS, Bolinj, Virar West · 401303',
-      walletCoins: 250,
       cartItems: initialCart,
       upcomingBookings: kDefaultSeedBookings,
       savedAddresses: kDefaultSavedAddresses,

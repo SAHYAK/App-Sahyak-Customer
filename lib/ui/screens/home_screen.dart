@@ -35,27 +35,9 @@ class HomeScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Prime Home Services',
-                        style: AppTheme.display(size: 16.5, weight: FontWeight.w800),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppTheme.verifiedGreenBg,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppTheme.verifiedGreen.withAlpha(70)),
-                      ),
-                      child: const Text(
-                        '4 Core Trades',
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppTheme.verifiedGreenDark),
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Prime Home Services',
+                  style: AppTheme.display(size: 16.5, weight: FontWeight.w800),
                 ),
                 const SizedBox(height: 10),
                 _buildCategoryGrid(context),

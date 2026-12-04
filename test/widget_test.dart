@@ -27,7 +27,6 @@ import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/profile_screen.dart';
 import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
-import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 void main() {
@@ -131,7 +130,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: HelpTopicsScreen())));
     await tester.pumpAndSettle();
     expect(find.text('All Topics'), findsOneWidget);
-    expect(find.text('Claim Warranty'), findsOneWidget);
+    expect(find.text('Claim Warranty'), findsNothing);
 
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: PhoneOtpGatewayScreen())));
     await tester.pumpAndSettle();
@@ -153,9 +152,10 @@ void main() {
     expect(find.text('Log In'), findsOneWidget);
   });
 
-  testWidgets('Post-service sub-screens (Warranty, Addresses, Invoice) work', (WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(home: SupportWarrantyScreen()));
-    expect(find.text('Book Free Revisit'), findsOneWidget);
+  testWidgets('Home and post-service screens exclude removed warranty and trade-count chips', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: SahyakCustomerApp()));
+    await tester.pumpAndSettle();
+    expect(find.text('4 Core Trades'), findsNothing);
 
     await tester.pumpWidget(const MaterialApp(home: ManageAddressesScreen()));
     expect(find.text('Saved Addresses'), findsOneWidget);
@@ -169,11 +169,16 @@ void main() {
           baseAmount: 299,
           taxes: 50,
           technicianName: 'Sanjay Verma',
-          isWarrantyActive: true,
         ),
       ),
     );
+    expect(find.text('Tax Invoice'), findsOneWidget);
+    expect(find.text('Claim Free Warranty Rework'), findsNothing);
     expect(find.text('₹349'), findsOneWidget);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ProfileScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('Claim 30-Day Warranty'), findsNothing);
   });
 
   test('CustomerRepository persists cart and bookings across notifier updates', () async {

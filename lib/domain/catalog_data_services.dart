@@ -28,7 +28,7 @@ const List<ServiceItemSpec> kAllServices = [
         'Clean installation of kitchen sink mixer, health faucet, or quarter-turn angle cock with pressure-tested PTFE seal.',
     bullets: [
       'Old rusted tap disassembly & thread clean',
-      'Zero-drip water pressure test · 30-Day warranty',
+      'Zero-drip water pressure test & seal check',
     ],
     isNew: true,
   ),
@@ -46,7 +46,7 @@ const List<ServiceItemSpec> kAllServices = [
         'Acoustic pinpointing and CPVC/UPVC joint solvent welding for wall dampness and under-sink leaks.',
     bullets: [
       'Line pressure isolation & joint seal check',
-      '30-Day rework protection guarantee',
+      'Post-service flow check & workspace cleanup',
     ],
     isNew: true,
   ),
@@ -203,7 +203,7 @@ const List<ServiceItemSpec> kAllServices = [
         'Seepage arrest around nahani traps, tile corners, and wall-floor skirtings using chemical sealant.',
     bullets: [
       '2-coat elastomeric barrier around drains',
-      '30-Day leakage rework guarantee',
+      'Flush valve pressure test & leakage check',
     ],
   ),
 

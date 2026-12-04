@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
-import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
-/// Digital GST Tax Invoice & Warranty Card Sub-Screen.
+/// Digital GST Tax Invoice Sub-Screen.
 /// Follows UI Anti-Chaos Protocol: clean tabular breakdown, zero fluff, 1 primary action.
 class InvoiceDetailScreen extends StatelessWidget {
   final String bookingTitle;
@@ -14,7 +13,6 @@ class InvoiceDetailScreen extends StatelessWidget {
   final int baseAmount;
   final int taxes;
   final String technicianName;
-  final bool isWarrantyActive;
 
   const InvoiceDetailScreen({
     super.key,
@@ -24,7 +22,6 @@ class InvoiceDetailScreen extends StatelessWidget {
     required this.baseAmount,
     required this.taxes,
     required this.technicianName,
-    this.isWarrantyActive = true,
   });
 
   int get _total => baseAmount + taxes;
@@ -35,7 +32,7 @@ class InvoiceDetailScreen extends StatelessWidget {
       'Invoice: $invoiceNumber · Date: $date · GSTIN: 27AABCS1234F1Z8',
       'Service: $bookingTitle',
       'Base: ₹$baseAmount · 18% GST: ₹$taxes · Paid via UPI: ₹$_total',
-      'Technician: $technicianName (${isWarrantyActive ? '30-Day Warranty Active' : 'Warranty Expired'})',
+      'Technician: $technicianName (Police & Aadhaar KYC Verified)',
     ].join('\n');
   }
 
@@ -44,7 +41,7 @@ class InvoiceDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        title: const Text('Tax Invoice & Warranty'),
+        title: const Text('Tax Invoice'),
         actions: [
           IconButton(
             icon: SahyakIcons.shareAppHub(size: 22),
@@ -66,8 +63,6 @@ class InvoiceDetailScreen extends StatelessWidget {
             _buildInvoiceHeader(),
             const SizedBox(height: 14),
             _buildServiceTable(),
-            const SizedBox(height: 14),
-            _buildWarrantyCard(context),
             const SizedBox(height: 14),
             _buildTechnicianSignoff(),
             const SizedBox(height: 20),
@@ -174,64 +169,6 @@ class InvoiceDetailScreen extends StatelessWidget {
         children: [
           Expanded(child: Text(title, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary))),
           Text(price, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.textPrimary)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWarrantyCard(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isWarrantyActive ? const Color(0xFFECFDF5) : AppTheme.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: isWarrantyActive ? AppTheme.verifiedGreen : AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              isWarrantyActive
-                  ? SahyakIcons.freeReworkShield(size: 22)
-                  : const Icon(Icons.info_outline_rounded, color: AppTheme.textMuted, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  isWarrantyActive ? '30-Day Free Rework Guarantee Active' : 'Warranty Coverage Expired',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                    color: isWarrantyActive ? AppTheme.verifiedGreenDark : AppTheme.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            isWarrantyActive
-                ? 'If the same issue reoccurs within 30 days, a senior master technician will revisit and fix it with zero extra fee.'
-                : 'Warranty expired after 30 days from job completion date.',
-            style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-          ),
-          if (isWarrantyActive) ...[
-            const SizedBox(height: 10),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(40),
-                foregroundColor: AppTheme.verifiedGreenDark,
-                side: const BorderSide(color: AppTheme.verifiedGreenDark),
-              ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => SupportWarrantyScreen(bookingTitle: bookingTitle)),
-                );
-              },
-              child: const Text('Claim Free Warranty Rework'),
-            ),
-          ],
         ],
       ),
     );

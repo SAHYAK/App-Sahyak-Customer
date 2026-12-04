@@ -98,7 +98,7 @@ class _SolarEpcDetailScreenState extends ConsumerState<SolarEpcDetailScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(4)),
-                      child: const Text('25-Yr Performance Guarantee', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
+                      child: const Text('MNRE & DISCOM Approved', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
                     ),
                   ],
                 ),

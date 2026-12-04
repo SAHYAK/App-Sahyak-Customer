@@ -19,7 +19,7 @@ class TrustTokenStrip extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _TrustToken(icon: Icons.verified_user_rounded, label: 'Police Verified'),
-          _TrustToken(icon: Icons.replay_rounded, label: '30-Day Guarantee'),
+          _TrustToken(icon: Icons.receipt_long_rounded, label: 'GST Invoice'),
           _TrustToken(icon: Icons.pin_rounded, label: 'Customer OTP'),
         ],
       ),

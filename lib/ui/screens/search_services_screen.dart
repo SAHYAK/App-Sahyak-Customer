@@ -273,7 +273,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
             durationLabel: '45min',
             imageAsset: hit.imageAsset,
             description: 'Standard ${hit.title} service by Sahyak background-verified crew.',
-            bullets: const ['Task-matched tool kit & inspection included', '30-day rework guarantee'],
+            bullets: const ['Task-matched tool kit & inspection included', 'Digital GST invoice after completion'],
           )
         : null;
     Navigator.push(

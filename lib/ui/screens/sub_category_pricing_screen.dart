@@ -70,7 +70,7 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
               durationLabel: '45min',
               imageAsset: widget.subCategory.imageAsset,
               description: 'Standard ${widget.subCategory.title} service by Sahyak background-verified professional.',
-              bullets: const ['Standard inspection & tool kit included', '30-day rework guarantee'],
+              bullets: const ['Standard inspection & tool kit included', 'Digital GST invoice after completion'],
             ),
           ];
 

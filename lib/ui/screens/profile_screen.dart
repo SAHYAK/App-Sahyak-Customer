@@ -8,7 +8,6 @@ import 'package:sahyak_customer/ui/screens/help_topics_screen.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
-import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 import 'package:sahyak_customer/ui/widgets/logged_out_prompt_view.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
@@ -109,8 +108,7 @@ class ProfileScreen extends ConsumerWidget {
                         baseAmount: 634,
                         taxes: 114,
                         technicianName: 'Ramesh Sharma',
-                        isWarrantyActive: true,
-                      ),
+                            ),
                     ),
                   ),
                 ),
@@ -118,11 +116,6 @@ class ProfileScreen extends ConsumerWidget {
                   SahyakIcons.helpSafety(size: 22),
                   'Help Center & Safety',
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HelpTopicsScreen())),
-                ),
-                _menuTile(
-                  SahyakIcons.warranty30d(size: 22),
-                  'Claim 30-Day Warranty',
-                  () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportWarrantyScreen())),
                 ),
                 const SizedBox(height: 4),
                 _buildShareAppCard(context),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
-import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Help & Safety Accordion Center cloned from Chayan-Karo `store_screen_06.png` & `store_screen_07.png`.
@@ -30,11 +29,7 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
     },
     {
       'title': 'Sahyak Safety',
-      'body': 'Police-verified specialists, 4-digit Start OTP, and ₹10,000 service protection cover.',
-    },
-    {
-      'title': 'Claim Warranty',
-      'body': 'All standard plumbing, electrical, carpentry & masonry jobs include a 30-day free rework guarantee with ₹10,000 service protection.',
+      'body': 'Police-verified specialists, 4-digit Start OTP, and itemized digital GST billing on every visit.',
     },
   ];
 
@@ -47,10 +42,8 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
       case 2:
         return SahyakIcons.paymentWallet(size: 24);
       case 3:
-        return SahyakIcons.shSafe(size: 22);
-      case 4:
       default:
-        return SahyakIcons.freeReworkShield(size: 22);
+        return SahyakIcons.shSafe(size: 22);
     }
   }
 
@@ -101,16 +94,6 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
                             item['body']!,
                             style: const TextStyle(fontSize: 13, height: 1.45, color: AppTheme.textSecondary),
                           ),
-                          if (idx == 4) ...[
-                            const SizedBox(height: 10),
-                            OutlinedButton(
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const SupportWarrantyScreen()),
-                              ),
-                              child: const Text('Claim Warranty'),
-                            ),
-                          ],
                         ],
                       ),
                     ),

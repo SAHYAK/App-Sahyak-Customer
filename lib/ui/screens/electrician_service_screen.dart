@@ -124,9 +124,9 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SahyakIcons.warranty30d(size: 14),
+                    SahyakIcons.gstInvoice(size: 14),
                     const SizedBox(width: 4),
-                    const Text('30-Day Guarantee', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryDark)),
+                    const Text('GST Invoice', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryDark)),
                   ],
                 ),
               ],

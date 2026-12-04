@@ -267,7 +267,7 @@ class OrderTrackingScreen extends ConsumerWidget {
           _buildStepRow(true, 'On The Way', 'ETA 18 min', isCurrent: true),
           _buildStepRow(false, 'Customer OTP Verification', 'Code: $otp'),
           _buildStepRow(false, 'Service Execution', 'Pre/Post test'),
-          _buildStepRow(false, 'Completion & Warranty', '30-day coverage'),
+          _buildStepRow(false, 'Job Completion & Signoff', 'Digital GST invoice'),
         ],
       ),
     );

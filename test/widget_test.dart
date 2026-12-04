@@ -61,6 +61,13 @@ void main() {
     expect(find.text('Solar Panel Installation'), findsNothing);
     expect(find.text('Pest Control'), findsNothing);
     expect(find.text('Caretaker'), findsNothing);
+
+    // Verify Option 2 collapsing header: location scrolls away, search bar stays pinned
+    expect(find.text('Virar West, Mumbai - 401303'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -180));
+    await tester.pumpAndSettle();
+    expect(find.text('Virar West, Mumbai - 401303'), findsNothing);
+    expect(find.text('Search for services'), findsOneWidget);
   });
 
   testWidgets('CategoryServicesScreen displays SH safe badge, Rate Card trigger & bottom cart dock', (WidgetTester tester) async {

@@ -26,63 +26,21 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(customerSessionProvider);
 
+    final topPad = MediaQuery.paddingOf(context).top;
+
     return Scaffold(
       backgroundColor: AppTheme.background,
       body: Column(
         children: [
-          _buildTintedTopHeader(context, ref, session),
+          Container(height: topPad, color: AppTheme.surface),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              children: [
-                Text(
-                  'Prime Home Services',
-                  style: AppTheme.display(size: 16.5, weight: FontWeight.w800),
-                ),
-                const SizedBox(height: 10),
-                _buildCategoryGrid(context),
-                const SizedBox(height: 16),
-                const HomePromoCarousel(),
-                const SizedBox(height: 18),
-                const Text(
-                  'Most used services',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
-                ),
-                const SizedBox(height: 12),
-                _buildMostUsedCarousel(context, ref, session),
-                const SizedBox(height: 18),
-                const ProTradeDesksStrip(),
-                const SizedBox(height: 20),
-                ...kAllCategories.map((cat) => _buildCategoryShowcaseSection(context, cat)),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTintedTopHeader(BuildContext context, WidgetRef ref, CustomerSessionState session) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
-        border: Border(bottom: BorderSide(color: AppTheme.border)),
-        boxShadow: [
-          BoxShadow(color: Color(0x060F172A), blurRadius: 8, offset: Offset(0, 2)),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => CitySelectorSheet.show(
+            child: CustomScrollView(
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _HomeHeaderDelegate(
+                    session: session,
+                    onLocationTap: () => CitySelectorSheet.show(
                       context,
                       currentCity: session.locationLabel,
                       onCitySelected: (city, pincode) {
@@ -93,88 +51,47 @@ class HomeScreen extends ConsumerWidget {
                             );
                       },
                     ),
-                    child: Row(
-                      children: [
-                        SahyakIcons.homePin(size: 24),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      session.addressTag,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: AppTheme.primary),
-                                    ),
-                                  ),
-                                  const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: AppTheme.primary),
-                                ],
-                              ),
-                              Text(
-                                session.locationLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    onCartTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CartSummaryScreen()),
+                    ),
+                    onSearchTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SearchServicesScreen()),
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    IconButton(
-                      icon: SahyakIcons.serviceBag(size: 26),
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CartSummaryScreen())),
-                    ),
-                    if (session.cartItemCount > 0)
-                      Positioned(
-                        right: 6,
-                        top: 6,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(color: AppTheme.errorRed, shape: BoxShape.circle),
-                          child: Text(
-                            '${session.cartItemCount}',
-                            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
-                          ),
-                        ),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  sliver: SliverList.list(
+                    children: [
+                      Text(
+                        'Prime Home Services',
+                        style: AppTheme.display(size: 16.5, weight: FontWeight.w800),
                       ),
-                  ],
+                      const SizedBox(height: 10),
+                      _buildCategoryGrid(context),
+                      const SizedBox(height: 16),
+                      const HomePromoCarousel(),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Most used services',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                      ),
+                      const SizedBox(height: 12),
+                      _buildMostUsedCarousel(context, ref, session),
+                      const SizedBox(height: 18),
+                      const ProTradeDesksStrip(),
+                      const SizedBox(height: 20),
+                      ...kAllCategories.map((cat) => _buildCategoryShowcaseSection(context, cat)),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            GestureDetector(
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchServicesScreen())),
-              child: Container(
-                height: 46,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: AppTheme.surface.withAlpha(235),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.search_rounded, color: AppTheme.textMuted, size: 20),
-                    SizedBox(width: 10),
-                    Text('Search for services', style: TextStyle(fontSize: 14, color: AppTheme.textMuted)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -284,4 +201,165 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final CustomerSessionState session;
+  final VoidCallback onLocationTap;
+  final VoidCallback onCartTap;
+  final VoidCallback onSearchTap;
+
+  const _HomeHeaderDelegate({
+    required this.session,
+    required this.onLocationTap,
+    required this.onCartTap,
+    required this.onSearchTap,
+  });
+
+  @override
+  double get maxExtent => 122;
+
+  @override
+  double get minExtent => 66;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final t = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+    final topOpacity = (1.0 - t * 1.8).clamp(0.0, 1.0);
+    final inlineBagOpacity = ((t - 0.55) / 0.45).clamp(0.0, 1.0);
+    final searchRightInset = 14.0 + 48.0 * ((t - 0.35) / 0.65).clamp(0.0, 1.0);
+
+    return ClipRect(
+      child: Container(
+        decoration: const BoxDecoration(
+          color: AppTheme.surface,
+          border: Border(bottom: BorderSide(color: AppTheme.border)),
+          boxShadow: [BoxShadow(color: Color(0x060F172A), blurRadius: 8, offset: Offset(0, 2))],
+        ),
+        child: Stack(
+          children: [
+            if (topOpacity > 0)
+              Positioned(
+                left: 14,
+                right: 8,
+                top: 6 - (maxExtent - minExtent) * t,
+                child: Opacity(
+                  opacity: topOpacity,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onLocationTap,
+                          child: Row(
+                            children: [
+                              SahyakIcons.homePin(size: 24),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            session.addressTag,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: AppTheme.primary),
+                                          ),
+                                        ),
+                                        const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: AppTheme.primary),
+                                      ],
+                                    ),
+                                    Text(
+                                      session.locationLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      _buildCartBag(),
+                    ],
+                  ),
+                ),
+              ),
+            Positioned(
+              left: 14,
+              right: searchRightInset,
+              bottom: 10,
+              height: 46,
+              child: GestureDetector(
+                onTap: onSearchTap,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surface.withAlpha(235),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.border),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.search_rounded, color: AppTheme.textMuted, size: 20),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Search for services',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 14, color: AppTheme.textMuted),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (inlineBagOpacity > 0)
+              Positioned(
+                right: 8,
+                bottom: 9,
+                child: Opacity(opacity: inlineBagOpacity, child: _buildCartBag()),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCartBag() {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        IconButton(icon: SahyakIcons.serviceBag(size: 26), onPressed: onCartTap),
+        if (session.cartItemCount > 0)
+          Positioned(
+            right: 6,
+            top: 6,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: const BoxDecoration(color: AppTheme.errorRed, shape: BoxShape.circle),
+              child: Text(
+                '${session.cartItemCount}',
+                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _HomeHeaderDelegate oldDelegate) =>
+      oldDelegate.session.addressTag != session.addressTag ||
+      oldDelegate.session.locationLabel != session.locationLabel ||
+      oldDelegate.session.cartItemCount != session.cartItemCount;
 }

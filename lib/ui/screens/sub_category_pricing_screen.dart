@@ -7,6 +7,7 @@ import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 import 'package:sahyak_customer/ui/widgets/persistent_cart_dock.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Sub-Category Service Pricing & "+ Add" List cloned directly from Chayan-Karo `store_screen_03.png`.
 /// Displays crisp white item cards with photo, expandable chevron, rating/duration, price, "+ Add" / stepper & Addons section.
@@ -85,7 +86,7 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
             alignment: Alignment.center,
             children: [
               IconButton(
-                icon: const Icon(Icons.shopping_cart_outlined),
+                icon: SahyakIcons.serviceBag(size: 24),
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CartSummaryScreen())),
               ),
               if (session.cartItemCount > 0)

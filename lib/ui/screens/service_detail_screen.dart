@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/slot_booking_sheet.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 import 'package:sahyak_customer/ui/widgets/service_scope_card.dart';
 
 /// Service Detail Screen with photographic hero and visual scope cards (Urban Company model).
@@ -94,9 +95,20 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     ),
                     const Spacer(),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: AppTheme.primaryLight, borderRadius: BorderRadius.circular(4)),
-                      child: const Text('30-Day Warranty', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10, color: AppTheme.primaryDark)),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFBEB),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFFDE68A)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SahyakIcons.warranty30d(size: 16),
+                          const SizedBox(width: 5),
+                          const Text('30-Day Warranty', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10.5, color: AppTheme.primaryDark)),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -123,7 +135,13 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Job Scope', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.textPrimary)),
+          Row(
+            children: [
+              SahyakIcons.jobScope(size: 15),
+              const SizedBox(width: 6),
+              const Text('Job Scope', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.textPrimary)),
+            ],
+          ),
           const SizedBox(height: 8),
           Row(
             children: ['1 Bathroom', 'Kitchen & Sink', 'Full Flat'].map((scope) {

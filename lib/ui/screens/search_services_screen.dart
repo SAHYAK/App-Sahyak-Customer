@@ -5,6 +5,7 @@ import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Instant Search Screen with Trending searches chips & token/intent-matched
 /// cards across all 4 core trades, SKUs, and sub-categories.
@@ -122,7 +123,7 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.trending_up_rounded, size: 17, color: AppTheme.textPrimary),
+                      _trendingTagIcon(tag),
                       const SizedBox(width: 8),
                       Text(
                         tag,
@@ -137,6 +138,21 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
         ],
       ),
     );
+  }
+
+  Widget _trendingTagIcon(String tag) {
+    switch (tag.toLowerCase()) {
+      case 'plumbing':
+        return SahyakIcons.plumbing(size: 17);
+      case 'electrician':
+        return SahyakIcons.electrician(size: 17);
+      case 'carpenter':
+        return SahyakIcons.carpenter(size: 17);
+      case 'masonry work':
+        return SahyakIcons.masonry(size: 17);
+      default:
+        return SahyakIcons.popularFlame(size: 17);
+    }
   }
 
   Widget _buildResultsList(List<SearchCatalogHit> items) {

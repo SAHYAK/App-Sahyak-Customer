@@ -4,13 +4,15 @@ import 'package:sahyak_customer/theme/app_theme.dart';
 /// Shared Guest / Logged-Out View matching Chayan-Karo screenshots verbatim:
 /// Large amber outlined glyph + "Whoops, You are logged out!" + 2-line prompt + "Log In Now".
 class LoggedOutPromptView extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
   final String subtitle;
   final VoidCallback onLoginTap;
 
   const LoggedOutPromptView({
     super.key,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     required this.subtitle,
     required this.onLoginTap,
   });
@@ -23,7 +25,7 @@ class LoggedOutPromptView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 72, color: AppTheme.primary),
+            iconWidget ?? Icon(icon ?? Icons.account_circle_outlined, size: 72, color: AppTheme.primary),
             const SizedBox(height: 18),
             const Text(
               'Sign In Required',

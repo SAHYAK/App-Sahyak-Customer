@@ -10,6 +10,7 @@ import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
 import 'package:sahyak_customer/ui/widgets/logged_out_prompt_view.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// User Profile Hub matching Chayan-Karo `Light_01_user_profile_hub.png` (guest state)
 /// and clean profile hub with Account settings, GST Invoices & Help Center links when signed in.
@@ -34,7 +35,7 @@ class ProfileScreen extends ConsumerWidget {
       ),
       body: !session.isLoggedIn
           ? LoggedOutPromptView(
-              icon: Icons.account_circle_outlined,
+              iconWidget: SahyakIcons.profileTab(active: true, size: 68),
               subtitle: 'Manage profile, addresses, and bookings.',
               onLoginTap: () => Navigator.push(
                 context,
@@ -91,12 +92,12 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 _menuTile(
-                  Icons.location_on_outlined,
+                  SahyakIcons.homePin(size: 22),
                   'Manage Addresses',
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageAddressesScreen())),
                 ),
                 _menuTile(
-                  Icons.receipt_long_outlined,
+                  SahyakIcons.rateCard(size: 22),
                   'My GST Invoices',
                   () => Navigator.push(
                     context,
@@ -114,12 +115,12 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 _menuTile(
-                  Icons.help_outline_rounded,
+                  const Icon(Icons.help_outline_rounded, color: AppTheme.primary, size: 22),
                   'Help Center & Safety',
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HelpTopicsScreen())),
                 ),
                 _menuTile(
-                  Icons.verified_user_outlined,
+                  SahyakIcons.warranty30d(size: 22),
                   'Claim 30-Day Warranty',
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportWarrantyScreen())),
                 ),
@@ -220,11 +221,11 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _menuTile(IconData icon, String title, VoidCallback onTap) {
+  Widget _menuTile(Widget leadingIcon, String title, VoidCallback onTap) {
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
-        leading: Icon(icon, color: AppTheme.primary, size: 22),
+        leading: leadingIcon,
         title: Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
         trailing: const Icon(Icons.chevron_right_rounded, color: AppTheme.textMuted, size: 20),
         onTap: onTap,

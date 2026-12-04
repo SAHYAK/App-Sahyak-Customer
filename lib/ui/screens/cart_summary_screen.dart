@@ -6,6 +6,7 @@ import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/checkout_confirm_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Cart Summary & 2x2 Date Selector Screen cloned from Chayan-Karo `store_screen_04.png`.
 /// Features `Selected Services`, `Frequently added together` strip, and `Select date` 2x2 grid.
@@ -50,7 +51,7 @@ class _CartSummaryScreenState extends ConsumerState<CartSummaryScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.shopping_cart_outlined, size: 64, color: AppTheme.textMuted),
+                  SahyakIcons.serviceBag(size: 64),
                   const SizedBox(height: 12),
                   const Text('Your Cart is Empty', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 16),

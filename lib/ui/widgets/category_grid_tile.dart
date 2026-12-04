@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Prime category bento card for the 2x2 Customer Home grid:
 /// Spacious elevated white card + full-width craft visual + bold title + concise subtitle.
@@ -53,6 +54,8 @@ class CategoryGridTile extends StatelessWidget {
             const SizedBox(height: 7),
             Row(
               children: [
+                SahyakIcons.forTrade(iconKey, size: 17),
+                const SizedBox(width: 5),
                 Expanded(
                   child: Text(
                     title,

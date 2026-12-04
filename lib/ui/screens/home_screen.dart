@@ -13,6 +13,7 @@ import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/category_grid_tile.dart';
 import 'package:sahyak_customer/ui/widgets/home_promo_carousel.dart';
 import 'package:sahyak_customer/ui/widgets/pro_trade_desks_strip.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 import 'package:sahyak_customer/ui/widgets/service_showcase_cards.dart';
 
 /// Discovery Home Feed focused on the 4 prime home trades:
@@ -112,7 +113,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.location_on_outlined, size: 22, color: AppTheme.textPrimary),
+                        SahyakIcons.homePin(size: 24),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
@@ -150,7 +151,7 @@ class HomeScreen extends ConsumerWidget {
                   alignment: Alignment.center,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.shopping_cart_outlined, color: AppTheme.textPrimary, size: 24),
+                      icon: SahyakIcons.serviceBag(size: 26),
                       onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CartSummaryScreen())),
                     ),
                     if (session.cartItemCount > 0)

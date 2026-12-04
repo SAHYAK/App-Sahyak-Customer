@@ -5,6 +5,7 @@ import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Final Checkout & Preferred Time Screen:
 /// Address + Scheduled + Task-Based Dispatch summary, Preferred Time selector, Payment options & Confirm Booking.
@@ -78,7 +79,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
       child: Column(
         children: [
           _editableInfoRow(
-            icon: Icons.location_on_outlined,
+            iconWidget: SahyakIcons.homePin(size: 20),
             title: session.addressTag,
             subtitle: session.fullAddress,
             onEdit: () async {
@@ -93,18 +94,18 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
           ),
           const Divider(height: 20, color: AppTheme.border),
           _editableInfoRow(
-            icon: Icons.access_time_rounded,
+            iconWidget: const Icon(Icons.access_time_rounded, size: 20, color: AppTheme.textSecondary),
             title: 'Scheduled',
             subtitle: widget.scheduledDateLabel,
             onEdit: () => Navigator.pop(context),
           ),
           const Divider(height: 20, color: AppTheme.border),
-          const Row(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.verified_user_outlined, size: 20, color: AppTheme.verifiedGreenDark),
-              SizedBox(width: 12),
-              Expanded(
+              SahyakIcons.shSafe(size: 20),
+              const SizedBox(width: 12),
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -122,7 +123,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
   }
 
   Widget _editableInfoRow({
-    required IconData icon,
+    required Widget iconWidget,
     required String title,
     required String subtitle,
     required VoidCallback onEdit,
@@ -130,7 +131,7 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: AppTheme.textSecondary),
+        iconWidget,
         const SizedBox(width: 12),
         Expanded(
           child: Column(

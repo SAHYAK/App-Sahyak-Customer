@@ -28,6 +28,7 @@ import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/profile_screen.dart';
 import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 void main() {
   testWidgets('Customer shell renders 3-tab navigation & 4 prime home trades', (WidgetTester tester) async {
@@ -342,6 +343,50 @@ void main() {
     await tester.tap(find.text('Share Link'));
     await tester.pumpAndSettle();
     expect(recorded.any((c) => c.method == 'shareText'), isTrue);
+  });
+
+  testWidgets('SahyakIcons renders all 16 bespoke vector emblems and replaces legacy stock icons',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Wrap(
+            children: [
+              SahyakIcons.sahyakTab(active: true),
+              SahyakIcons.bookingsTab(active: true),
+              SahyakIcons.profileTab(active: true),
+              SahyakIcons.serviceBag(),
+              SahyakIcons.plumbing(),
+              SahyakIcons.electrician(),
+              SahyakIcons.carpenter(),
+              SahyakIcons.masonry(),
+              SahyakIcons.shSafe(),
+              SahyakIcons.rateCard(),
+              SahyakIcons.warranty30d(),
+              SahyakIcons.partnerCity(),
+              SahyakIcons.homePin(),
+              SahyakIcons.jobScope(),
+              SahyakIcons.siteInspection(),
+              SahyakIcons.popularFlame(),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(CustomPaint), findsAtLeastNWidgets(16));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: CategoryServicesScreen(category: kAllCategories.first)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.bolt_outlined), findsNothing);
+
+    await tester.pumpWidget(const ProviderScope(child: SahyakCustomerApp()));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.confirmation_number_outlined), findsNothing);
+    expect(find.byIcon(Icons.confirmation_number_rounded), findsNothing);
   });
 }
 

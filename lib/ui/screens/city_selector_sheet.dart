@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// City & Pincode Selector Sheet.
 /// Follows UI Anti-Chaos Protocol: clean choices, zero fluff, direct action.
@@ -118,7 +119,16 @@ class CitySelectorSheet extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.location_city_rounded, color: isSelected ? AppTheme.primaryDark : AppTheme.textMuted, size: 20),
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFBEB),
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: const Color(0xFFFDE68A)),
+                        ),
+                        child: Center(child: SahyakIcons.partnerCity(size: 24)),
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
 import 'package:sahyak_customer/ui/screens/plumbing_service_screen.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Contextual trade-desk entrypoints rendered inside CategoryServicesScreen.
 class TradeDeskShortcut extends StatelessWidget {
@@ -44,8 +45,19 @@ class TradeDeskShortcut extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.bolt_outlined, color: AppTheme.primaryDark, size: 20),
-            const SizedBox(width: 10),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: categoryId == 'plumbing' ? const Color(0xFFEFF6FF) : const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: categoryId == 'plumbing' ? const Color(0xFFBFDBFE) : const Color(0xFFFDE68A),
+                ),
+              ),
+              child: Center(child: SahyakIcons.forTrade(categoryId, size: 22)),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

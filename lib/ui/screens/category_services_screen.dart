@@ -8,6 +8,7 @@ import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
 import 'package:sahyak_customer/ui/widgets/persistent_cart_dock.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 import 'package:sahyak_customer/ui/widgets/trade_desk_shortcut.dart';
 
 /// Category Service Detail Screen cloned directly from Chayan-Karo `05_Interactive-Modals-Sheets`
@@ -41,7 +42,7 @@ class CategoryServicesScreen extends ConsumerWidget {
             alignment: Alignment.center,
             children: [
               IconButton(
-                icon: const Icon(Icons.shopping_cart_outlined),
+                icon: SahyakIcons.serviceBag(size: 24),
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const CartSummaryScreen()),
@@ -83,9 +84,22 @@ class CategoryServicesScreen extends ConsumerWidget {
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
                   ),
                 ),
-                const Icon(Icons.verified_user_outlined, size: 18, color: AppTheme.textPrimary),
-                const SizedBox(width: 4),
-                const Text('SH safe', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SahyakIcons.shSafe(size: 16),
+                      const SizedBox(width: 5),
+                      const Text('SH safe', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF065F46))),
+                    ],
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -212,10 +226,11 @@ class CategoryServicesScreen extends ConsumerWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppTheme.surface,
+                color: const Color(0xFFFFFBEB),
                 borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFFDE68A)),
               ),
-              child: const Icon(Icons.receipt_long_rounded, color: AppTheme.primary, size: 22),
+              child: Center(child: SahyakIcons.rateCard(size: 28)),
             ),
             const SizedBox(width: 12),
             const Expanded(
@@ -258,11 +273,31 @@ class CategoryServicesScreen extends ConsumerWidget {
         child: Column(
           children: [
             Expanded(
-              child: AppImage(
-                assetPath: sub.imageAsset,
-                width: double.infinity,
-                height: 76,
-                borderRadius: 8,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: AppImage(
+                      assetPath: sub.imageAsset,
+                      width: double.infinity,
+                      height: 76,
+                      borderRadius: 8,
+                    ),
+                  ),
+                  if (sub.id.endsWith('_consult'))
+                    Positioned(
+                      right: 4,
+                      top: 4,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                        ),
+                        child: SahyakIcons.siteInspection(size: 16),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 6),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/slot_booking_sheet.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Electrician & Heavy Distribution Rate Card Sub-Screen.
 /// Follows UI Anti-Chaos Protocol: token lines, 1 primary action, zero subtext virus.
@@ -120,7 +121,14 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
                   decoration: BoxDecoration(color: AppTheme.verifiedGreenBg, borderRadius: BorderRadius.circular(4)),
                   child: const Text('Verified Electricians', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppTheme.verifiedGreenDark)),
                 ),
-                const Text('30-Day Guarantee', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryDark)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SahyakIcons.warranty30d(size: 14),
+                    const SizedBox(width: 4),
+                    const Text('30-Day Guarantee', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppTheme.primaryDark)),
+                  ],
+                ),
               ],
             ),
           ),
@@ -203,7 +211,7 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
         color: AppTheme.surfaceMuted,
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
       ),
-      child: const Wrap(
+      child: Wrap(
         spacing: 12,
         runSpacing: 6,
         alignment: WrapAlignment.spaceAround,
@@ -211,12 +219,12 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.bolt_rounded, size: 14, color: AppTheme.primaryDark),
-              SizedBox(width: 4),
-              Text('Genuine ISI Spares', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppTheme.textSecondary)),
+              SahyakIcons.electrician(size: 16),
+              const SizedBox(width: 4),
+              const Text('Genuine ISI Spares', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppTheme.textSecondary)),
             ],
           ),
-          Row(
+          const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.lock_outline_rounded, size: 14, color: AppTheme.verifiedGreenDark),

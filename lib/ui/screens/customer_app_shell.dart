@@ -3,6 +3,7 @@ import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/bookings_screen.dart';
 import 'package:sahyak_customer/ui/screens/home_screen.dart';
 import 'package:sahyak_customer/ui/screens/profile_screen.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// 3-Tab Bottom Navigation Shell:
 /// [Sahyak] -> [Bookings] -> [Profile]
@@ -40,9 +41,9 @@ class _CustomerAppShellState extends State<CustomerAppShell> {
             height: 66,
             child: Row(
               children: [
-                _buildNavItem(0, Icons.home_outlined, Icons.home_rounded, 'Sahyak'),
-                _buildNavItem(1, Icons.confirmation_number_outlined, Icons.confirmation_number_rounded, 'Bookings'),
-                _buildNavItem(2, Icons.account_circle_outlined, Icons.account_circle_rounded, 'Profile'),
+                _buildNavItem(0, (active) => SahyakIcons.sahyakTab(active: active, size: 22), 'Sahyak'),
+                _buildNavItem(1, (active) => SahyakIcons.bookingsTab(active: active, size: 22), 'Bookings'),
+                _buildNavItem(2, (active) => SahyakIcons.profileTab(active: active, size: 22), 'Profile'),
               ],
             ),
           ),
@@ -51,7 +52,7 @@ class _CustomerAppShellState extends State<CustomerAppShell> {
     );
   }
 
-  Widget _buildNavItem(int index, IconData icon, IconData selectedIcon, String label) {
+  Widget _buildNavItem(int index, Widget Function(bool active) iconBuilder, String label) {
     final isSelected = _currentIndex == index;
     return Expanded(
       child: InkWell(
@@ -67,11 +68,7 @@ class _CustomerAppShellState extends State<CustomerAppShell> {
                 color: isSelected ? AppTheme.primaryLight.withAlpha(110) : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                isSelected ? selectedIcon : icon,
-                color: isSelected ? AppTheme.primaryDark : AppTheme.textSecondary,
-                size: 22,
-              ),
+              child: iconBuilder(isSelected),
             ),
             const SizedBox(height: 2),
             Text(

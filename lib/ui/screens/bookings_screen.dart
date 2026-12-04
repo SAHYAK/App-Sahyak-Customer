@@ -7,6 +7,7 @@ import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/rating_review_sheet.dart';
 import 'package:sahyak_customer/ui/widgets/logged_out_prompt_view.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Bookings Screen matching Chayan-Karo `Light_03_bookings_tab_guest.png` (`Upcoming` | `Previous`)
 /// plus live tracking OTP & Completed Invoices when signed in.
@@ -64,7 +65,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
       ),
       body: !session.isLoggedIn
           ? LoggedOutPromptView(
-              icon: Icons.confirmation_number_outlined,
+              iconWidget: SahyakIcons.bookingsTab(active: true, size: 68),
               subtitle: 'View active and past bookings.',
               onLoginTap: () => Navigator.push(
                 context,

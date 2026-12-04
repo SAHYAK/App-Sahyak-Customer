@@ -4,6 +4,7 @@ import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/category_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
 import 'package:sahyak_customer/ui/screens/plumbing_service_screen.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Quick-launch strip exposing Sahyak's 4 Prime Trade desks directly from Home.
 class ProTradeDesksStrip extends StatelessWidget {
@@ -15,25 +16,25 @@ class ProTradeDesksStrip extends StatelessWidget {
       (
         title: 'Plumbing & Pumps',
         badge: 'Leak & Booster',
-        icon: Icons.water_drop_outlined,
+        icon: SahyakIcons.plumbing(size: 20),
         builder: () => const PlumbingServiceScreen(),
       ),
       (
         title: 'Electrician Pro',
         badge: 'MCB & Wiring',
-        icon: Icons.electrical_services_outlined,
+        icon: SahyakIcons.electrician(size: 20),
         builder: () => const ElectricianServiceScreen(),
       ),
       (
         title: 'Carpenter & Locks',
         badge: 'Doors & Hinges',
-        icon: Icons.handyman_outlined,
+        icon: SahyakIcons.carpenter(size: 20),
         builder: () => CategoryServicesScreen(category: kAllCategories[2]),
       ),
       (
         title: 'Masonry & Tiling',
         badge: 'Tiles & Seal',
-        icon: Icons.foundation_outlined,
+        icon: SahyakIcons.masonry(size: 20),
         builder: () => CategoryServicesScreen(category: kAllCategories[3]),
       ),
     ];
@@ -70,7 +71,7 @@ class ProTradeDesksStrip extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(d.icon, size: 18, color: AppTheme.primaryDark),
+                          d.icon,
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(

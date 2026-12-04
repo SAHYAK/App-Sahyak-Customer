@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/domain/models/customer_address_spec.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Manage Saved Addresses Sub-Screen backed by CustomerSessionNotifier + SQLite.
 /// Strictly follows UI Anti-Chaos Protocol: 1 primary action, zero subtext virus.
@@ -91,12 +92,8 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
           children: [
             Row(
               children: [
-                Icon(
-                  item.tag == 'Home' ? Icons.home_rounded : Icons.apartment_rounded,
-                  size: 16,
-                  color: AppTheme.primaryDark,
-                ),
-                const SizedBox(width: 6),
+                _addressTypeBadge(item.tag),
+                const SizedBox(width: 8),
                 Text(
                   item.tag,
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary),
@@ -151,11 +148,33 @@ class _ManageAddressesScreenState extends State<ManageAddressesScreen> {
             minimumSize: const Size.fromHeight(48),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.buttonRadius)),
           ),
-          icon: const Icon(Icons.add_location_alt_rounded, size: 18),
+          icon: SahyakIcons.addAddressPin(size: 20),
           label: const Text('Add New Address', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
           onPressed: _showAddAddressSheet,
         ),
       ),
+    );
+  }
+
+  Widget _addressTypeBadge(String tag) {
+    final normalized = tag.toLowerCase();
+    final isResidential = normalized == 'home' || normalized == 'parents';
+    final Widget icon = normalized == 'home'
+        ? SahyakIcons.sahyakTab(active: true, size: 22)
+        : (normalized == 'parents'
+            ? SahyakIcons.parentsBungalow(size: 22)
+            : SahyakIcons.officeClinic(size: 22));
+    return Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        color: isResidential ? const Color(0xFFFFFBEB) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isResidential ? const Color(0xFFFDE68A) : const Color(0xFFCBD5E1),
+        ),
+      ),
+      child: Center(child: icon),
     );
   }
 

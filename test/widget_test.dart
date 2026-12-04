@@ -345,51 +345,69 @@ void main() {
     expect(recorded.any((c) => c.method == 'shareText'), isTrue);
   });
 
-  testWidgets('SahyakIcons renders all 32 bespoke vector emblems and replaces legacy stock icons',
+  testWidgets('SahyakIcons renders all 48 bespoke vector emblems and replaces legacy stock icons',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: Wrap(
-            children: [
-              SahyakIcons.sahyakTab(active: true),
-              SahyakIcons.bookingsTab(active: true),
-              SahyakIcons.profileTab(active: true),
-              SahyakIcons.serviceBag(),
-              SahyakIcons.plumbing(),
-              SahyakIcons.electrician(),
-              SahyakIcons.carpenter(),
-              SahyakIcons.masonry(),
-              SahyakIcons.shSafe(),
-              SahyakIcons.rateCard(),
-              SahyakIcons.warranty30d(),
-              SahyakIcons.partnerCity(),
-              SahyakIcons.homePin(),
-              SahyakIcons.jobScope(),
-              SahyakIcons.siteInspection(),
-              SahyakIcons.popularFlame(),
-              SahyakIcons.morningSlot(),
-              SahyakIcons.afternoonSlot(),
-              SahyakIcons.eveningSlot(),
-              SahyakIcons.arrivalWindow(),
-              SahyakIcons.autoDispatch(),
-              SahyakIcons.payAfterService(),
-              SahyakIcons.payOnlineNow(),
-              SahyakIcons.editCheckout(),
-              SahyakIcons.specialistEnRoute(),
-              SahyakIcons.startOtpGate(),
-              SahyakIcons.policeVerified(),
-              SahyakIcons.liveStatusSync(),
-              SahyakIcons.whatsAppChat(),
-              SahyakIcons.gstInvoice(),
-              SahyakIcons.rateService(),
-              SahyakIcons.freeReworkShield(),
-            ],
+          body: SingleChildScrollView(
+            child: Wrap(
+              children: [
+                SahyakIcons.sahyakTab(active: true),
+                SahyakIcons.bookingsTab(active: true),
+                SahyakIcons.profileTab(active: true),
+                SahyakIcons.serviceBag(),
+                SahyakIcons.plumbing(),
+                SahyakIcons.electrician(),
+                SahyakIcons.carpenter(),
+                SahyakIcons.masonry(),
+                SahyakIcons.shSafe(),
+                SahyakIcons.rateCard(),
+                SahyakIcons.warranty30d(),
+                SahyakIcons.partnerCity(),
+                SahyakIcons.homePin(),
+                SahyakIcons.jobScope(),
+                SahyakIcons.siteInspection(),
+                SahyakIcons.popularFlame(),
+                SahyakIcons.morningSlot(),
+                SahyakIcons.afternoonSlot(),
+                SahyakIcons.eveningSlot(),
+                SahyakIcons.arrivalWindow(),
+                SahyakIcons.autoDispatch(),
+                SahyakIcons.payAfterService(),
+                SahyakIcons.payOnlineNow(),
+                SahyakIcons.editCheckout(),
+                SahyakIcons.specialistEnRoute(),
+                SahyakIcons.startOtpGate(),
+                SahyakIcons.policeVerified(),
+                SahyakIcons.liveStatusSync(),
+                SahyakIcons.whatsAppChat(),
+                SahyakIcons.gstInvoice(),
+                SahyakIcons.rateService(),
+                SahyakIcons.freeReworkShield(),
+                SahyakIcons.parentsBungalow(),
+                SahyakIcons.officeClinic(),
+                SahyakIcons.addAddressPin(),
+                SahyakIcons.helpSafety(),
+                SahyakIcons.shareAppHub(),
+                SahyakIcons.shareLinkTray(),
+                SahyakIcons.copyStoreLink(),
+                SahyakIcons.logOutThreshold(),
+                SahyakIcons.accountTopic(),
+                SahyakIcons.gettingStarted(),
+                SahyakIcons.safetyHelpline(),
+                SahyakIcons.dispatchDesk(),
+                SahyakIcons.brandMark(),
+                SahyakIcons.signInHeroCrest(),
+                SahyakIcons.privateSmsOtp(),
+                SahyakIcons.paymentWallet(),
+              ],
+            ),
           ),
         ),
       ),
     );
-    expect(find.byType(CustomPaint), findsAtLeastNWidgets(32));
+    expect(find.byType(CustomPaint), findsAtLeastNWidgets(48));
 
     await tester.pumpWidget(
       ProviderScope(
@@ -403,6 +421,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.directions_bike_rounded), findsNothing);
     expect(find.byIcon(Icons.sync_rounded), findsNothing);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ManageAddressesScreen())));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.apartment_rounded), findsNothing);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: PhoneOtpGatewayScreen())));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.handyman_rounded), findsNothing);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: HelpTopicsScreen())));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.security_rounded), findsNothing);
 
     await tester.pumpWidget(const ProviderScope(child: SahyakCustomerApp()));
     await tester.pumpAndSettle();

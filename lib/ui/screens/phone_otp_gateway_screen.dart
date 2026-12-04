@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Phone OTP Gateway cloned from Chayan-Karo `Light_02_phone_otp_gateway.png`.
 /// Features Skip pill, crisp brand badge, +91 10-digit input, OTP disclaimer & T&C footer.
@@ -69,7 +70,7 @@ class _PhoneOtpGatewayScreenState extends ConsumerState<PhoneOtpGatewayScreen> {
                     ),
                   ],
                 ),
-                child: const Icon(Icons.handyman_rounded, color: Colors.white, size: 48),
+                child: Center(child: SahyakIcons.brandMark(size: 56)),
               ),
               const SizedBox(height: 12),
               const Text(
@@ -120,9 +121,18 @@ class _PhoneOtpGatewayScreenState extends ConsumerState<PhoneOtpGatewayScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Your mobile stays private · OTP sent via SMS.',
-                style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SahyakIcons.privateSmsOtp(size: 16),
+                  const SizedBox(width: 6),
+                  const Flexible(
+                    child: Text(
+                      'Your mobile stays private · OTP sent via SMS.',
+                      style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                    ),
+                  ),
+                ],
               ),
               if (_otpSent) ...[
                 const SizedBox(height: 18),

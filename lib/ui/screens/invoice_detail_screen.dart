@@ -47,7 +47,7 @@ class InvoiceDetailScreen extends StatelessWidget {
         title: const Text('Tax Invoice & Warranty'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.share_rounded),
+            icon: SahyakIcons.shareAppHub(size: 22),
             tooltip: 'Share GST Invoice',
             onPressed: () => DeviceIntentBridge.shareWithFallback(
               context,

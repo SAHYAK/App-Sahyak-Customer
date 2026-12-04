@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/support_warranty_screen.dart';
+import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Help & Safety Accordion Center cloned from Chayan-Karo `store_screen_06.png` & `store_screen_07.png`.
 class HelpTopicsScreen extends StatefulWidget {
@@ -14,33 +15,44 @@ class HelpTopicsScreen extends StatefulWidget {
 class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
   int _expandedIndex = 3; // "Sahyak Safety" expanded by default like Chayan-Karo store_screen_06
 
-  final List<Map<String, dynamic>> _topics = const [
+  final List<Map<String, String>> _topics = const [
     {
-      'icon': Icons.account_circle_outlined,
       'title': 'Account',
       'body': 'Manage your verified +91 phone number, saved service addresses, and notification preferences anytime from the Profile tab.',
     },
     {
-      'icon': Icons.fact_check_outlined,
       'title': 'Getting started with Sahyak',
       'body': 'Pick a trade category, add transparent fixed-rate items to cart, choose a preferred date & time window, and share your 4-digit Start OTP when the partner arrives.',
     },
     {
-      'icon': Icons.payment_outlined,
       'title': 'Payment Options',
       'body': 'Pay after service completion via UPI QR or cash, or pay online upfront with an instant GST invoice.',
     },
     {
-      'icon': Icons.verified_user_outlined,
       'title': 'Sahyak Safety',
       'body': 'Police-verified specialists, 4-digit Start OTP, and ₹10,000 service protection cover.',
     },
     {
-      'icon': Icons.security_rounded,
       'title': 'Claim Warranty',
       'body': 'All standard plumbing, electrical, carpentry & masonry jobs include a 30-day free rework guarantee with ₹10,000 service protection.',
     },
   ];
+
+  Widget _topicIcon(int idx) {
+    switch (idx) {
+      case 0:
+        return SahyakIcons.accountTopic(size: 24);
+      case 1:
+        return SahyakIcons.gettingStarted(size: 24);
+      case 2:
+        return SahyakIcons.paymentWallet(size: 24);
+      case 3:
+        return SahyakIcons.shSafe(size: 22);
+      case 4:
+      default:
+        return SahyakIcons.freeReworkShield(size: 22);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,9 +83,9 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
                 child: ExpansionTile(
                   initiallyExpanded: isOpen,
                   tilePadding: const EdgeInsets.symmetric(vertical: 4),
-                  leading: Icon(item['icon'] as IconData, color: AppTheme.textSecondary, size: 22),
+                  leading: _topicIcon(idx),
                   title: Text(
-                    item['title'] as String,
+                    item['title']!,
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
                   ),
                   onExpansionChanged: (open) {
@@ -86,7 +98,7 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            item['body'] as String,
+                            item['body']!,
                             style: const TextStyle(fontSize: 13, height: 1.45, color: AppTheme.textSecondary),
                           ),
                           if (idx == 4) ...[
@@ -130,31 +142,49 @@ class _HelpTopicsScreenState extends State<HelpTopicsScreen> {
           const Text('Safety Needs?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
           const Text('Call our safety helpline for urgent help', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
           const SizedBox(height: 8),
-          _phonePill(context, '+91 1800-209-4242', 'Safety Helpline'),
+          _phonePill(
+            context,
+            '+91 1800-209-4242',
+            'Safety Helpline',
+            pillColor: AppTheme.verifiedGreen,
+            icon: SahyakIcons.safetyHelpline(inverted: true, size: 18),
+          ),
           const SizedBox(height: 14),
           const Text('Issue Related To Booking Partner?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
           const Text('Tell us via dispatch support desk', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
           const SizedBox(height: 8),
-          _phonePill(context, '+91 98204-86460', 'Dispatch Support Desk'),
+          _phonePill(
+            context,
+            '+91 98204-86460',
+            'Dispatch Support Desk',
+            pillColor: const Color(0xFF0F172A),
+            icon: SahyakIcons.dispatchDesk(onDark: true, size: 18),
+          ),
         ],
       ),
     );
   }
 
-  Widget _phonePill(BuildContext context, String num, String label) {
+  Widget _phonePill(
+    BuildContext context,
+    String num,
+    String label, {
+    required Color pillColor,
+    required Widget icon,
+  }) {
     return Material(
-      color: AppTheme.verifiedGreen,
+      color: pillColor,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: () => DeviceIntentBridge.dialPhoneWithFeedback(context, num, label),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.call_rounded, size: 15, color: Colors.white),
-              const SizedBox(width: 7),
+              icon,
+              const SizedBox(width: 8),
               Text(
                 num,
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),

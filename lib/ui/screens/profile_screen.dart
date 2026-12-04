@@ -35,7 +35,7 @@ class ProfileScreen extends ConsumerWidget {
       ),
       body: !session.isLoggedIn
           ? LoggedOutPromptView(
-              iconWidget: SahyakIcons.profileTab(active: true, size: 68),
+              iconWidget: SahyakIcons.signInHeroCrest(size: 76),
               subtitle: 'Manage profile, addresses, and bookings.',
               onLoginTap: () => Navigator.push(
                 context,
@@ -97,7 +97,7 @@ class ProfileScreen extends ConsumerWidget {
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageAddressesScreen())),
                 ),
                 _menuTile(
-                  SahyakIcons.rateCard(size: 22),
+                  SahyakIcons.gstInvoice(size: 22),
                   'My GST Invoices',
                   () => Navigator.push(
                     context,
@@ -115,7 +115,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 _menuTile(
-                  const Icon(Icons.help_outline_rounded, color: AppTheme.primary, size: 22),
+                  SahyakIcons.helpSafety(size: 22),
                   'Help Center & Safety',
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HelpTopicsScreen())),
                 ),
@@ -133,7 +133,7 @@ class ProfileScreen extends ConsumerWidget {
                     foregroundColor: AppTheme.errorRed,
                     side: const BorderSide(color: AppTheme.errorRed),
                   ),
-                  icon: const Icon(Icons.logout_rounded, size: 18),
+                  icon: SahyakIcons.logOutThreshold(size: 20),
                   label: const Text('Log Out'),
                   onPressed: () => ref.read(customerSessionProvider.notifier).logout(),
                 ),
@@ -151,7 +151,7 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.share_rounded, size: 18, color: AppTheme.primaryDark),
+              SahyakIcons.shareAppHub(size: 22),
               const SizedBox(width: 8),
               Text('Share Sahyak App', style: AppTheme.display(size: 14.5, weight: FontWeight.w800)),
             ],
@@ -173,7 +173,7 @@ class ProfileScreen extends ConsumerWidget {
                     side: const BorderSide(color: AppTheme.verifiedGreen),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  icon: const Icon(Icons.chat_rounded, size: 16),
+                  icon: SahyakIcons.whatsAppChat(size: 18),
                   label: const Text('WhatsApp', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                   onPressed: () => DeviceIntentBridge.openWhatsAppWithFeedback(
                     context,
@@ -190,7 +190,7 @@ class ProfileScreen extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  icon: const Icon(Icons.send_rounded, size: 16),
+                  icon: SahyakIcons.shareLinkTray(size: 18),
                   label: const Text('Share Link', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                   onPressed: () => DeviceIntentBridge.shareWithFallback(
                     context,
@@ -205,7 +205,7 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: 6),
           Center(
             child: TextButton.icon(
-              icon: const Icon(Icons.link_rounded, size: 16, color: AppTheme.textSecondary),
+              icon: SahyakIcons.copyStoreLink(size: 18),
               label: const Text('Copy Play Store Link', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
               onPressed: () async {
                 await Clipboard.setData(const ClipboardData(text: _storeUrl));

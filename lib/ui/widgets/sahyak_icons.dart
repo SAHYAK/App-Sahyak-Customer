@@ -1,12 +1,15 @@
 import 'package:flutter/widgets.dart';
+import 'package:sahyak_customer/ui/widgets/icons/sahyak_auth_wallet_painters.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_badge_painters.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_checkout_painters.dart';
+import 'package:sahyak_customer/ui/widgets/icons/sahyak_help_auth_painters.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_nav_painters.dart';
+import 'package:sahyak_customer/ui/widgets/icons/sahyak_profile_painters.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_tracking_painters.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_trade_painters.dart';
 import 'package:sahyak_customer/ui/widgets/icons/sahyak_warranty_painters.dart';
 
-/// Centralized Sahyak Architectural Duotone Vector Icon Library (`32` bespoke icons).
+/// Centralized Sahyak Architectural Duotone Vector Icon Library (`48` bespoke icons).
 /// Keeps every navigation control, prime trade, trust badge, and search pill aligned
 /// to Sahyak's Ochre Amber (`#D97706`), Charcoal Slate (`#1E293B`), and Emerald (`#059669`) palette.
 class SahyakIcons {
@@ -130,4 +133,53 @@ class SahyakIcons {
 
   static Widget freeReworkShield({double size = 24}) =>
       _box(const FreeReworkShieldPainter(), size);
+
+  // Sheet 3 · Profile Hub, Saved Addresses, Help Desk & Auth Controls
+  static Widget parentsBungalow({double size = 24}) =>
+      _box(const ParentsBungalowPainter(), size);
+
+  static Widget officeClinic({double size = 24}) =>
+      _box(const OfficeClinicPainter(), size);
+
+  static Widget addAddressPin({double size = 22}) =>
+      _box(const AddAddressPinPainter(), size);
+
+  static Widget helpSafety({double size = 22}) =>
+      _box(const HelpSafetyPainter(), size);
+
+  static Widget shareAppHub({double size = 22}) =>
+      _box(const ShareAppHubPainter(), size);
+
+  static Widget shareLinkTray({double size = 18}) =>
+      _box(const ShareLinkTrayPainter(), size);
+
+  static Widget copyStoreLink({double size = 18}) =>
+      _box(const CopyStoreLinkPainter(), size);
+
+  static Widget logOutThreshold({double size = 20}) =>
+      _box(const LogOutThresholdPainter(), size);
+
+  static Widget accountTopic({double size = 22}) =>
+      _box(const AccountTopicPainter(), size);
+
+  static Widget gettingStarted({double size = 22}) =>
+      _box(const GettingStartedPainter(), size);
+
+  static Widget safetyHelpline({bool inverted = true, double size = 18}) =>
+      _box(SafetyHelplinePainter(inverted: inverted), size);
+
+  static Widget dispatchDesk({bool onDark = true, double size = 18}) =>
+      _box(DispatchDeskPainter(onDark: onDark), size);
+
+  static Widget brandMark({double size = 56}) =>
+      _box(const BrandMarkPainter(), size);
+
+  static Widget signInHeroCrest({double size = 72}) =>
+      _box(const SignInHeroCrestPainter(), size);
+
+  static Widget privateSmsOtp({double size = 15}) =>
+      _box(const PrivateSmsOtpPainter(), size);
+
+  static Widget paymentWallet({double size = 22}) =>
+      _box(const PaymentWalletPainter(), size);
 }

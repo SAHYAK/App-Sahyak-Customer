@@ -5,6 +5,7 @@ import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
+import 'package:sahyak_customer/ui/widgets/problem_photo_picker_card.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Slot Selection & Checkout Modal Bottom Sheet based on Urban Company.
@@ -31,9 +32,11 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
   int _selectedDateIndex = 0;
   String _selectedSlot = '10:00 AM - 12:00 PM';
   String _paymentMethod = 'post_service'; // 'online' or 'post_service'
-  String _selectedAddress = 'Flat 402, Gokul Horizon, Bolinj, Virar West · 401303';
+  String? _selectedAddressOverride;
+  String _problemPhotoAsset = '';
+  String _problemNote = '';
 
-  final List<String> _dates = ['Today, 30 Nov', 'Tomorrow, 1 Dec', 'Wed, 2 Dec', 'Thu, 3 Dec'];
+  final List<String> _dates = ['Today, 04 Dec', 'Tomorrow, 05 Dec', 'Sat, 06 Dec', 'Sun, 07 Dec'];
   final List<String> _morningSlots = ['08:00 AM - 10:00 AM', '10:00 AM - 12:00 PM'];
   final List<String> _afternoonSlots = ['12:00 PM - 02:00 PM', '02:00 PM - 04:00 PM'];
   final List<String> _eveningSlots = ['04:00 PM - 06:00 PM', '06:00 PM - 08:00 PM'];
@@ -66,6 +69,13 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
                   _buildSlotCategory('Evening', _eveningSlots, SahyakIcons.eveningSlot(size: 16)),
                   const SizedBox(height: 20),
                   _buildAddressCard(),
+                  const SizedBox(height: 16),
+                  ProblemPhotoPickerCard(
+                    selectedAsset: _problemPhotoAsset,
+                    noteText: _problemNote,
+                    onPhotoChanged: (v) => setState(() => _problemPhotoAsset = v),
+                    onNoteChanged: (v) => setState(() => _problemNote = v),
+                  ),
                   const SizedBox(height: 16),
                   _buildPaymentMethodSection(),
                   const SizedBox(height: 24),
@@ -165,6 +175,7 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
   }
 
   Widget _buildAddressCard() {
+    final activeAddress = _selectedAddressOverride ?? ref.watch(customerSessionProvider).fullAddress;
     return GestureDetector(
       onTap: () async {
         final newAddress = await Navigator.push<String>(
@@ -172,7 +183,7 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
           MaterialPageRoute(builder: (_) => const ManageAddressesScreen(selectMode: true)),
         );
         if (newAddress != null) {
-          setState(() => _selectedAddress = newAddress);
+          setState(() => _selectedAddressOverride = newAddress);
         }
       },
       child: Container(
@@ -191,7 +202,7 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('Service Address', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textPrimary)),
-                  Text(_selectedAddress, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+                  Text(activeAddress, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
                 ],
               ),
             ),
@@ -291,6 +302,8 @@ class _SlotBookingSheetState extends ConsumerState<SlotBookingSheet> {
                     preferredTime: _selectedSlot,
                     paymentMethod: paymentLabel,
                     itemCount: widget.itemCount,
+                    problemPhotoAsset: _problemPhotoAsset,
+                    problemNote: _problemNote.trim(),
                   );
             }
             Navigator.pop(context); // Close bottom sheet

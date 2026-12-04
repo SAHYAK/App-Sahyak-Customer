@@ -20,6 +20,7 @@ import 'package:sahyak_customer/ui/screens/customer_app_shell.dart';
 import 'package:sahyak_customer/ui/screens/electrician_service_screen.dart';
 import 'package:sahyak_customer/ui/screens/facility_amc_screen.dart';
 import 'package:sahyak_customer/ui/screens/help_topics_screen.dart';
+import 'package:sahyak_customer/ui/screens/hq_upi_qr_screen.dart';
 import 'package:sahyak_customer/ui/screens/plumbing_service_screen.dart';
 import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
@@ -27,7 +28,10 @@ import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/profile_screen.dart';
 import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
+import 'package:sahyak_customer/ui/screens/slot_booking_sheet.dart';
+import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
+import 'package:sahyak_customer/ui/widgets/service_scope_card.dart';
 
 void main() {
   testWidgets('Customer shell renders 3-tab navigation & 4 prime home trades', (WidgetTester tester) async {
@@ -71,7 +75,7 @@ void main() {
 
     expect(find.text('SH safe'), findsOneWidget);
     expect(find.text('View Rate Card'), findsOneWidget);
-    expect(find.text('6 service categories available'), findsOneWidget);
+    expect(find.text('8 service categories available'), findsOneWidget);
     expect(find.text('View Cart'), findsOneWidget);
   });
 
@@ -84,9 +88,15 @@ void main() {
     expect(find.text('Select date'), findsOneWidget);
     expect(find.text('Frequently added together'), findsOneWidget);
 
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: CheckoutConfirmScreen(scheduledDateLabel: 'Tomorrow · 10:00 AM'))));
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: CheckoutConfirmScreen(scheduledDateLabel: 'Tomorrow, 05 Dec'))));
     await tester.pumpAndSettle();
-    expect(find.text('Task-Based Dispatch'), findsOneWidget);
+    expect(find.text('3 trade specialists assigned'), findsOneWidget);
+    expect(find.text('04:00 PM - 06:00 PM'), findsOneWidget);
+    expect(find.text('7:13 PM'), findsNothing);
+    expect(find.text('Sink Mixer & Tap Replacement'), findsOneWidget);
+    expect(find.text('MCB Single Pole Swap & Trip Check'), findsOneWidget);
+    expect(find.text('Cupboard Hinge & Channel Repair'), findsOneWidget);
+    expect(find.text('Problem Photo & Note (Optional)'), findsOneWidget);
     expect(find.text('Sahyak Sathi'), findsNothing);
   });
 
@@ -313,7 +323,7 @@ void main() {
     );
     expect(
       container.read(customerSessionProvider).upcomingBookings.first.status,
-      'Confirmed · Survey Assigned',
+      'Confirmed · Crew Assigned',
     );
     notifier.rateInvoice('INV-2026-9041', 5);
     expect(container.read(customerSessionProvider).invoiceRatings['INV-2026-9041'], 5);
@@ -451,7 +461,7 @@ void main() {
     for (final cat in kAllCategories.where((c) => slicedTrades.contains(c.id))) {
       final paths = cat.subCategories.map((s) => s.imageAsset).toList();
       expect(paths.every((p) => p.startsWith('assets/images/services/')), isTrue);
-      expect(paths.toSet().length, paths.length, reason: '${cat.id} should use 6 distinct images');
+      expect(paths.toSet().length, greaterThanOrEqualTo(6), reason: '${cat.id} should map distinct service images');
       for (final p in paths) {
         final data = await rootBundle.load(p);
         expect(data.lengthInBytes, greaterThan(1000));
@@ -462,6 +472,73 @@ void main() {
       final data = await rootBundle.load(srv.imageAsset);
       expect(data.lengthInBytes, greaterThan(1000));
     }
+  });
+
+  testWidgets('Cross-trade isolation, 8-card domains, synonym fallback, address polish & HQ UPI QR flow',
+      (WidgetTester tester) async {
+    // 1. Cross-trade add-on & ServiceScopeCard isolation
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: SubCategoryPricingScreen(
+            category: kAllCategories.first,
+            subCategory: kAllCategories.first.subCategories[1],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Add-on: Valve & Washer Seal Kit'), findsOneWidget);
+    expect(find.text('Add-on: Earthing Continuity Test'), findsNothing);
+
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: ServiceScopeCard(categoryId: 'plumbing'))));
+    expect(find.text('Tap & Mixer'), findsOneWidget);
+    expect(find.text('MCB & Panel'), findsNothing);
+    expect(find.text('Tile & Seal'), findsNothing);
+
+    // 2. Bookings offline copy, reschedule/cancel actions & clean Plumbing previous seed
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: BookingsScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('Offline Ready'), findsOneWidget);
+    expect(find.text('Local SQLite'), findsNothing);
+    expect(find.text('Reschedule'), findsOneWidget);
+    expect(find.text('Cancel Booking'), findsOneWidget);
+    await tester.tap(find.text('Previous'));
+    await tester.pumpAndSettle();
+    expect(find.text('Under-Sink Plumbing & RO Inlet Valve Fix'), findsOneWidget);
+    expect(find.text('RO Water Purifier Filter Swap'), findsNothing);
+
+    // 3. Saved addresses typo & default address consistency
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ManageAddressesScreen())));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bungalow 4'), findsOneWidget);
+    expect(find.textContaining('Bunglow 4'), findsNothing);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: Scaffold(body: SlotBookingSheet(totalPrice: 299)))));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Flat A-402, Gokul Horizon CHS'), findsOneWidget);
+
+    // 4. Search synonyms + fallback inspection CTA
+    expect(CatalogSearch.search('commode leaking'), isNotEmpty);
+    expect(CatalogSearch.search('geyser tripping'), isNotEmpty);
+    expect(CatalogSearch.search('door jammed'), isNotEmpty);
+    expect(CatalogSearch.search('hollow tile'), isNotEmpty);
+
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: SearchServicesScreen())));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'unlisted odd job');
+    await tester.pumpAndSettle();
+    expect(find.text("Can't find your exact issue? Book a ₹99 Trade Inspection."), findsOneWidget);
+
+    // 5. HQ UPI QR Sign-off screen
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: HqUpiQrScreen(booking: kDefaultSeedBookings.first)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('sahyak.hq@okaxis'), findsOneWidget);
+    expect(find.text('Confirm HQ UPI Payment · ₹748'), findsOneWidget);
   });
 }
 

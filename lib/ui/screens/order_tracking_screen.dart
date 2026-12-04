@@ -4,7 +4,9 @@ import 'package:sahyak_customer/domain/models/catalog_models.dart';
 import 'package:sahyak_customer/services/device_intent_bridge.dart';
 import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
+import 'package:sahyak_customer/ui/screens/hq_upi_qr_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/booking_manage_actions.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Live Order Tracking Screen synced with Booking ID, 4-digit Start OTP (`8341`), and GST breakdown.
@@ -16,7 +18,10 @@ class OrderTrackingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(customerSessionProvider);
-    final active = booking ?? (session.upcomingBookings.isNotEmpty ? session.upcomingBookings.first : null);
+    final fallback = booking ?? (session.upcomingBookings.isNotEmpty ? session.upcomingBookings.first : null);
+    final active = fallback == null
+        ? null
+        : session.upcomingBookings.firstWhere((b) => b.bookingId == fallback.bookingId, orElse: () => fallback);
     final otp = active?.startOtp ?? '8341';
     final proName = active?.proName ?? 'Ramesh Sharma';
     final proMeta = active?.proMeta ?? 'Master Plumber · 420+ jobs · 4.9★';
@@ -50,8 +55,29 @@ class OrderTrackingScreen extends ConsumerWidget {
             _buildTechnicianCard(context, proName, proMeta, bookingId, otp, summary),
             const SizedBox(height: 14),
             _buildPhaseTimeline(proName.split(' ').first, otp),
+            if (active != null && (active.problemPhotoAsset.isNotEmpty || active.problemNote.isNotEmpty)) ...[
+              const SizedBox(height: 14),
+              _buildAttachedIssueCard(active),
+            ],
             const SizedBox(height: 14),
             _buildInvoiceSummary(summary, baseAmount, gstAmount, total),
+            if (active != null) ...[
+              const SizedBox(height: 14),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => HqUpiQrScreen(booking: active)),
+                ),
+                icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                label: const Text('Job Sign-Off & Official HQ UPI QR'),
+              ),
+              const SizedBox(height: 12),
+              BookingManageActions(
+                booking: active,
+                onCancelledNavigateBack: () => Navigator.pop(context),
+              ),
+            ],
             const SizedBox(height: 24),
           ],
         ),
@@ -168,7 +194,7 @@ class OrderTrackingScreen extends ConsumerWidget {
             children: [
               Stack(
                 children: [
-                  const AppImage(assetPath: 'assets/images/technician_profile.jpg', width: 46, height: 46, borderRadius: 23),
+                  const AppImage(assetPath: 'assets/images/pro_ramesh_sharma.jpg', width: 46, height: 46, borderRadius: 23),
                   Positioned(
                     right: 0,
                     bottom: 0,
@@ -250,52 +276,42 @@ class OrderTrackingScreen extends ConsumerWidget {
   }
 
   Widget _buildPhaseTimeline(String firstName, String otp) {
+    final steps = [
+      (true, 'Booking Confirmed', '09:15 AM', false),
+      (true, 'Technician Assigned', '$firstName accepted', false),
+      (true, 'On The Way', 'ETA 18 min', true),
+      (false, 'Customer OTP Verification', 'Code: $otp', false),
+      (false, 'Service Execution', 'Pre/Post test', false),
+      (false, 'Job Completion & Signoff', 'Digital GST invoice', false),
+    ];
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-        border: Border.all(color: AppTheme.border),
-      ),
+      decoration: AppTheme.cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('Progress', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
           const SizedBox(height: 10),
-          _buildStepRow(true, 'Booking Confirmed', '09:15 AM'),
-          _buildStepRow(true, 'Technician Assigned', '$firstName accepted'),
-          _buildStepRow(true, 'On The Way', 'ETA 18 min', isCurrent: true),
-          _buildStepRow(false, 'Customer OTP Verification', 'Code: $otp'),
-          _buildStepRow(false, 'Service Execution', 'Pre/Post test'),
-          _buildStepRow(false, 'Job Completion & Signoff', 'Digital GST invoice'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStepRow(bool isCompleted, String title, String tokenLine, {bool isCurrent = false}) {
-    final color = isCompleted ? AppTheme.verifiedGreen : (isCurrent ? AppTheme.primary : AppTheme.border);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Icon(
-            isCompleted ? Icons.check_circle_rounded : (isCurrent ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-            size: 16,
-            color: color,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
-                fontSize: 12,
-                color: isCompleted || isCurrent ? AppTheme.textPrimary : AppTheme.textMuted,
+          ...steps.map((s) {
+            final (done, title, meta, current) = s;
+            final color = done ? AppTheme.verifiedGreen : (current ? AppTheme.primary : AppTheme.border);
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: [
+                  Icon(done ? Icons.check_circle_rounded : (current ? Icons.radio_button_checked : Icons.radio_button_unchecked), size: 16, color: color),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(fontWeight: current ? FontWeight.bold : FontWeight.w500, fontSize: 12, color: done || current ? AppTheme.textPrimary : AppTheme.textMuted),
+                    ),
+                  ),
+                  Text(meta, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+                ],
               ),
-            ),
-          ),
-          Text(tokenLine, style: const TextStyle(fontSize: 10, color: AppTheme.textMuted)),
+            );
+          }),
         ],
       ),
     );
@@ -335,6 +351,38 @@ class OrderTrackingScreen extends ConsumerWidget {
               const Text('Total (Pay After Job · HQ UPI)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppTheme.textPrimary)),
               Text('₹$total', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: AppTheme.primaryDark)),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAttachedIssueCard(ActiveBookingSpec active) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Row(
+        children: [
+          if (active.problemPhotoAsset.isNotEmpty) ...[
+            AppImage(assetPath: active.problemPhotoAsset, width: 52, height: 52, borderRadius: 8),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Customer Issue Photo & Note', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 3),
+                Text(
+                  active.problemNote.isNotEmpty ? active.problemNote : 'Issue photo shared with specialist for parts prep',
+                  style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+                ),
+              ],
+            ),
           ),
         ],
       ),

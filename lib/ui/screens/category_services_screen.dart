@@ -7,12 +7,12 @@ import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/screens/search_services_screen.dart';
 import 'package:sahyak_customer/ui/screens/sub_category_pricing_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/included_excluded_card.dart';
 import 'package:sahyak_customer/ui/widgets/persistent_cart_dock.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 import 'package:sahyak_customer/ui/widgets/trade_desk_shortcut.dart';
 
-/// Category Service Detail Screen cloned directly from Chayan-Karo `05_Interactive-Modals-Sheets`
-/// (`Light_01_ac_service_rate_card`, `Light_02_cleaning`, `Light_03_electrician`, etc.).
+/// Category Service Detail Screen displaying the 4 Core Trades, sub-categories, and rate card.
 class CategoryServicesScreen extends ConsumerWidget {
   final ServiceCategorySpec category;
 
@@ -322,37 +322,46 @@ class CategoryServicesScreen extends ConsumerWidget {
   void _showRateCardModal(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppTheme.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${category.title} Rate Card', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              const Text('Standardized parts & labor charges', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
-              const SizedBox(height: 14),
-              ...category.rateCardLines.map(
-                (line) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(child: Text(line.itemName, style: const TextStyle(fontSize: 13.5, color: AppTheme.textPrimary))),
-                      Text(line.rateLabel, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppTheme.primaryDark)),
-                    ],
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.82),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${category.title} Rate Card', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                const Text(
+                  'Fixed inspection & labor charges · Spares billed at MRP',
+                  style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                ),
+                const SizedBox(height: 12),
+                ...category.rateCardLines.map(
+                  (line) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6.5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(child: Text(line.itemName, style: const TextStyle(fontSize: 13.5, color: AppTheme.textPrimary))),
+                        Text(line.rateLabel, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppTheme.primaryDark)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Close Rate Card'),
-              ),
-            ],
+                const SizedBox(height: 12),
+                const IncludedExcludedCard(showInspectionAdjustment: true, compact: true),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Close Rate Card'),
+                ),
+              ],
+            ),
           ),
         );
       },

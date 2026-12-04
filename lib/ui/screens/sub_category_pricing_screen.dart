@@ -6,6 +6,7 @@ import 'package:sahyak_customer/state/customer_session_provider.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/cart_summary_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/included_excluded_card.dart';
 import 'package:sahyak_customer/ui/widgets/persistent_cart_dock.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
@@ -44,7 +45,12 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
   Widget build(BuildContext context) {
     final session = ref.watch(customerSessionProvider);
 
-    final matching = kAllServices.where((s) => !s.isAddon && s.categoryId == widget.category.id).toList();
+    final matching = kAllServices.where((s) => !s.isAddon && s.categoryId == widget.category.id).toList()
+      ..sort((a, b) {
+        final aMatch = a.subCategoryId == widget.subCategory.id ? 0 : 1;
+        final bMatch = b.subCategoryId == widget.subCategory.id ? 0 : 1;
+        return aMatch.compareTo(bMatch);
+      });
     if (widget.initialExtraService != null &&
         !widget.initialExtraService!.isAddon &&
         matching.every((s) => s.id != widget.initialExtraService!.id)) {
@@ -74,7 +80,9 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
             ),
           ];
 
-    final addons = kAllServices.where((s) => s.isAddon).toList();
+    final addons = kAllServices
+        .where((s) => s.isAddon && s.categoryId == widget.category.id)
+        .toList();
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -110,6 +118,11 @@ class _SubCategoryPricingScreenState extends ConsumerState<SubCategoryPricingScr
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          IncludedExcludedCard(
+            showInspectionAdjustment: widget.subCategory.id.endsWith('_consult'),
+            compact: true,
+          ),
+          const SizedBox(height: 12),
           ...primaryList.map((srv) => _buildServiceItemCard(srv, session.quantityOf(srv.id))),
           if (addons.isNotEmpty) ...[
             const SizedBox(height: 10),

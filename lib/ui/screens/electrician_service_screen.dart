@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/slot_booking_sheet.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/included_excluded_card.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Electrician & Heavy Distribution Rate Card Sub-Screen.
@@ -79,6 +80,8 @@ class _ElectricianServiceScreenState extends State<ElectricianServiceScreen> {
                   899,
                   1199,
                 ),
+                const SizedBox(height: 14),
+                const IncludedExcludedCard(compact: true),
                 const SizedBox(height: 14),
                 _buildTrustStrip(),
                 const SizedBox(height: 20),

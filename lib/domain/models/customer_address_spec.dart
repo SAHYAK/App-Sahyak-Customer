@@ -57,7 +57,7 @@ const List<SavedAddressSpec> kDefaultSavedAddresses = [
   SavedAddressSpec(
     id: 'ADDR-3',
     tag: 'Parents',
-    street: 'Bunglow 4, Shanti Nagar Society',
+    street: 'Bungalow 4, Shanti Nagar Society',
     area: 'Behind Reliance Petrol Pump',
     cityPincode: 'Nandurbar City · 425412',
     phone: '+91 91234 56789',

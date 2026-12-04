@@ -14,7 +14,7 @@ const List<ServiceCategorySpec> kPrimaryCategoriesB = [
     bannerSubtitle:
         'Precision carpentry for cupboard channels, wooden doors, mortise locks, modular kitchen fittings, and wall shelves.',
     rating: 4.8,
-    categoryCount: 6,
+    categoryCount: 8,
     hasRateCard: true,
     subCategories: [
       SubCategorySpec(id: 'carp_consult', title: 'Woodwork Visit', imageAsset: 'assets/images/services/carpenter_woodwork_inspection.jpg'),
@@ -23,14 +23,16 @@ const List<ServiceCategorySpec> kPrimaryCategoriesB = [
       SubCategorySpec(id: 'carp_furniture', title: 'Furniture Repair', imageAsset: 'assets/images/services/carpenter_bed_frame_repair.jpg'),
       SubCategorySpec(id: 'carp_kitchen', title: 'Kitchen Cabinets', imageAsset: 'assets/images/services/carpenter_door_alignment_stopper.jpg'),
       SubCategorySpec(id: 'carp_shelves', title: 'Shelves & Curtain Rod', imageAsset: 'assets/images/services/carpenter_shelf_curtain_mount.jpg'),
+      SubCategorySpec(id: 'carp_drill', title: 'Drill & TV / Mirror Mount', imageAsset: 'assets/images/services/carpenter_shelf_curtain_mount.jpg'),
+      SubCategorySpec(id: 'carp_window', title: 'Sliding Window & Mesh', imageAsset: 'assets/images/services/carpenter_door_alignment_stopper.jpg'),
     ],
     rateCardLines: [
       RateCardLine(itemName: 'Carpentry Visit & Measurement', rateLabel: '₹99'),
       RateCardLine(itemName: 'Door Hinge / Magnet Catch Fix', rateLabel: '₹199'),
-      RateCardLine(itemName: 'Soft-Close Cupboard Hinge Swap', rateLabel: '₹299'),
-      RateCardLine(itemName: 'Main Door Mortise Lock Install', rateLabel: '₹449'),
+      RateCardLine(itemName: 'Drill & Hang (TV Mount, Mirror, Rod)', rateLabel: '₹299'),
+      RateCardLine(itemName: 'Sliding Window Track & Mesh Fix', rateLabel: '₹349'),
       RateCardLine(itemName: 'Telescopic Drawer Channel Pair', rateLabel: '₹399'),
-      RateCardLine(itemName: 'Wooden Door Planing & Alignment', rateLabel: '₹349'),
+      RateCardLine(itemName: 'Main Door Mortise Lock Install', rateLabel: '₹449'),
     ],
   ),
   ServiceCategorySpec(
@@ -43,7 +45,7 @@ const List<ServiceCategorySpec> kPrimaryCategoriesB = [
     bannerSubtitle:
         'Skilled residential masons for ceramic tile laying, wall crack plastering, bathroom waterproofing, and granite counters.',
     rating: 4.9,
-    categoryCount: 6,
+    categoryCount: 8,
     hasRateCard: true,
     subCategories: [
       SubCategorySpec(id: 'mas_consult', title: 'Civil Site Inspection', imageAsset: 'assets/images/technician_profile.jpg'),
@@ -52,12 +54,14 @@ const List<ServiceCategorySpec> kPrimaryCategoriesB = [
       SubCategorySpec(id: 'mas_plaster', title: 'Wall Plaster & Cracks', imageAsset: 'assets/images/masonry_work.jpg'),
       SubCategorySpec(id: 'mas_brick', title: 'Brickwork & Chaukhat', imageAsset: 'assets/images/masonry_work.jpg'),
       SubCategorySpec(id: 'mas_granite', title: 'Kitchen Granite Work', imageAsset: 'assets/images/masonry_work.jpg'),
+      SubCategorySpec(id: 'mas_hollow_tile', title: 'Popped Tile Fix (1-4 Tiles)', imageAsset: 'assets/images/masonry_work.jpg'),
+      SubCategorySpec(id: 'mas_sink_mount', title: 'Basin & Sink Re-Mount', imageAsset: 'assets/images/masonry_work.jpg'),
     ],
     rateCardLines: [
-      RateCardLine(itemName: 'Civil & Seepage Inspection', rateLabel: '₹149'),
+      RateCardLine(itemName: 'Civil & Seepage Inspection', rateLabel: '₹99'),
+      RateCardLine(itemName: 'Washbasin / Sink Re-Mount & Seal', rateLabel: '₹499'),
       RateCardLine(itemName: 'Wall Crack Plaster & Cement Patch', rateLabel: '₹499'),
-      RateCardLine(itemName: 'Door Frame Chaukhat Masonry Fix', rateLabel: '₹599'),
-      RateCardLine(itemName: 'Floor / Wall Tile Replacement (4 Tiles)', rateLabel: '₹799'),
+      RateCardLine(itemName: 'Popped / Hollow Single-Tile Fix', rateLabel: '₹599'),
       RateCardLine(itemName: 'Bathroom Epoxy Grout Waterproofing', rateLabel: '₹1,199'),
       RateCardLine(itemName: 'Kitchen Sink Granite Cut & Level', rateLabel: '₹1,299'),
     ],

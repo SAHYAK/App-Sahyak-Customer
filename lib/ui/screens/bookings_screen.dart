@@ -6,6 +6,7 @@ import 'package:sahyak_customer/ui/screens/invoice_detail_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/screens/phone_otp_gateway_screen.dart';
 import 'package:sahyak_customer/ui/screens/rating_review_sheet.dart';
+import 'package:sahyak_customer/ui/widgets/booking_manage_actions.dart';
 import 'package:sahyak_customer/ui/widgets/logged_out_prompt_view.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
@@ -83,9 +84,10 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
   }
 
   Widget _buildUpcomingList(BuildContext context, CustomerSessionState session) {
-    final active = session.upcomingBookings
-        .where((b) => !b.status.toLowerCase().contains('completed'))
-        .toList();
+    final active = session.upcomingBookings.where((b) {
+      final st = b.status.toLowerCase();
+      return !st.contains('completed') && !st.contains('cancelled');
+    }).toList();
     return RefreshIndicator(
       color: AppTheme.primary,
       onRefresh: () => ref.read(customerSessionProvider.notifier).refreshFromCore(),
@@ -115,7 +117,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          session.coreOnline ? 'Core Live' : 'Local SQLite',
+                          session.coreOnline ? 'Core Live' : 'Offline Ready',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -189,6 +191,8 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
                     const Text('Track Live →', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppTheme.primaryDark)),
                   ],
                 ),
+                const SizedBox(height: 10),
+                BookingManageActions(booking: b),
               ],
             ),
           ),
@@ -240,7 +244,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
         _buildPreviousCard(
           context,
           savedRating: session.invoiceRatings['INV-2026-7812'],
-          title: 'RO Water Purifier Filter Swap',
+          title: 'Under-Sink Plumbing & RO Inlet Valve Fix',
           tokenLine: '28 Oct 2026 · Amit Kadam · ₹650',
           statusToken: 'Completed',
           invoiceNumber: 'INV-2026-7812',

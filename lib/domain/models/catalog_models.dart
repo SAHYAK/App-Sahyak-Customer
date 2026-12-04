@@ -117,6 +117,10 @@ class ActiveBookingSpec {
   final int itemCount;
   final String startOtp;
   final String status;
+  final String problemPhotoAsset;
+  final String problemNote;
+  final List<String> assignedTrades;
+  final bool isPaid;
 
   const ActiveBookingSpec({
     required this.bookingId,
@@ -131,26 +135,38 @@ class ActiveBookingSpec {
     required this.itemCount,
     required this.startOtp,
     required this.status,
+    this.problemPhotoAsset = '',
+    this.problemNote = '',
+    this.assignedTrades = const [],
+    this.isPaid = false,
   });
 
   ActiveBookingSpec copyWith({
     String? bookingId,
+    String? scheduledDate,
+    String? preferredTime,
     String? startOtp,
     String? status,
+    String? paymentMethod,
+    bool? isPaid,
   }) {
     return ActiveBookingSpec(
       bookingId: bookingId ?? this.bookingId,
       serviceSummary: serviceSummary,
-      scheduledDate: scheduledDate,
-      preferredTime: preferredTime,
+      scheduledDate: scheduledDate ?? this.scheduledDate,
+      preferredTime: preferredTime ?? this.preferredTime,
       address: address,
       proName: proName,
       proMeta: proMeta,
-      paymentMethod: paymentMethod,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
       totalAmount: totalAmount,
       itemCount: itemCount,
       startOtp: startOtp ?? this.startOtp,
       status: status ?? this.status,
+      problemPhotoAsset: problemPhotoAsset,
+      problemNote: problemNote,
+      assignedTrades: assignedTrades,
+      isPaid: isPaid ?? this.isPaid,
     );
   }
 }

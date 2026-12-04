@@ -51,6 +51,10 @@ class CustomerStorageMapper {
       'paymentMethod': booking.paymentMethod,
       'itemCount': booking.itemCount,
       'startOtp': booking.startOtp,
+      'problemPhotoAsset': booking.problemPhotoAsset,
+      'problemNote': booking.problemNote,
+      'assignedTrades': booking.assignedTrades,
+      'isPaid': booking.isPaid,
     };
     final now = DateTime.now();
     return {
@@ -70,6 +74,8 @@ class CustomerStorageMapper {
 
   static ActiveBookingSpec bookingFromDbRow(Map<String, Object?> row) {
     final payload = jsonDecode(row['payload_json']! as String) as Map<String, dynamic>;
+    final tradesRaw = payload['assignedTrades'];
+    final assignedTrades = tradesRaw is List ? tradesRaw.whereType<String>().toList() : const <String>[];
     return ActiveBookingSpec(
       bookingId: row['id']! as String,
       serviceSummary: payload['serviceSummary'] as String,
@@ -83,6 +89,10 @@ class CustomerStorageMapper {
       itemCount: (payload['itemCount'] as num).toInt(),
       startOtp: payload['startOtp'] as String,
       status: row['status']! as String,
+      problemPhotoAsset: (payload['problemPhotoAsset'] as String?) ?? '',
+      problemNote: (payload['problemNote'] as String?) ?? '',
+      assignedTrades: assignedTrades,
+      isPaid: (payload['isPaid'] as bool?) ?? false,
     );
   }
 

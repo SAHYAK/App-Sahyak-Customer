@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/slot_booking_sheet.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/included_excluded_card.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 import 'package:sahyak_customer/ui/widgets/service_scope_card.dart';
 
@@ -45,7 +46,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 const SizedBox(height: 14),
                 _buildRateCard(),
                 const SizedBox(height: 14),
-                const ServiceScopeCard(),
+                const ServiceScopeCard(categoryId: 'plumbing'),
+                const SizedBox(height: 14),
+                const IncludedExcludedCard(showInspectionAdjustment: true, compact: true),
                 const SizedBox(height: 14),
                 _buildAddonsCard(),
                 const SizedBox(height: 20),

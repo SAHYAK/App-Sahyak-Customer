@@ -18,7 +18,7 @@ Future<Database> _openCustomerDatabase() async {
   final dbPath = p.join(dbDir, 'sahyak_customer.db');
   return openDatabase(
     dbPath,
-    version: 4,
+    version: 5,
     onCreate: (db, version) async => _createSchemaV2(db),
     onUpgrade: (db, oldVersion, newVersion) async {
       if (oldVersion < 3) {
@@ -26,6 +26,9 @@ Future<Database> _openCustomerDatabase() async {
       }
       if (oldVersion < 4) {
         await _migrateLegacyCatalogSeeds(db);
+      }
+      if (oldVersion < 5) {
+        await _migrateAddressTypos(db);
       }
     },
   );
@@ -36,6 +39,12 @@ Future<void> _migrateLegacyCatalogSeeds(Database db) async {
   await db.delete(
     'bookings_cache',
     where: "id = 'BK-90482' AND payload_json LIKE '%Split AC%'",
+  );
+}
+
+Future<void> _migrateAddressTypos(Database db) async {
+  await db.rawUpdate(
+    "UPDATE saved_addresses SET street = REPLACE(street, 'Bunglow 4', 'Bungalow 4') WHERE street LIKE '%Bunglow 4%'",
   );
 }
 

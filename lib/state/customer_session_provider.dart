@@ -116,24 +116,31 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
     required String scheduledDate,
     required String preferredTime,
     required String paymentMethod,
-    String proName = 'Sahyak Verified Crew',
-    String proMeta = 'Task-matched · Police Verified',
+    String problemPhotoAsset = '',
+    String problemNote = '',
   }) {
     if (state.cartItems.isEmpty) return;
-    final summary = state.cartItems.map((e) => e.service.title).take(2).join(', ');
+    final trades = state.cartItems.map((e) => e.service.categoryId).toSet().toList();
+    final isMultiTrade = trades.length > 1;
+    final summary = state.cartItems.map((e) => e.service.title).join(', ');
     final booking = ActiveBookingSpec(
       bookingId: 'BK-${DateTime.now().millisecondsSinceEpoch % 100000}',
       serviceSummary: summary,
       scheduledDate: scheduledDate,
       preferredTime: preferredTime,
       address: state.fullAddress,
-      proName: proName,
-      proMeta: proMeta,
+      proName: isMultiTrade ? '${trades.length} Trade Specialists' : 'Ramesh Sharma',
+      proMeta: isMultiTrade
+          ? 'Split dispatch: ${trades.map((t) => t[0].toUpperCase() + t.substring(1)).join(' · ')}'
+          : 'Task-matched · Police Verified',
       paymentMethod: paymentMethod,
       totalAmount: state.cartTotalAmount,
       itemCount: state.cartItemCount,
       startOtp: '8341',
       status: 'Confirmed · Crew Dispatching',
+      problemPhotoAsset: problemPhotoAsset,
+      problemNote: problemNote,
+      assignedTrades: trades,
     );
     final repo = ref.read(customerRepositoryProvider);
     state = state.copyWith(
@@ -149,10 +156,12 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
     required String summary,
     required int estimatedInr,
     required String proLabel,
-    String scheduledDate = 'Tomorrow · 10:00 AM',
+    String scheduledDate = 'Tomorrow, 05 Dec',
     String preferredTime = '10:00 AM - 12:00 PM',
     String paymentMethod = '',
     int itemCount = 1,
+    String problemPhotoAsset = '',
+    String problemNote = '',
   }) {
     final booking = ActiveBookingSpec(
       bookingId: 'BK-${DateTime.now().millisecondsSinceEpoch % 100000}',
@@ -168,12 +177,61 @@ class CustomerSessionNotifier extends Notifier<CustomerSessionState> {
       totalAmount: estimatedInr,
       itemCount: itemCount,
       startOtp: '8341',
-      status: 'Confirmed · Survey Assigned',
+      status: 'Confirmed · Crew Assigned',
+      problemPhotoAsset: problemPhotoAsset,
+      problemNote: problemNote,
     );
     state = state.copyWith(upcomingBookings: [booking, ...state.upcomingBookings]);
     ref.read(customerRepositoryProvider).saveBooking(booking);
     _syncBookingToCore(booking);
     return booking;
+  }
+
+  void rescheduleBooking(String bookingId, String newDate, String newWindow) {
+    ActiveBookingSpec? updatedBooking;
+    final nextList = state.upcomingBookings.map((b) {
+      if (b.bookingId != bookingId) return b;
+      updatedBooking = b.copyWith(
+        scheduledDate: newDate,
+        preferredTime: newWindow,
+        status: 'Rescheduled · $newDate',
+      );
+      return updatedBooking!;
+    }).toList();
+    state = state.copyWith(upcomingBookings: nextList);
+    if (updatedBooking != null) {
+      ref.read(customerRepositoryProvider).replaceBooking(bookingId, updatedBooking!);
+    }
+  }
+
+  void cancelBooking(String bookingId) {
+    ActiveBookingSpec? cancelled;
+    final nextList = state.upcomingBookings.map((b) {
+      if (b.bookingId != bookingId) return b;
+      cancelled = b.copyWith(status: 'Cancelled by Customer');
+      return cancelled!;
+    }).toList();
+    state = state.copyWith(upcomingBookings: nextList);
+    if (cancelled != null) {
+      ref.read(customerRepositoryProvider).replaceBooking(bookingId, cancelled!);
+    }
+  }
+
+  void completeAndMarkPaid(String bookingId) {
+    ActiveBookingSpec? done;
+    final nextList = state.upcomingBookings.map((b) {
+      if (b.bookingId != bookingId) return b;
+      done = b.copyWith(
+        status: 'Completed',
+        paymentMethod: 'Paid via Official Sahyak HQ UPI',
+        isPaid: true,
+      );
+      return done!;
+    }).toList();
+    state = state.copyWith(upcomingBookings: nextList);
+    if (done != null) {
+      ref.read(customerRepositoryProvider).replaceBooking(bookingId, done!);
+    }
   }
 
   Future<void> _syncBookingToCore(ActiveBookingSpec localBooking) async {

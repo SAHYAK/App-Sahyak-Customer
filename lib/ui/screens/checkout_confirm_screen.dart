@@ -5,6 +5,7 @@ import 'package:sahyak_customer/theme/app_theme.dart';
 import 'package:sahyak_customer/ui/screens/manage_addresses_screen.dart';
 import 'package:sahyak_customer/ui/screens/order_tracking_screen.dart';
 import 'package:sahyak_customer/ui/widgets/app_image.dart';
+import 'package:sahyak_customer/ui/widgets/problem_photo_picker_card.dart';
 import 'package:sahyak_customer/ui/widgets/sahyak_icons.dart';
 
 /// Final Checkout & Preferred Time Screen:
@@ -22,16 +23,33 @@ class CheckoutConfirmScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
-  String _preferredTime = '7:13 PM';
+  String _preferredTime = '04:00 PM - 06:00 PM';
   String _paymentMode = 'after'; // 'after' or 'online'
+  String _problemPhotoAsset = '';
+  String _problemNote = '';
 
-  final List<String> _timeSlots = const [
-    '10:00 AM',
-    '12:30 PM',
-    '03:30 PM',
-    '05:45 PM',
-    '7:13 PM',
+  final List<String> _arrivalWindows = const [
+    '08:00 AM - 10:00 AM',
+    '10:00 AM - 12:00 PM',
+    '12:00 PM - 02:00 PM',
+    '02:00 PM - 04:00 PM',
+    '04:00 PM - 06:00 PM',
+    '06:00 PM - 08:00 PM',
   ];
+
+  static String _tradeTitle(String categoryId) {
+    switch (categoryId) {
+      case 'electrician':
+        return 'Electrician';
+      case 'carpenter':
+        return 'Carpenter';
+      case 'masonry':
+        return 'Masonry';
+      case 'plumbing':
+      default:
+        return 'Plumbing';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +72,13 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
                 _buildPreferredTimeCard(context),
                 const SizedBox(height: 14),
                 _buildPaymentMethodCard(),
+                const SizedBox(height: 14),
+                ProblemPhotoPickerCard(
+                  selectedAsset: _problemPhotoAsset,
+                  noteText: _problemNote,
+                  onPhotoChanged: (v) => setState(() => _problemPhotoAsset = v),
+                  onNoteChanged: (v) => setState(() => _problemNote = v),
+                ),
                 const SizedBox(height: 14),
                 _buildSelectedServicesSummary(session),
               ],
@@ -105,14 +130,26 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
             children: [
               SahyakIcons.autoDispatch(size: 22),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Task-Based Dispatch', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: AppTheme.textPrimary)),
-                    SizedBox(height: 2),
-                    Text('Verified specialist auto-assigned for your service task', style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary)),
-                  ],
+              Expanded(
+                child: Builder(
+                  builder: (_) {
+                    final trades = session.cartItems.map((e) => e.service.categoryId).toSet().toList();
+                    final tradeList = trades.map(_tradeTitle).join(' · ');
+                    final headline = trades.length > 1
+                        ? '${trades.length} trade specialists assigned'
+                        : 'Task-Based Dispatch';
+                    final subtitle = trades.length > 1
+                        ? 'Split by trade for certified work: $tradeList'
+                        : 'Verified ${trades.isEmpty ? 'trade' : tradeList.toLowerCase()} specialist auto-assigned for your task';
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(headline, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: AppTheme.textPrimary)),
+                        const SizedBox(height: 2),
+                        Text(subtitle, style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary)),
+                      ],
+                    );
+                  },
                 ),
               ),
             ],
@@ -164,9 +201,9 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Request a Service Time', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
-          const SizedBox(height: 8),
-          const Text('Preferred Time', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
+          const Text('Arrival Window (2-hr Slot)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+          const SizedBox(height: 6),
+          const Text('Standardized arrival window ensures zero missed promises', style: TextStyle(fontSize: 12, color: AppTheme.textMuted)),
           const SizedBox(height: 8),
           GestureDetector(
             onTap: () => _pickTimeSlot(context),
@@ -247,7 +284,6 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
 
   Widget _buildSelectedServicesSummary(CustomerSessionState session) {
     if (session.cartItems.isEmpty) return const SizedBox.shrink();
-    final first = session.cartItems.first;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -260,28 +296,43 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
         children: [
           Text('Selected Services (${session.cartItemCount} items)', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              AppImage(assetPath: first.service.imageAsset, width: 64, height: 64, borderRadius: 10),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+          ...session.cartItems.map((item) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                children: [
+                  AppImage(assetPath: item.service.imageAsset, width: 52, height: 52, borderRadius: 8),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(first.service.title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                        Text(
+                          item.service.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                         ),
-                        Text('₹${session.cartTotalAmount}', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppTheme.primaryDark)),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${_tradeTitle(item.service.categoryId)} · ${item.quantity} × ₹${item.service.price} (${item.service.durationLabel})',
+                          style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 2),
-                    Text('Quantity: ${first.quantity} x ₹${first.service.price}', style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                    Text('★ ${first.service.rating} | ${first.service.durationLabel}', style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted)),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text('₹${item.lineTotal}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                ],
               ),
+            );
+          }),
+          const Divider(height: 12, color: AppTheme.border),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Total Payable (All Services)', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+              Text('₹${session.cartTotalAmount}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: AppTheme.primaryDark)),
             ],
           ),
         ],
@@ -303,7 +354,9 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
             ref.read(customerSessionProvider.notifier).placeBooking(
                   scheduledDate: widget.scheduledDateLabel,
                   preferredTime: _preferredTime,
-                  paymentMethod: _paymentMode == 'after' ? 'Pay after service' : 'Pay Online',
+                  paymentMethod: _paymentMode == 'after' ? 'Pay after service (HQ UPI QR)' : 'Pay Online',
+                  problemPhotoAsset: _problemPhotoAsset,
+                  problemNote: _problemNote.trim(),
                 );
             Navigator.pushAndRemoveUntil(
               context,
@@ -325,9 +378,9 @@ class _CheckoutConfirmScreenState extends ConsumerState<CheckoutConfirmScreen> {
         shrinkWrap: true,
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('Select Preferred Time', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          const Text('Select 2-Hour Arrival Window', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
-          ..._timeSlots.map(
+          ..._arrivalWindows.map(
             (slot) => ListTile(
               title: Text(slot),
               trailing: _preferredTime == slot ? const Icon(Icons.check, color: AppTheme.primary) : null,

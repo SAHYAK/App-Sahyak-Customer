@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sahyak_customer/domain/catalog_data_categories_b.dart';
 import 'package:sahyak_customer/domain/catalog_data_services.dart';
 import 'package:sahyak_customer/domain/catalog_search.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
@@ -157,40 +158,43 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
 
   Widget _buildResultsList(List<SearchCatalogHit> items) {
     if (items.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'No matching services found',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Try Plumbing, Electrician, Carpenter, or Masonry Work.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
-              ),
-              const SizedBox(height: 14),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(160, 40),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                ),
-                onPressed: () => _applyQuery(''),
-                child: const Text('Show Trending Searches'),
-              ),
-            ],
+      return ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const SizedBox(height: 12),
+          const Icon(Icons.search_off_rounded, size: 40, color: AppTheme.textMuted),
+          const SizedBox(height: 10),
+          const Text(
+            'No exact match found',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
           ),
-        ),
+          const SizedBox(height: 6),
+          const Text(
+            'No worries — a verified specialist will diagnose and quote upfront.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+          ),
+          const SizedBox(height: 16),
+          _buildInspectionFallbackCard(context),
+          const SizedBox(height: 14),
+          Center(
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(180, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              onPressed: () => _applyQuery(''),
+              child: const Text('Show Trending Searches'),
+            ),
+          ),
+        ],
       );
     }
 
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: items.length + 1,
+      itemCount: items.length + 2,
       separatorBuilder: (_, idx) => SizedBox(height: idx == 0 ? 10 : 12),
       itemBuilder: (context, idx) {
         if (idx == 0) {
@@ -198,6 +202,9 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
             '${items.length} matching ${items.length == 1 ? 'service' : 'services'}',
             style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.textSecondary),
           );
+        }
+        if (idx == items.length + 1) {
+          return _buildInspectionFallbackCard(context);
         }
         final hit = items[idx - 1];
         return GestureDetector(
@@ -258,6 +265,79 @@ class _SearchServicesScreenState extends State<SearchServicesScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildInspectionFallbackCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.primaryLight.withAlpha(110),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.primary.withAlpha(110)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SahyakIcons.siteInspection(size: 20),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  "Can't find your exact issue? Book a ₹99 Trade Inspection.",
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            '100% adjusted into your final repair bill if you proceed.',
+            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.verifiedGreenDark),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: kAllCategories.map((cat) {
+              return ActionChip(
+                avatar: SahyakIcons.forTrade(cat.id, size: 15),
+                label: Text('${cat.title} · ₹99', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                backgroundColor: AppTheme.surface,
+                side: const BorderSide(color: AppTheme.border),
+                onPressed: () {
+                  final consultSub = cat.subCategories.firstWhere(
+                    (s) => s.id.endsWith('_consult'),
+                    orElse: () => cat.subCategories.first,
+                  );
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SubCategoryPricingScreen(
+                        category: cat,
+                        subCategory: consultSub,
+                        initialExtraService: ServiceItemSpec(
+                          id: 'inspect_${cat.id}',
+                          categoryId: cat.id,
+                          subCategoryId: consultSub.id,
+                          title: '${cat.title} Trade Inspection',
+                          price: 99,
+                          rating: cat.rating,
+                          durationLabel: '30min',
+                          imageAsset: consultSub.imageAsset,
+                          description: 'On-site inspection & upfront quote; ₹99 adjusted into repair bill.',
+                          bullets: const ['₹99 adjusted if repair proceeds', 'Upfront written MRP & labor estimate'],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            }).toList(),
+          ),
+        ],
+      ),
     );
   }
 

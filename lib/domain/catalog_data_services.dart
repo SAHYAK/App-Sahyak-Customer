@@ -1,3 +1,4 @@
+import 'package:sahyak_customer/domain/catalog_data_services_extra.dart';
 import 'package:sahyak_customer/domain/models/catalog_models.dart';
 
 /// Prime service SKU catalog focused on Plumbing, Electrician, Carpenter & Masonry Work.
@@ -12,7 +13,7 @@ const List<String> kTrendingSearchTags = [
   'Tile Grouting',
 ];
 
-const List<ServiceItemSpec> kAllServices = [
+const List<ServiceItemSpec> kCoreServicesBase = [
   // 1. PLUMBING
   ServiceItemSpec(
     id: 'srv_plumb_tap',
@@ -79,7 +80,7 @@ const List<ServiceItemSpec> kAllServices = [
     durationLabel: '30min',
     imageAsset: 'assets/images/services/electrician_mcb_replacement.jpg',
     description:
-        'Safe isolator shutdown, burnt MCB replacement, and earth-leakage load continuity test.',
+        'Safe isolator shutdown, burnt MCB replacement (geyser & AC circuits), and earth-leakage trip continuity test.',
     bullets: [
       'Distribution box thermal hotspot check',
       'Genuine ISI terminal tightening',
@@ -148,7 +149,7 @@ const List<ServiceItemSpec> kAllServices = [
     durationLabel: '50min',
     imageAsset: 'assets/images/services/carpenter_door_lock_handle.jpg',
     description:
-        'Precision chisel mortise lock housing, latch strike plate alignment, and tight brass aldrop installation.',
+        'Precision chisel mortise lock housing, latch strike plate alignment, and tight brass aldrop installation for jammed or swollen doors.',
     bullets: [
       'Smooth key & deadbolt action test',
       'Door edge shaving if swollen',
@@ -244,6 +245,11 @@ const List<ServiceItemSpec> kAllServices = [
     description: 'Quick waterproof polymer grout seal around washbasin & kitchen sink edges.',
     isAddon: true,
   ),
+];
+
+final List<ServiceItemSpec> kAllServices = [
+  ...kCoreServicesBase,
+  ...kExtendedTradeServices,
 ];
 
 List<CartLineItem> get kDefaultSeedCart => [
